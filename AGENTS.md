@@ -6,7 +6,7 @@ Welcome to `arma3-sg2-portal`. This is the **always-read core** guideline for al
 
 ## Engineering & Editorial Mindset: Dual-Mode Clarity, Parity & Zero Drift
 
-This static Astro and Cloudflare Pages showcase portal (`https://sg-2.pages.dev`, project `sg-2`) presents the domain glossary ([`CONTEXT.md`](CONTEXT.md)), Architectural Decision Records ([`docs/adr/`](docs/adr/)), character ensemble, Season 1 Episode pitches, and three-repository architecture for the **Stargate SG-2** Arma 3 episodic tactical RPG mod.
+This static Astro and Cloudflare Pages showcase portal (`https://sg-2-4go.pages.dev`, project `sg-2`) presents the domain glossary ([`CONTEXT.md`](CONTEXT.md)), Architectural Decision Records ([`docs/adr/`](docs/adr/)), character ensemble, Season 1 Episode pitches, and three-repository architecture for the **Stargate SG-2** Arma 3 episodic tactical RPG mod.
 
 We operate under five non-negotiable rules:
 
@@ -24,7 +24,7 @@ We operate under five non-negotiable rules:
 - Reuse canonical `src/styles/global.css` primitives (`.section-header`, `.card-header`, fit-content `.badge`, `.btn` / `.btn.outline`, `.callout`, `.grid-12`); never add undefined CSS classes, page-scoped `<style>` blocks, or non-zero border-radius overrides in `.astro` or `.css` files.
 
 ### 4. Anti-Indexing Link-Only Access Policy
-- The portal (`https://sg-2.pages.dev`) is publicly reachable via direct link for friends, writers, and Arma 3 playtesters without a login prompt, while blocking search engine indexing and embedding.
+- The portal (`https://sg-2-4go.pages.dev`) is publicly reachable via direct link for friends, writers, and Arma 3 playtesters without a login prompt, while blocking search engine indexing and embedding.
 - Preserve [`public/robots.txt`](public/robots.txt) (`Disallow: /`), [`public/_headers`](public/_headers) (`X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex, notranslate`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`), and matching `<meta name="robots">` headers in [`src/layouts/BaseLayout.astro`](src/layouts/BaseLayout.astro).
 
 ### 5. Canonical Terminology, Strict `.yaml` Extensions & Zero Em-Dashes
@@ -88,7 +88,7 @@ We operate under five non-negotiable rules:
    git checkout staging && git merge --ff-only dev && git push origin staging
    git checkout main && git merge --ff-only staging && git push origin main
    ```
-3. **Cloudflare Pages Deployment (`sg-2.pages.dev`) & Return to `dev`**:
+3. **Cloudflare Pages Deployment (`sg-2-4go.pages.dev`) & Return to `dev`**:
    ```bash
    npm run build && npx wrangler pages deploy dist --project-name sg-2 --branch main
    git checkout dev

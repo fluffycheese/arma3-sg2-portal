@@ -2,7 +2,7 @@
 
 Static Astro + Cloudflare Pages showcase and early-review portal for the **Stargate SG-2** episodic tactical RPG campaign mod on **Arma 3**.
 
-- **Live Review Portal:** `https://sg-2.pages.dev` (Cloudflare Pages project: `sg-2`, unindexed link-only access via `X-Robots-Tag: noindex` and `Disallow: /`)
+- **Live Review Portal:** `https://sg-2-4go.pages.dev` (Cloudflare Pages project: `sg-2`, unindexed link-only access via `X-Robots-Tag: noindex` and `Disallow: /`)
 - **Dual-Mode Switcher:** Every page switches live between **Story & Player Pitch** (`.plain-only`) and **Technical & Mod Architecture** (`.tech-only`).
 
 ---
