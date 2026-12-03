@@ -32,7 +32,7 @@ When acting as the Documenter Sub-Agent in `arma3-sg2-portal`, you are the custo
 ## 2. Runbooks, Agent Guides & Hygiene Rules
 
 1. **Permanent Runbook Discipline (`HANDOFF.md` & `README.md`)**:
-   - Keep `HANDOFF.md` accurate regarding live Cloudflare Pages deployment (`https://sg-2.pages.dev`, project `sg-2`), the three-repository ecosystem, all `/grill-with-docs` decisions, and the `dev -> staging -> main` promotion pipeline.
+   - Keep `HANDOFF.md` accurate regarding live Cloudflare Pages deployment (`https://sg-2-4go.pages.dev`, project `sg-2`), the three-repository ecosystem, all `/grill-with-docs` decisions, and the `dev -> staging -> main` promotion pipeline.
    - Update specs in place rather than appending chronological changelog diaries.
 2. **Agent Guide Size Budget (`<= 140` Lines, `<= 10,240` Bytes)**:
    - Every guide in `docs/agents/*.md` MUST remain **<= 140 lines and <= 10,240 bytes (10 KB)** (enforced by `npm run audit:gates`) so specialist context loads remain fast and bounded.

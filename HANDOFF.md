@@ -1,6 +1,6 @@
-# Operational & Architecture Runbook: `arma3-sg2-portal` (`sg-2.pages.dev`)
+# Operational & Architecture Runbook: `arma3-sg2-portal` (`sg-2-4go.pages.dev`)
 
-> **Status:** Permanent Operational Runbook for `arma3-sg2-portal` (established `2026-12-03`). Modeled on `/home/stevej/git/hc-dr` and deployed to Cloudflare Pages at `https://sg-2.pages.dev` (project name: `sg-2`).
+> **Status:** Permanent Operational Runbook for `arma3-sg2-portal` (established `2026-12-03`). Modeled on `/home/stevej/git/hc-dr` and deployed to Cloudflare Pages at `https://sg-2-4go.pages.dev` (project name: `sg-2`).
 
 ---
 
@@ -14,7 +14,7 @@ The ecosystem spans three repositories on branch `dev` (mirrored on GitHub under
 | :--- | :--- | :--- | :--- |
 | **`arma3-sg2-story`** | `/home/stevej/git/arma3-sg2-story` | `https://github.com/fluffycheese/arma3-sg2-story` | **Authoritative upstream Writers' Room.** Owns `CONTEXT.md`, `docs/adr/`, `docs/CHARACTER-BIBLE.md`, `docs/SEASON-1-BIBLE.md`, **Canon Timeline Ledger**, TypeScript **Dialogue Graphs**, and exported **Episode Manifests** (`dist/episodes/epXX-manifest.json`). |
 | **`arma3-sg2-mod`** | `/home/stevej/git/arma3-sg2-mod` | `https://github.com/fluffycheese/arma3-sg2-mod` | **Downstream Arma 3 Compiler & Runtime.** Consumes `../arma3-sg2-story` read-only. Compiles **Episode Manifests** into disposable `.sqf`/`.hpp` scripts and SHA-256 cached OpenAI TTS `.ogg` files, enforcing entity ID parity against Eden Editor's **Thin Spatial Map** (`mission.sqm`). |
-| **`arma3-sg2-portal`** | `/home/stevej/git/arma3-sg2-portal` | `https://github.com/fluffycheese/arma3-sg2-portal` | **Cloudflare Pages Showcase & Review Portal (`https://sg-2.pages.dev`).** Modeled on `/home/stevej/git/hc-dr`. Mirrors `CONTEXT.md`, `docs/adr/`, Character Bibles, and Episode pitches in dual-mode views (**Story & Player Pitch** vs. **Technical & Mod Architecture**). |
+| **`arma3-sg2-portal`** | `/home/stevej/git/arma3-sg2-portal` | `https://github.com/fluffycheese/arma3-sg2-portal` | **Cloudflare Pages Showcase & Review Portal (`https://sg-2-4go.pages.dev`).** Modeled on `/home/stevej/git/hc-dr`. Mirrors `CONTEXT.md`, `docs/adr/`, Character Bibles, and Episode pitches in dual-mode views (**Story & Player Pitch** vs. **Technical & Mod Architecture**). |
 
 ### Strict One-Way Upstream Firewall
 - `arma3-sg2-portal` treats `../arma3-sg2-story` and `../arma3-sg2-mod` as **strictly read-only upstream sources of truth**.
@@ -59,7 +59,7 @@ Every design decision below is captured across [`CONTEXT.md`](CONTEXT.md) (25 ca
    - **Stage 2 (`GENERATOR`)** -> `docs/agents/GENERATOR.md`: Maintains dual-mode `.plain-only`/`.tech-only` Astro pages, `BaseLayout.astro`, `global.css` (`border-radius: 0`), and `public/_headers` / `public/robots.txt`.
    - **Stage 3 (`VALIDATOR`)** -> `docs/agents/VALIDATOR.md`: Runs `npm run audit:gates && npm run build` and enforces Gates 1-4.
 2. **Access & Anti-Indexing Model**:
-   - Deployed at `https://sg-2.pages.dev` (Cloudflare Pages project `sg-2`) as an unindexed, link-only showcase without a Basic Auth prompt so friends and playtesters can review freely, guarded by `public/robots.txt`, `public/_headers` (`X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex, notranslate`), and `<meta name="robots">`.
+   - Deployed at `https://sg-2-4go.pages.dev` (Cloudflare Pages project `sg-2`) as an unindexed, link-only showcase without a Basic Auth prompt so friends and playtesters can review freely, guarded by `public/robots.txt`, `public/_headers` (`X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex, notranslate`), and `<meta name="robots">`.
 3. **Dependencies Note**:
    - In this local workspace, `node_modules` may be symlinked to `/home/stevej/git/hc-dr/node_modules` (ignored by `.gitignore`). Run `npm install` if deploying from a fresh clone or CI environment.
 4. **Release & Deployment Commands**:
