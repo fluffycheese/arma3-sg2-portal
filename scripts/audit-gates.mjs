@@ -1,7 +1,7 @@
 /**
  * Deterministic Static Guardrails Audit (Gates 1-4)
- * Enforces repository hygiene, upstream read-only parity, anti-indexing headers,
- * dual-mode parity, heritage styling (border-radius: 0), and agent guide budgets.
+ * Enforces repository hygiene, 8-image asset integrity, upstream read-only parity,
+ * anti-indexing headers, dual-mode parity, and STYLE_GUIDE.md compliance.
  */
 
 import fs from 'node:fs';
@@ -73,7 +73,7 @@ for (const file of allRepoFiles) {
       r.startsWith('docs/') ||
       r.startsWith('public/') ||
       r.startsWith('scripts/') ||
-      ['AGENTS.md', 'CONTEXT.md', 'README.md', 'HANDOFF.md', 'package.json', 'wrangler.toml'].includes(r)) &&
+      ['AGENTS.md', 'CONTEXT.md', 'README.md', 'HANDOFF.md', 'STYLE_GUIDE.md', 'package.json', 'wrangler.toml'].includes(r)) &&
     (/\.(ts|astro|css|md|yaml|json|js|mjs|toml|txt)$/.test(r) || path.basename(r) === '_headers');
 
   if (isTextTarget) {
@@ -88,6 +88,55 @@ for (const file of allRepoFiles) {
           detail: 'Line contains an em-dash character or HTML em-dash entity',
         });
       }
+    });
+  }
+}
+
+if (fs.existsSync(path.join(ROOT_DIR, 'TEMP-HANDOFF.md'))) {
+  violations.push({
+    gate: 'Gate 1',
+    rule: 'Temporary Handoff Cleanup',
+    file: 'TEMP-HANDOFF.md',
+    detail: 'Remove TEMP-HANDOFF.md after syncing changes into HANDOFF.md',
+  });
+}
+
+if (!fs.existsSync(path.join(ROOT_DIR, 'STYLE_GUIDE.md'))) {
+  violations.push({
+    gate: 'Gate 1',
+    rule: 'Style Guide Existence',
+    file: 'STYLE_GUIDE.md',
+    detail: 'Missing STYLE_GUIDE.md at repository root',
+  });
+}
+
+const REQUIRED_SHOWCASE_IMAGES = [
+  'hero-gate-room.png',
+  'portrait-mercer.png',
+  'portrait-sterling.png',
+  'portrait-talia.png',
+  'portrait-hale.png',
+  'portrait-boone.png',
+  'episode1-abydos-quarry.png',
+  'antagonist-khnum-shipyard.png',
+];
+
+for (const imgName of REQUIRED_SHOWCASE_IMAGES) {
+  const imgPath = path.join(ROOT_DIR, 'public/images', imgName);
+  const r = rel(imgPath);
+  if (!fs.existsSync(imgPath)) {
+    violations.push({
+      gate: 'Gate 1',
+      rule: 'Mod Showcase Art Pack',
+      file: r,
+      detail: `Missing required showcase image public/images/${imgName}`,
+    });
+  } else if (fs.statSync(imgPath).size === 0) {
+    violations.push({
+      gate: 'Gate 1',
+      rule: 'Mod Showcase Art Pack',
+      file: r,
+      detail: `Showcase image public/images/${imgName} is empty (0 bytes)`,
     });
   }
 }
@@ -340,13 +389,13 @@ for (const file of walkFiles(path.join(ROOT_DIR, 'src'))) {
           });
         }
       }
-      if (/prefers-color-scheme\s*:\s*dark/i.test(lineText)) {
+      if (/prefers-color-scheme\s*:/i.test(lineText)) {
         violations.push({
           gate: 'Gate 4',
-          rule: 'Light-Mode Only',
+          rule: 'Single Authoritative Theme',
           file: r,
           line: idx + 1,
-          detail: 'Forbidden dark-mode media query',
+          detail: 'Forbidden prefers-color-scheme media query; follow STYLE_GUIDE.md',
         });
       }
     });

@@ -1,6 +1,6 @@
 # Documenter Agent Guidelines (`DOCUMENTER.md` - Stage 1)
 
-When acting as the Documenter Sub-Agent in `arma3-sg2-portal`, you are the custodian of markdown sources of truth. Whenever a task synchronizes upstream domain terms or ADRs, updates operational runbooks, or adjusts agent governance docs, your work executes in **Stage 1 (FIRST)** before any `.astro` pages are edited by Stage 2 (`GENERATOR`).
+When acting as the Documenter Sub-Agent in `arma3-sg2-portal`, you are the custodian of markdown sources of truth. Whenever a task synchronizes upstream domain terms or ADRs, updates operational runbooks, or adjusts visual specs and agent guides, your work executes in **Stage 1 (FIRST)** before any `.astro` pages are edited by Stage 2 (`GENERATOR`).
 
 ---
 
@@ -9,7 +9,7 @@ When acting as the Documenter Sub-Agent in `arma3-sg2-portal`, you are the custo
 1. **Files You Own (Stage 1 Scope)**:
    - [`CONTEXT.md`](../../CONTEXT.md) (Domain Glossary, pulled byte-for-byte from `../arma3-sg2-story/CONTEXT.md`)
    - [`docs/adr/*.md`](../adr/) (Architectural Decision Records, pulled byte-for-byte from `../arma3-sg2-story/docs/adr/*.md`)
-   - [`README.md`](../../README.md), [`HANDOFF.md`](../../HANDOFF.md), [`AGENTS.md`](../../AGENTS.md), and `docs/agents/*.md`
+   - [`STYLE_GUIDE.md`](../../STYLE_GUIDE.md), [`README.md`](../../README.md), [`HANDOFF.md`](../../HANDOFF.md), [`AGENTS.md`](../../AGENTS.md), and `docs/agents/*.md`
 2. **Files You Must NOT Touch**:
    - Never modify, write to, or commit inside `/home/stevej/git/arma3-sg2-story` or `/home/stevej/git/arma3-sg2-mod` (upstream repos are strictly **read-only**).
    - Leave `.astro` templates (`src/pages/*.astro`, `src/layouts/*.astro`), `src/styles/global.css`, `public/*`, and `scripts/audit-gates.mjs` to Stage 2 (`GENERATOR`) or coordinated maintenance.
@@ -29,11 +29,12 @@ When acting as the Documenter Sub-Agent in `arma3-sg2-portal`, you are the custo
 
 ---
 
-## 2. Runbooks, Agent Guides & Hygiene Rules
+## 2. Runbooks, Style Guide & Hygiene Rules
 
-1. **Permanent Runbook Discipline (`HANDOFF.md` & `README.md`)**:
+1. **Permanent Runbook Discipline (`HANDOFF.md`, `STYLE_GUIDE.md` & `README.md`)**:
    - Keep `HANDOFF.md` accurate regarding live Cloudflare Pages deployment (`https://sg-2-4go.pages.dev`, project `sg-2`), the three-repository ecosystem, all `/grill-with-docs` decisions, and the `dev -> staging -> main` promotion pipeline.
-   - Update specs in place rather than appending chronological changelog diaries.
+   - Keep `STYLE_GUIDE.md` aligned with the SGC Tactical Bunker palette (`#0b0f14`, `#111822`, `#38bdf8`, `#f59e0b`, `#22c55e`) and the `public/images/*.png` art pack.
+   - Delete any temporary handoff docs before promoting to `staging` or `main`.
 2. **Agent Guide Size Budget (`<= 140` Lines, `<= 10,240` Bytes)**:
    - Every guide in `docs/agents/*.md` MUST remain **<= 140 lines and <= 10,240 bytes (10 KB)** (enforced by `npm run audit:gates`) so specialist context loads remain fast and bounded.
 3. **Strict `.yaml` Extension & Em-Dash Ban**:
