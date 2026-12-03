@@ -1,0 +1,68 @@
+# Validator Agent Guidelines (`VALIDATOR.md` - Stage 3 QA Sign-Off)
+
+The Validator Sub-Agent serves as the deterministic quality gate for `arma3-sg2-portal`. No change on `dev`, `staging`, or `main` is complete until Stage 3 (`VALIDATOR`) passes all **4 Quality Gates** and signs off with the Universal Sign-Off Table.
+
+---
+
+## Execution Order
+
+1. Run the deterministic static audit and production Astro build in a single command:
+   ```bash
+   npm run audit:gates && npm run build
+   ```
+2. Inspect `git status -s` and `git diff --stat` to confirm no unintended files, `.yml` configs, or upstream mutations occurred.
+3. Verify any new or edited `.astro` pages visually/structurally for `.plain-only` / `.tech-only` balance and canonical terminology from `CONTEXT.md`.
+
+---
+
+## Gate 1: Static Build, Symlinks, Size Budgets & Hygiene
+
+- [ ] `npm run audit:gates` exits `0` (`PASS`) and `npm run build` compiles all 5 pages cleanly into `dist/`.
+- [ ] `CLAUDE.md` and `GEMINI.md` exist at the repository root and are symlinks pointing to `AGENTS.md`.
+- [ ] Zero `.yml` files exist outside `node_modules/`.
+- [ ] Every file in `docs/agents/*.md` is `<= 140` lines and `<= 10,240` bytes.
+- [ ] Zero em-dashes (U+2014 or HTML em-dash entity) appear in any `.md`, `.astro`, `.ts`, `.js`, `.mjs`, `.css`, or `public/` file.
+
+---
+
+## Gate 2: Upstream Read-Only Parity & Internal Page Sync
+
+- [ ] `CONTEXT.md` matches `/home/stevej/git/arma3-sg2-story/CONTEXT.md` byte-for-byte.
+- [ ] All files in `docs/adr/*.md` match `/home/stevej/git/arma3-sg2-story/docs/adr/*.md` byte-for-byte.
+- [ ] Neither `../arma3-sg2-story` nor `../arma3-sg2-mod` contains uncommitted or portal-originated edits (`git status -s` clean).
+- [ ] Every ADR in `docs/adr/` is listed in `README.md` and rendered (`ADR-0001`..`ADR-0005`) in `src/pages/architecture.astro`.
+- [ ] Every `**Term**:` in `CONTEXT.md` (all 25 canonical terms) appears in `src/pages/glossary.astro`.
+
+---
+
+## Gate 3: Anti-Indexing & Security Headers
+
+- [ ] `public/robots.txt` contains `Disallow: /`.
+- [ ] `public/_headers` enforces `X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex, notranslate`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and `Referrer-Policy: no-referrer`.
+- [ ] `src/layouts/BaseLayout.astro` preserves `<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, notranslate" />`.
+
+---
+
+## Gate 4: Dual-Mode Parity, Heritage Visual Identity & Anti-Snowflake CSS
+
+- [ ] Every page in `src/pages/*.astro` contains both `.plain-only` and `.tech-only` representations and zero `<style>` blocks.
+- [ ] Every CSS class referenced in `class="..."` across `src/pages/*.astro` and `src/layouts/*.astro` is defined in `src/styles/global.css`.
+- [ ] Zero non-zero `border-radius` values and zero `prefers-color-scheme: dark` rules appear in `src/`.
+
+---
+
+## Remediation Protocol & Universal Sign-Off Table
+
+If any gate fails:
+1. Do not edit files ad-hoc or pass with caveats.
+2. Return a structured failure report naming the failing gate, target specialist (`DOCUMENTER` or `GENERATOR`), exact `file:line`, observed violation, and required fix.
+3. **Circuit Breaker**: If the same gate fails twice consecutively after remediation, halt immediately and escalate to the Coordinator and user.
+
+Every Validator sign-off MUST end with this table:
+
+| Audit Gate | Status | Notes |
+|---|---|---|
+| Gate 1: Static Build, Symlinks & Hygiene | PASS / FAIL | `npm run audit:gates`, `npm run build`, symlinks, guide budgets, zero em-dashes |
+| Gate 2: Upstream & Internal Sync Parity | PASS / FAIL | `CONTEXT.md` & `docs/adr/` byte parity, `README.md`, `architecture.astro`, `glossary.astro` |
+| Gate 3: Anti-Indexing & Security Headers | PASS / FAIL | `public/robots.txt`, `public/_headers`, `BaseLayout.astro` robots meta |
+| Gate 4: Dual-Mode & Heritage Style | PASS / FAIL | `.plain-only`/`.tech-only` parity, `border-radius: 0`, defined CSS classes only |
