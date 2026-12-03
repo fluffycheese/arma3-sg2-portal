@@ -53,10 +53,10 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           <span class="badge valid">Accepted</span>
         </div>
         <p class="plain-only">
-          Mid-mission checkpoints never corrupt your overarching Season story. Choices only lock permanently when SG-2 escapes back through the Stargate and finishes debriefing. New players can also configure past choices via a <em>"Previously on SG-2..."</em> selector.
+          Mid-mission checkpoints never corrupt your overarching Season story. Off-world choices lock permanently when SG-2 returns through the Stargate for debriefing (while the Cheyenne Mountain Prologue locks choices upon outbound Gate Transit to Abydos). Players launching Episode 1 or later can also configure past choices via a <em>"Previously on SG-2..."</em> selector.
         </p>
         <p class="tech-only">
-          Narrative mutations stage in transient <code>missionNamespace</code> and flush to persistent <code>profileNamespace</code> (<strong>Season Dossier</strong>) strictly at <strong>Episode Debrief</strong>. Episode 2+ provides a <strong>Recap Selector</strong> dialog whenever prior state is absent or overridden for testing.
+          Off-world Episodes (<code>ep01</code> to <code>ep06</code>) stage mutations in transient <code>missionNamespace</code> and flush to persistent <code>profileNamespace</code> (<strong>Season Dossier</strong>) at <strong>Episode Debrief</strong>, while the SGC Hub Prologue (<code>ep00</code>) flushes upon outbound <strong>Gate Transit</strong>. Episode 1+ provides a <strong>Recap Selector</strong> dialog whenever prior state is absent or overridden for testing.
         </p>
       </div>
 

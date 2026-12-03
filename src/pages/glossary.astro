@@ -9,8 +9,8 @@ const terms = [
   },
   {
     term: "Episode",
-    plain: "A self-contained 30 to 45 minute off-world mission focused on one planet while feeding decisions into the Season.",
-    tech: "Releasable unit compiling one Episode Manifest against one Thin Spatial Map (mission.sqm). Avoid: Level, map, chapter, scenario."
+    plain: "A self-contained 30 to 45 minute story and tactical mission (including the SGC Hub Prologue and each off-world deployment) that resolves a local plot while feeding decisions into the Season.",
+    tech: "Releasable unit (ep00 SGC Hub Prologue and ep01 to ep06 off-world missions) compiling one Episode Manifest against one Thin Spatial Map (mission.sqm). Avoid: Level, map, chapter, scenario."
   },
   {
     term: "Canon Timeline Ledger",
@@ -105,12 +105,12 @@ const terms = [
   {
     term: "Season Dossier",
     plain: "Your persistent campaign ledger carrying choices, tech unlocks, and alliances forward as new Episodes release.",
-    tech: "Cross-episode profileNamespace store populated exclusively during Episode Debrief per ADR-0003. Avoid: Save file, global DB."
+    tech: "Cross-episode profileNamespace store populated at Episode Debrief (or outbound Gate Transit for the ep00 Prologue) per ADR-0003. Avoid: Save file, global DB."
   },
   {
     term: "Episode Debrief",
-    plain: "The post-mission SGC review with General Hammond and Dr. Fraiser that locks your Episode's choices into the Season.",
-    tech: "Atomic commit boundary flushing transient missionNamespace state into profileNamespace. Avoid: Level end screen, victory trigger."
+    plain: "The post-mission SGC review with General Hammond and Dr. Fraiser after returning from an off-world mission that locks your Episode's choices into the Season (whereas the SGC-only Prologue locks choices when stepping through the outbound wormhole).",
+    tech: "Atomic commit boundary after return Gate Transit flushing transient missionNamespace state into profileNamespace (while the ep00 Prologue commits on outbound Gate Transit). Avoid: Level end screen, mission summary, victory trigger."
   },
   {
     term: "Recap Selector",
