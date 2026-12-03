@@ -1,0 +1,158 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="Stargate SG-2 · Concept & Architecture Overview">
+  <section class="section">
+    <span class="eyebrow">Arma 3 Episodic Tactical RPG · Concept Blueprint</span>
+    <h1>Stargate SG-2: Planet-of-the-Week Tactics Meets Branching RPG</h1>
+    <p class="lede">
+      An episodic campaign mod set parallel to <em>Stargate SG-1</em> Season 1, blending 4-person squad gunplay on Arma 3 with <em>Fallout 1/2</em>-style 2D Portrait Dialogue and <em>Mass Effect</em>-style persistent choices across a six-episode Season arc.
+    </p>
+
+    <div class="kpi-row">
+      <div class="kpi">
+        <span class="kpi-label">Episode Scope</span>
+        <span class="kpi-value">30-45m</span>
+        <span class="kpi-note">Self-contained off-world missions built around one Stargate AO per release.</span>
+      </div>
+      <div class="kpi brass">
+        <span class="kpi-label">Season 1 Arc</span>
+        <span class="kpi-value">6 Eps</span>
+        <span class="kpi-note">Standalone episodes feeding choices into a branching Season Finale.</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-label">Squad Ensemble</span>
+        <span class="kpi-value">SG-2</span>
+        <span class="kpi-note">Four distinct specialists whose survival and presence shape dialogue branches.</span>
+      </div>
+      <div class="kpi brass">
+        <span class="kpi-label">Repositories</span>
+        <span class="kpi-value">3 Repos</span>
+        <span class="kpi-note">Writers' room, TypeScript-to-SQF mod compiler, and this review portal.</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">Core Premise</span>
+        <h2>Why Stargate SG-1 + Arma 3 Works</h2>
+      </div>
+      <span class="badge valid">Scope Solved</span>
+    </div>
+
+    <div class="plain-summary">
+      <div class="plain-summary-title">Escaping the "Open World Trap"</div>
+      <p>
+        Most first-time RPG mods burn out trying to model an entire open-world continent before writing a single quest. Stargate's television format solves scope naturally: every Episode starts in Cheyenne Mountain's <strong>SGC Hub</strong>, steps through the Stargate to a single contained alien world, resolves a local crisis through conversation or combat, and fights back through the DHD under fire.
+      </p>
+    </div>
+
+    <div class="grid-12">
+      <div class="card accent-top col-4">
+        <div class="card-header">
+          <h3>Parallel Canon Timeline</h3>
+          <span class="badge estate">No TV Spoilers</span>
+        </div>
+        <p class="plain-only">
+          Instead of replaying O'Neill and Carter's TV scripts where players already know the outcome, you command a newly reformed <strong>SG-2</strong> right after Major Kawalsky's death in Season 1 Episode 3.
+        </p>
+        <p class="tech-only">
+          Anchored in the <strong>Canon Timeline Ledger</strong> immediately post-<em>The Enemy Within</em>. Facing an original Goa'uld Underlord (<strong>Lord Khnum</strong>) preserves genuine Season Finale stakes without contradicting TV canon.
+        </p>
+      </div>
+
+      <div class="card brass-top col-4">
+        <div class="card-header">
+          <h3>2D Portrait Dialogue</h3>
+          <span class="badge active">Fallout 1/2 Style</span>
+        </div>
+        <p class="plain-only">
+          When talking to general officers at Cheyenne Mountain or alien elders off-world, the screen frames classic 2D character portraits, expressive dialogue text, and AI-acted voice lines instead of stiff 3D close-ups.
+        </p>
+        <p class="tech-only">
+          Custom Arma UI controls (<code>RscPicture</code> / <code>RscStructuredText</code>) render static <code>.paa</code> portraits and branching choice lists, completely bypassing Arma's uncanny 3D facial rigging and <code>.lip</code> pipelines (<a href="/architecture/">ADR-0001</a>).
+        </p>
+      </div>
+
+      <div class="card accent-top col-4">
+        <div class="card-header">
+          <h3>Tech vs. Allies Dilemma</h3>
+          <span class="badge valid">No XP Grind</span>
+        </div>
+        <p class="plain-only">
+          There are no immersion-breaking "Level 5 Colonel" stat bars. Progression comes from hard choices: strip alien tech for SGC Armory upgrades or leave it behind to earn off-world allies for the Finale.
+        </p>
+        <p class="tech-only">
+          Every <strong>Alien Artifact</strong> resolves into either an <strong>SGC Research Unlock</strong> (Armory gear / new <strong>Specialist Interjections</strong>) or an <strong>Off-World Alliance</strong> flag committed at <strong>Episode Debrief</strong>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">Ecosystem Structure</span>
+        <h2>Three-Repository Architecture</h2>
+      </div>
+      <span class="badge estate">ADR-0005</span>
+    </div>
+
+    <div class="grid-12">
+      <div class="card col-4">
+        <div class="card-header">
+          <h3>1. arma3-sg2-story</h3>
+          <span class="badge estate">Upstream Writers' Room</span>
+        </div>
+        <p class="plain-only">
+          Pure creative workspace containing the Season 1 outline, Character Bibles, Stargate canon timeline checks, and branching conversation scripts. Playable in text before opening Arma.
+        </p>
+        <p class="tech-only">
+          Owns <code>CHARACTER-BIBLE.md</code>, <code>SEASON-1-BIBLE.md</code>, TypeScript <strong>Dialogue Graphs</strong>, and <code>LORE-VALIDATOR</code> gates (canon check, specialist balance, zero orphan flags). Exports read-only <code>epXX-manifest.json</code>.
+        </p>
+      </div>
+
+      <div class="card col-4">
+        <div class="card-header">
+          <h3>2. arma3-sg2-mod</h3>
+          <span class="badge active">Technical Compiler</span>
+        </div>
+        <p class="plain-only">
+          Turns the approved story scripts into playable Arma 3 missions, synthesizes character voices via OpenAI audio models, and connects the 3D SGC base and alien planet maps.
+        </p>
+        <p class="tech-only">
+          Consumes <code>../arma3-sg2-story</code> read-only. Compiles <strong>Episode Manifests</strong> into disposable <code>.sqf</code>/<code>.hpp</code> scripts and SHA-256 cached OpenAI TTS <code>.ogg</code> audio, validating entity parity against <strong>Thin Spatial Maps</strong> (<code>mission.sqm</code>).
+        </p>
+      </div>
+
+      <div class="card col-4">
+        <div class="card-header">
+          <h3>3. arma3-sg2-portal</h3>
+          <span class="badge valid">This Review Site</span>
+        </div>
+        <p class="plain-only">
+          Static review portal deployed on Cloudflare Pages so friends, writers, and Arma 3 players can read the pitch, critique character arcs, and vote on Episode 1 ideas before full production.
+        </p>
+        <p class="tech-only">
+          Static Astro site (modeled on <code>hc-dr</code>) mirroring <code>CONTEXT.md</code> and <code>docs/adr/*.md</code> byte-for-byte with dual-mode <code>.plain-only</code> / <code>.tech-only</code> parity for early feedback.
+        </p>
+      </div>
+    </div>
+
+    <div class="callout warning">
+      <div class="callout-title">Feedback Requested From Early Reviewers</div>
+      <p>
+        Before we lock in Episode 1 dialogue and build the first Arma 3 Eden map, please review <a href="/characters/">SG-2 Characters</a> and <a href="/episodes/">Season 1 &amp; Episodes</a>. Does the 4-person squad chemistry feel authentically <em>SG-1</em>, and does the Episode 1 Abydos cave rescue strike the right balance between gunplay and RPG conversation?
+      </p>
+    </div>
+
+    <div class="btn-row">
+      <a class="btn" href="/characters/">Meet the SG-2 Squad &rarr;</a>
+      <a class="btn outline" href="/episodes/">Read Episode 1 &amp; Season 1 &rarr;</a>
+      <a class="btn outline" href="/architecture/">Inspect Technical ADRs &rarr;</a>
+    </div>
+  </section>
+</BaseLayout>

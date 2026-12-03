@@ -1,0 +1,165 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const terms = [
+  {
+    term: "Season",
+    plain: "An overarching six-episode narrative arc that builds from standalone off-world missions toward a branching finale.",
+    tech: "Persistent campaign umbrella tracking cross-episode state culminating in Episode 6. Avoid: Campaign, expansion, mod pack."
+  },
+  {
+    term: "Episode",
+    plain: "A self-contained 30 to 45 minute off-world mission focused on one planet while feeding decisions into the Season.",
+    tech: "Releasable unit compiling one Episode Manifest against one Thin Spatial Map (mission.sqm). Avoid: Level, map, chapter, scenario."
+  },
+  {
+    term: "Canon Timeline Ledger",
+    plain: "The master timeline tying SG-2's missions to concurrent SG-1 television events so lore never contradicts the show.",
+    tech: "Authoritative chronological index audited by LORE-VALIDATOR against Season 1 TV events. Avoid: Timeline notes, wiki dump."
+  },
+  {
+    term: "SG-2",
+    plain: "Your four-person multidisciplinary Stargate Command squad: Major Cal Mercer, Talia of Abydos, Capt. Simon Hale, and Master Chief Mac Boone.",
+    tech: "Core 4-unit player fireteam mapped to named entities in Thin Spatial Maps. Avoid: Party, fireteam, SG-1."
+  },
+  {
+    term: "Character Bible",
+    plain: "Each squadmate's personality profile, trauma/humor rules, and speech habits so every writer and voice line stays consistent.",
+    tech: "Upstream specification binding Dialogue Graph tone and Voice Profile metadata. Avoid: Bio page, character sheet."
+  },
+  {
+    term: "SGC Hub",
+    plain: "The walkable Cheyenne Mountain base (Briefing Room, Armory, Infirmary, Gate Room) where every Episode starts and ends.",
+    tech: "Embedded 3D Workshop SGC composition placed off-map per Episode per ADR-0002. Avoid: Main menu, overworld, lobby."
+  },
+  {
+    term: "Gate Transit",
+    plain: "Walking up the ramp through the Stargate wormhole onto an alien planet, and dialing home with your GDO Iris code under fire.",
+    tech: "Seamless coordinate teleportation between the SGC Gate Room and off-world Stargate trigger. Avoid: Fast travel, level load."
+  },
+  {
+    term: "Engagement Posture",
+    plain: "Whether an alien settlement or Goa'uld camp currently holds fire for parley, patrols unalerted, or shoots on sight.",
+    tech: "Zone combat posture (First Contact, Covert, or Hostile) governing Arma AI faction hostility and setCaptive state. Avoid: AI aggro state."
+  },
+  {
+    term: "Garrison Alert",
+    plain: "An alarm triggered when stealth fails or C4 blows a vault open, bringing Jaffa reinforcements down on SG-2.",
+    tech: "Escalation event flipping a Covert zone to Hostile and spawning Ring/Glider reinforcement waves. Avoid: Alarm trigger, wave spawn."
+  },
+  {
+    term: "Yielded State",
+    plain: "When a defeated enemy commander surrenders mid-battle so SG-2 can walk up, interrogate them, or negotiate a truce.",
+    tech: "Non-lethal surrender halt on named AI units enabling mid-combat Portrait Dialogue. Avoid: Ragdoll, dead state, prisoner script."
+  },
+  {
+    term: "Portrait Dialogue",
+    plain: "Fallout 1/2-style 2D character portrait conversations with branching dialogue options and AI-acted voice lines.",
+    tech: "Custom SQF/HPP 2D dialog overlay rendering static .paa portraits and cached .ogg playback per ADR-0001. Avoid: Cutscene, talking head."
+  },
+  {
+    term: "Dialogue Graph",
+    plain: "The complete branching conversation script mapping every player reply, specialist interjection, and story consequence.",
+    tech: "Statically typed TypeScript tree compiled into SQF runtime nodes with reachability validation. Avoid: Raw SQF script, stringtable."
+  },
+  {
+    term: "Voice Profile",
+    plain: "A character's persistent vocal style and delivery instructions so every line across six Episodes sounds like the same person.",
+    tech: "OpenAI TTS voice model identifier and tone prompt hashed into SHA-256 .ogg cache keys. Avoid: Audio preset, TTS prompt."
+  },
+  {
+    term: "Specialist Interjection",
+    plain: "Bonus dialogue moves unlocked automatically when Talia, Simon, or Mac is conscious and standing with you during a conversation.",
+    tech: "Conditional Portrait Dialogue node gated by specialist consciousness and proximity, swapping their portrait in. Avoid: Skill check, stat roll."
+  },
+  {
+    term: "Incapacitated",
+    plain: "When a squadmate is knocked out in combat and out of field revives: they survive to recover at the SGC, but cannot assist in remaining conversations that Episode.",
+    tech: "Downed medical state preserving Season cast continuity while disabling Specialist Interjections until Episode Debrief. Avoid: Dead, KIA, permadeath."
+  },
+  {
+    term: "Brute-Force Fallback",
+    plain: "The louder, riskier alternative (like breaching a door with C4) ensuring you can always finish a mission even if your specialist went down.",
+    tech: "Mandatory secondary path enforced by LORE-VALIDATOR at every Specialist Interjection bottleneck. Avoid: Soft-lock, fail state."
+  },
+  {
+    term: "Alien Artifact",
+    plain: "Off-world Goa'uld or ancient tech that forces a choice: bring it back to Cheyenne Mountain or leave it to defend local allies.",
+    tech: "Recoverable mission item mutating either SGC Research Unlocks or Off-World Alliances. Avoid: Loot, XP item, upgrade token."
+  },
+  {
+    term: "SGC Research Unlock",
+    plain: "New weapons, scanners, or field capabilities unlocked in the SGC Armory after bringing Alien Artifacts home.",
+    tech: "Persistent Season Dossier capability flag enabling Armory gear and advanced Specialist Interjections. Avoid: Level-up, perk, skill point."
+  },
+  {
+    term: "Off-World Alliance",
+    plain: "Long-term trust earned with aliens or rebel Jaffa that changes reinforcements and story outcomes in the Season Finale.",
+    tech: "Persistent diplomatic faction flag stored in the Season Dossier. Avoid: Reputation score, karma bar."
+  },
+  {
+    term: "World State Flag",
+    plain: "A memory of who lived, died, or trusted SG-2 in earlier Episodes that echoes through future briefings and encounters.",
+    tech: "Typed boolean/enum choice record emitted by Dialogue Graphs and checked across Episodes. Avoid: Global variable, quest var."
+  },
+  {
+    term: "Season Dossier",
+    plain: "Your persistent campaign ledger carrying choices, tech unlocks, and alliances forward as new Episodes release.",
+    tech: "Cross-episode profileNamespace store populated exclusively during Episode Debrief per ADR-0003. Avoid: Save file, global DB."
+  },
+  {
+    term: "Episode Debrief",
+    plain: "The post-mission SGC review with General Hammond and Dr. Fraiser that locks your Episode's choices into the Season.",
+    tech: "Atomic commit boundary flushing transient missionNamespace state into profileNamespace. Avoid: Level end screen, victory trigger."
+  },
+  {
+    term: "Recap Selector",
+    plain: "A 'Previously on SG-2...' interactive summary letting new players or playtesters configure past choices before jumping into later Episodes.",
+    tech: "Pre-briefing SGC terminal dialog initializing or overriding Season Dossier flags for standalone Episode testing. Avoid: Debug menu, save editor."
+  },
+  {
+    term: "Episode Manifest",
+    plain: "The finalized story package exported by the writing repo containing validated dialogue, voice cues, and mission hooks.",
+    tech: "Read-only JSON contract (dist/episodes/epXX-manifest.json) produced by arma3-sg2-story for arma3-sg2-mod. Avoid: Story export, JSON dump."
+  },
+  {
+    term: "Thin Spatial Map",
+    plain: "The 3D Arma planet layout holding terrain, ruins, and character spawns while keeping all story logic cleanly separated.",
+    tech: "Eden Editor mission.sqm restricted strictly to spatial placement and named IDs verified by npm run audit:gates. Avoid: Fat mission file."
+  }
+];
+---
+
+<BaseLayout title="Domain Glossary · Stargate SG-2">
+  <section class="section">
+    <span class="eyebrow">Ubiquitous Language · CONTEXT.md Parity</span>
+    <h1>Stargate SG-2 Domain Glossary</h1>
+    <p class="lede">
+      All 25 canonical terms shared byte-for-byte across <code>arma3-sg2-story</code>, <code>arma3-sg2-mod</code>, and <code>arma3-sg2-portal</code>. Toggle the top bar to switch between plain story definitions and technical engine contracts.
+    </p>
+  </section>
+
+  <section class="section">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Canonical Term</th>
+            <th>Definition</th>
+          </tr>
+        </thead>
+        <tbody>
+          {terms.map((item) => (
+            <tr>
+              <td><strong>{item.term}</strong></td>
+              <td>
+                <span class="plain-only">{item.plain}</span>
+                <span class="tech-only">{item.tech}</span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</BaseLayout>
