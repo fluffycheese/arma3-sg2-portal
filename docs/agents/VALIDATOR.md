@@ -10,18 +10,19 @@ The Validator Sub-Agent serves as the deterministic quality gate for `arma3-sg2-
    ```bash
    npm run audit:gates && npm run build
    ```
-2. Inspect `git status -s` and `git diff --stat` to confirm no unintended files, `.yml` configs, or upstream mutations occurred.
-3. Verify any new or edited `.astro` pages visually/structurally for `.plain-only` / `.tech-only` balance and canonical terminology from `CONTEXT.md`.
+2. Inspect `git status -s` and `git diff --stat` to confirm no unintended files, temporary handoffs (`TEMP-HANDOFF.md`), `.yml` configs, or upstream mutations occurred.
+3. Verify any new or edited `.astro` pages visually/structurally for `.plain-only` / `.tech-only` balance, image references (`public/images/*.png`), and canonical terminology from `CONTEXT.md`.
 
 ---
 
-## Gate 1: Static Build, Symlinks, Size Budgets & Hygiene
+## Gate 1: Static Build, Symlinks, Assets & Hygiene
 
 - [ ] `npm run audit:gates` exits `0` (`PASS`) and `npm run build` compiles all 5 pages cleanly into `dist/`.
 - [ ] `CLAUDE.md` and `GEMINI.md` exist at the repository root and are symlinks pointing to `AGENTS.md`.
-- [ ] Zero `.yml` files exist outside `node_modules/`.
+- [ ] Zero `.yml` files exist outside `node_modules/` and no `TEMP-HANDOFF.md` remains in the repository.
+- [ ] All 8 required showcase images exist and are non-empty in `public/images/`.
 - [ ] Every file in `docs/agents/*.md` is `<= 140` lines and `<= 10,240` bytes.
-- [ ] Zero em-dashes (U+2014 or HTML em-dash entity) appear in any `.md`, `.astro`, `.ts`, `.js`, `.mjs`, `.css`, or `public/` file.
+- [ ] Zero em-dashes (U+2014 or HTML em-dash entity) appear in any `.md`, `.astro`, `.ts`, `.js`, `.mjs`, `.css`, or `public/` text file.
 
 ---
 
@@ -43,11 +44,11 @@ The Validator Sub-Agent serves as the deterministic quality gate for `arma3-sg2-
 
 ---
 
-## Gate 4: Dual-Mode Parity, Heritage Visual Identity & Anti-Snowflake CSS
+## Gate 4: Dual-Mode Parity, Style Guide & Anti-Snowflake CSS
 
 - [ ] Every page in `src/pages/*.astro` contains both `.plain-only` and `.tech-only` representations and zero `<style>` blocks.
 - [ ] Every CSS class referenced in `class="..."` across `src/pages/*.astro` and `src/layouts/*.astro` is defined in `src/styles/global.css`.
-- [ ] Zero non-zero `border-radius` values and zero `prefers-color-scheme: dark` rules appear in `src/`.
+- [ ] Zero non-zero `border-radius` values and zero `prefers-color-scheme` media queries appear in `src/`, adhering strictly to [`STYLE_GUIDE.md`](../../STYLE_GUIDE.md).
 
 ---
 
@@ -62,7 +63,7 @@ Every Validator sign-off MUST end with this table:
 
 | Audit Gate | Status | Notes |
 |---|---|---|
-| Gate 1: Static Build, Symlinks & Hygiene | PASS / FAIL | `npm run audit:gates`, `npm run build`, symlinks, guide budgets, zero em-dashes |
+| Gate 1: Static Build, Symlinks, Assets & Hygiene | PASS / FAIL | `npm run audit:gates`, `npm run build`, symlinks, 8 PNG assets, guide budgets, zero em-dashes |
 | Gate 2: Upstream & Internal Sync Parity | PASS / FAIL | `CONTEXT.md` & `docs/adr/` byte parity, `README.md`, `architecture.astro`, `glossary.astro` |
 | Gate 3: Anti-Indexing & Security Headers | PASS / FAIL | `public/robots.txt`, `public/_headers`, `BaseLayout.astro` robots meta |
-| Gate 4: Dual-Mode & Heritage Style | PASS / FAIL | `.plain-only`/`.tech-only` parity, `border-radius: 0`, defined CSS classes only |
+| Gate 4: Dual-Mode & Style Guide | PASS / FAIL | `.plain-only`/`.tech-only` parity, `border-radius: 0`, SGC Bunker palette, defined CSS classes |

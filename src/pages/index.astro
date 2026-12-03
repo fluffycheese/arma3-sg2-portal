@@ -4,11 +4,42 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
 <BaseLayout title="Stargate SG-2 · Concept & Architecture Overview">
   <section class="section">
-    <span class="eyebrow">Arma 3 Episodic Tactical RPG · Concept Blueprint</span>
-    <h1>Stargate SG-2: Planet-of-the-Week Tactics Meets Branching RPG</h1>
-    <p class="lede">
-      An episodic campaign mod set parallel to <em>Stargate SG-1</em> Season 1, blending 4-person squad gunplay on Arma 3 with <em>Fallout 1/2</em>-style 2D Portrait Dialogue and <em>Mass Effect</em>-style persistent choices across a six-episode "No Man Left Behind" rescue arc.
-    </p>
+    <div class="hero-showcase">
+      <div class="hero-visual">
+        <img
+          class="hero-img"
+          src="/images/hero-gate-room.png"
+          alt="Four-person SG-2 squad standing on the Cheyenne Mountain Gate Room ramp facing an active cyan Stargate wormhole"
+        />
+        <div class="hero-overlay"></div>
+      </div>
+      <div class="hero-content">
+        <span class="eyebrow">Arma 3 Episodic Tactical RPG · Concept Blueprint</span>
+        <h1>Stargate SG-2: Planet-of-the-Week Tactics Meets Branching RPG</h1>
+        <p class="lede">
+          An episodic campaign mod set parallel to <em>Stargate SG-1</em> Season 1, blending 4-person squad gunplay on Arma 3 with <em>Fallout 1/2</em>-style 2D Portrait Dialogue and <em>Mass Effect</em>-style persistent choices across a six-episode "No Man Left Behind" rescue arc.
+        </p>
+      </div>
+    </div>
+
+    <div class="mod-telemetry-bar">
+      <div class="mod-telemetry-item">
+        <span class="mod-telemetry-label">Host Engine</span>
+        <span class="mod-telemetry-val">ARMA 3 + CBA_A3</span>
+      </div>
+      <div class="mod-telemetry-item">
+        <span class="mod-telemetry-label">Dialogue UI</span>
+        <span class="mod-telemetry-val">2D FALLOUT CRT</span>
+      </div>
+      <div class="mod-telemetry-item">
+        <span class="mod-telemetry-label">Audio Pipeline</span>
+        <span class="mod-telemetry-val">OPENAI TTS SHA-256</span>
+      </div>
+      <div class="mod-telemetry-item">
+        <span class="mod-telemetry-label">Season 1 Canon</span>
+        <span class="mod-telemetry-val">4 -&gt; 2 HA'TAK SHIPS</span>
+      </div>
+    </div>
 
     <div class="kpi-row">
       <div class="kpi">
@@ -30,6 +61,116 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         <span class="kpi-label">Repositories</span>
         <span class="kpi-value">3 Repos</span>
         <span class="kpi-note">Writers' room, TypeScript-to-SQF mod compiler, and this review portal.</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">Live CRT Mechanics Prototype</span>
+        <h2>Interactive 2D Portrait Dialogue Simulator</h2>
+      </div>
+      <span class="badge valid">Episode 1 Vault Bottleneck</span>
+    </div>
+
+    <p class="plain-only">
+      Test how SG-2 conversations react to battlefield trauma. Toggle <strong>Talia of Abydos</strong> or <strong>Capt. Simon Hale</strong> between conscious and downed states below to watch <strong>Specialist Interjections</strong> unlock or lock out, forcing the louder <strong>Brute-Force Fallback</strong>.
+    </p>
+    <p class="tech-only">
+      Interactive mockup of our compiled Arma 3 <code>RscPicture</code> / <code>RscStructuredText</code> <strong>Portrait Dialogue</strong> dialog (<a href="/architecture/">ADR-0001</a>). Toggling specialist availability flips live node predicates in the <strong>Dialogue Graph</strong> while demonstrating mandatory <strong>Brute-Force Fallback</strong> guarantees and staged <code>missionNamespace</code> mutations.
+    </p>
+
+    <div class="dialogue-sim" id="sg2-dialogue-sim">
+      <div class="dialogue-sim-toolbar">
+        <span class="eyebrow">Squad Readiness Telemetry (Toggle State)</span>
+        <div class="dialogue-sim-toggles">
+          <button
+            type="button"
+            class="sim-toggle-btn"
+            id="toggle-talia-btn"
+            data-specialist="talia"
+            data-state="conscious"
+          >
+            TALIA OF ABYDOS: CONSCIOUS &amp; NEARBY
+          </button>
+          <button
+            type="button"
+            class="sim-toggle-btn"
+            id="toggle-hale-btn"
+            data-specialist="hale"
+            data-state="conscious"
+          >
+            CAPT. SIMON HALE: CONSCIOUS &amp; NEARBY
+          </button>
+        </div>
+      </div>
+
+      <div class="dialogue-sim-monitor">
+        <div class="dialogue-sim-portrait-col">
+          <div class="dialogue-sim-portrait-box">
+            <img
+              class="dialogue-sim-portrait-img"
+              id="sim-portrait-img"
+              src="/images/portrait-mercer.png"
+              alt="Active Portrait Dialogue character"
+            />
+          </div>
+          <div class="dialogue-sim-speaker-tag" id="sim-speaker-tag">
+            MAJ. CAL MERCER · SG2-01
+          </div>
+        </div>
+
+        <div class="dialogue-sim-main-col">
+          <div class="dialogue-sim-node-meta">
+            <span>NODE: EP1_ABYDOS_VAULT_LOCK</span>
+            <span id="sim-voice-meta">VP_MERCER · STAGED STATE READY</span>
+          </div>
+
+          <div class="dialogue-sim-npc-line" id="sim-active-line">
+            Khnum's inner vault slab seals off the Phase Resonator behind a glowing Naquadah crystal lock. Distant Jaffa horns echo down the quarry shaft. How does SG-2 crack the vault?
+          </div>
+
+          <div class="dialogue-sim-interjection-box">
+            <span class="plain-only" id="sim-status-plain">
+              BOTH SPECIALISTS CONSCIOUS: Talia's glyph translation and Hale's silent harmonic bypass are active.
+            </span>
+            <span class="tech-only" id="sim-status-tech">
+              GRAPH PREDICATES ACTIVE: specialist:"talia" = TRUE | specialist:"hale" = TRUE | fallback:C4_BREACH = ALWAYS_TRUE.
+            </span>
+          </div>
+
+          <div class="dialogue-sim-choices">
+            <button type="button" class="dialogue-choice-btn" id="choice-talia">
+              <span class="dialogue-choice-tag">[INTERJECTION: TALIA]</span>
+              <span>Translate the Pre-Ra warning glyphs etched beside the crystal frame.</span>
+            </button>
+
+            <button type="button" class="dialogue-choice-btn" id="choice-hale">
+              <span class="dialogue-choice-tag">[INTERJECTION: HALE]</span>
+              <span>Align a base-8 harmonic bypass across the Naquadah lattice (Silent Entry).</span>
+            </button>
+
+            <button type="button" class="dialogue-choice-btn" id="choice-fallback">
+              <span class="dialogue-choice-tag">[BRUTE-FORCE FALLBACK]</span>
+              <span>Pack shaped C4 around the lock and blow the vault door open.</span>
+            </button>
+
+            <button type="button" class="dialogue-choice-btn" id="choice-mercer">
+              <span class="dialogue-choice-tag">[SARDONIC / MERCER]</span>
+              <span>"So the gold-plated space god left the keys under the doormat. In English, Hale?"</span>
+            </button>
+          </div>
+
+          <div class="dialogue-sim-outcome">
+            <span class="plain-only" id="sim-outcome-plain">
+              Select a dialogue response above or incapacitate a specialist to preview how SG-2 adapts without soft-locking.
+            </span>
+            <span class="tech-only" id="sim-outcome-tech">
+              Awaiting node selection. Every line caches via sha256(voiceProfile + lineText + toneInstruction) into .ogg.
+            </span>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -134,10 +275,10 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           <span class="badge valid">This Review Site</span>
         </div>
         <p class="plain-only">
-          Static review portal deployed on Cloudflare Pages so friends, writers, and Arma 3 players can read the pitch, critique character arcs, and vote on Episode 1 ideas before full production.
+          Static review portal deployed on Cloudflare Pages so friends, writers, and Arma 3 players can read the pitch, critique character arcs, and test Episode 1 concepts before full production.
         </p>
         <p class="tech-only">
-          Static Astro site (modeled on <code>hc-dr</code>) mirroring <code>CONTEXT.md</code> and <code>docs/adr/*.md</code> byte-for-byte with dual-mode <code>.plain-only</code> / <code>.tech-only</code> parity for early feedback.
+          Static Astro site themed per <code>STYLE_GUIDE.md</code> (SGC Tactical Bunker), mirroring <code>CONTEXT.md</code> and <code>docs/adr/*.md</code> byte-for-byte with dual-mode <code>.plain-only</code> / <code>.tech-only</code> parity.
         </p>
       </div>
     </div>
@@ -150,9 +291,154 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     </div>
 
     <div class="btn-row">
-      <a class="btn" href="/characters/">Meet the SG-2 Squad &rarr;</a>
+      <a class="btn" href="/characters/">Inspect SG-2 Character Dossiers &rarr;</a>
       <a class="btn outline" href="/episodes/">Read Episode 1 &amp; Season 1 &rarr;</a>
       <a class="btn outline" href="/architecture/">Inspect Technical ADRs &rarr;</a>
     </div>
   </section>
+
+  <script is:inline>
+    (function() {
+      document.addEventListener('DOMContentLoaded', function() {
+        var state = { talia: true, hale: true };
+
+        var toggleTalia = document.getElementById('toggle-talia-btn');
+        var toggleHale = document.getElementById('toggle-hale-btn');
+        var choiceTalia = document.getElementById('choice-talia');
+        var choiceHale = document.getElementById('choice-hale');
+        var choiceFallback = document.getElementById('choice-fallback');
+        var choiceMercer = document.getElementById('choice-mercer');
+
+        var portraitImg = document.getElementById('sim-portrait-img');
+        var speakerTag = document.getElementById('sim-speaker-tag');
+        var voiceMeta = document.getElementById('sim-voice-meta');
+        var activeLine = document.getElementById('sim-active-line');
+        var statusPlain = document.getElementById('sim-status-plain');
+        var statusTech = document.getElementById('sim-status-tech');
+        var outcomePlain = document.getElementById('sim-outcome-plain');
+        var outcomeTech = document.getElementById('sim-outcome-tech');
+
+        function syncAvailability() {
+          if (toggleTalia) {
+            toggleTalia.setAttribute('data-state', state.talia ? 'conscious' : 'incapacitated');
+            toggleTalia.textContent = state.talia
+              ? 'TALIA OF ABYDOS: CONSCIOUS & NEARBY'
+              : 'TALIA OF ABYDOS: INCAPACITATED';
+          }
+          if (toggleHale) {
+            toggleHale.setAttribute('data-state', state.hale ? 'conscious' : 'incapacitated');
+            toggleHale.textContent = state.hale
+              ? 'CAPT. SIMON HALE: CONSCIOUS & NEARBY'
+              : 'CAPT. SIMON HALE: INCAPACITATED';
+          }
+          if (choiceTalia) choiceTalia.disabled = !state.talia;
+          if (choiceHale) choiceHale.disabled = !state.hale;
+
+          if (statusPlain && statusTech) {
+            if (state.talia && state.hale) {
+              statusPlain.textContent =
+                'BOTH SPECIALISTS CONSCIOUS: Talia glyph translation and Hale silent harmonic bypass are unlocked.';
+              statusTech.textContent =
+                'GRAPH PREDICATES: specialist:"talia"=TRUE | specialist:"hale"=TRUE | fallback:C4_BREACH=READY.';
+            } else if (!state.talia && !state.hale) {
+              statusPlain.textContent =
+                'SPECIALISTS INCAPACITATED: Both interjections locked out. Brute-Force Fallback (C4 Breach) prevents mission soft-lock.';
+              statusTech.textContent =
+                'GRAPH PREDICATES: specialist:"talia"=FALSE | specialist:"hale"=FALSE -> BRUTE-FORCE FALLBACK ACTIVE.';
+            } else if (!state.hale) {
+              statusPlain.textContent =
+                'HALE INCAPACITATED: Silent vault bypass unavailable. Use Talia for intel or breach via C4 Brute-Force Fallback.';
+              statusTech.textContent =
+                'GRAPH PREDICATES: specialist:"talia"=TRUE | specialist:"hale"=FALSE -> FALLBACK REQUIRED FOR VAULT ENTRY.';
+            } else {
+              statusPlain.textContent =
+                'TALIA INCAPACITATED: Glyph warning translation skipped. Hale can still execute silent vault bypass.';
+              statusTech.textContent =
+                'GRAPH PREDICATES: specialist:"talia"=FALSE | specialist:"hale"=TRUE | fallback:C4_BREACH=READY.';
+            }
+          }
+        }
+
+        function setScene(opts) {
+          if (portraitImg) {
+            portraitImg.setAttribute('src', opts.img);
+            portraitImg.setAttribute('alt', opts.speaker);
+          }
+          if (speakerTag) speakerTag.textContent = opts.speaker;
+          if (voiceMeta) speakerTag.textContent = opts.meta;
+          if (activeLine) activeLine.textContent = opts.line;
+          if (outcomePlain) outcomePlain.textContent = opts.plain;
+          if (outcomeTech) outcomeTech.textContent = opts.tech;
+        }
+
+        if (toggleTalia) {
+          toggleTalia.addEventListener('click', function() {
+            state.talia = !state.talia;
+            syncAvailability();
+          });
+        }
+
+        if (toggleHale) {
+          toggleHale.addEventListener('click', function() {
+            state.hale = !state.hale;
+            syncAvailability();
+          });
+        }
+
+        if (choiceTalia) {
+          choiceTalia.addEventListener('click', function() {
+            setScene({
+              img: '/images/portrait-talia.png',
+              speaker: 'TALIA OF ABYDOS · SG2-04',
+              meta: 'VP_TALIA · SPECIALIST INTERJECTION',
+              line: '"Major, this cartouche is not Khnum\'s seal. It bears Dr. Sterling\'s personal USAF cipher scratched beneath the third glyph: P3X-412, and a warning of false ring coordinates."',
+              plain: 'OUTCOME: Talia decodes Jules Sterling\'s hidden breadcrumb before the lock is touched, updating Episode 2 coordinates.',
+              tech: 'MUTATION: missionNamespace stages flag_ep1_sterling_cipher=true; portrait swaps to portrait_talia.paa; audio plays cached vp_talia .ogg.'
+            });
+          });
+        }
+
+        if (choiceHale) {
+          choiceHale.addEventListener('click', function() {
+            setScene({
+              img: '/images/portrait-hale.png',
+              speaker: 'CAPT. SIMON HALE · SG2-03',
+              meta: 'VP_HALE · SILENT CRYSTAL BYPASS',
+              line: '"Base-8 Goa\'uld phase lattice, off by twelve Hertz on the third harmonic. Honestly, their lack of symmetry is insulting. Give me fourteen seconds... silent release complete."',
+              plain: 'OUTCOME: Vault opens with zero gunfire or Garrison Alert, preserving stealth while SG-2 decides whether to seize or leave the Phase Resonator.',
+              tech: 'MUTATION: missionNamespace stages flag_ep1_silent_vault=true; suppresses garrison_alert wave spawner in mission.sqm.'
+            });
+          });
+        }
+
+        if (choiceFallback) {
+          choiceFallback.addEventListener('click', function() {
+            setScene({
+              img: '/images/portrait-boone.png',
+              speaker: 'MCPO MARCUS "MAC" BOONE · SG2-02',
+              meta: 'VP_BOONE · BRUTE-FORCE FALLBACK',
+              line: '"Charges set. Plug your ears and watch the shaft behind us. The moment this Naquadah slab blows, every Jaffa patrol in the quarry is going to come ringing down our necks."',
+              plain: 'OUTCOME: Vault blows open cleanly so the mission never soft-locks, but triggers a Garrison Alert with Jaffa ring reinforcements.',
+              tech: 'FALLBACK EXECUTED: missionNamespace stages flag_ep1_garrison_alert=true and triggers opfor ring reinforcement script on quarry AO.'
+            });
+          });
+        }
+
+        if (choiceMercer) {
+          choiceMercer.addEventListener('click', function() {
+            setScene({
+              img: '/images/portrait-mercer.png',
+              speaker: 'MAJ. CAL MERCER · SG2-01',
+              meta: 'VP_MERCER · SARDONIC LANE',
+              line: '"So the gold-plated space god left the keys under the doormat. In English, Hale: do I need to stand back or are we actually opening this thing before sunset?"',
+              plain: 'TONE BRANCH: Mercer\'s dry 1990s sarcasm triggers literalist deadpan responses from Hale and Talia while keeping team morale grounded.',
+              tech: 'LANE TELEMETRY: Dialogue Graph records tone="sardonic"; sha256(vp_mercer + lineText + tone) matches cached .ogg line.'
+            });
+          });
+        }
+
+        syncAvailability();
+      });
+    })();
+  </script>
 </BaseLayout>

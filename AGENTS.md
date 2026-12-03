@@ -6,7 +6,7 @@ Welcome to `arma3-sg2-portal`. This is the **always-read core** guideline for al
 
 ## Engineering & Editorial Mindset: Dual-Mode Clarity, Parity & Zero Drift
 
-This static Astro and Cloudflare Pages showcase portal (`https://sg-2-4go.pages.dev`, project `sg-2`) presents the domain glossary ([`CONTEXT.md`](CONTEXT.md)), Architectural Decision Records ([`docs/adr/`](docs/adr/)), character ensemble, Season 1 Episode pitches, and three-repository architecture for the **Stargate SG-2** Arma 3 episodic tactical RPG mod.
+This static Astro and Cloudflare Pages showcase portal (`https://sg-2-4go.pages.dev`, project `sg-2`) presents the domain glossary ([`CONTEXT.md`](CONTEXT.md)), Architectural Decision Records ([`docs/adr/`](docs/adr/)), character ensemble, Season 1 Episode pitches, interactive 2D **Portrait Dialogue** preview, and three-repository architecture for the **Stargate SG-2** Arma 3 episodic tactical RPG mod.
 
 We operate under five non-negotiable rules:
 
@@ -19,9 +19,9 @@ We operate under five non-negotiable rules:
 - Every content page in `src/pages/*.astro` supports live switching between **Story & Player Pitch** (`data-view-mode="plain"`, `.plain-only`) and **Technical & Mod Architecture** (`data-view-mode="technical"`, `.tech-only`).
 - Whenever an Episode summary, Character Bible entry, ADR card, or glossary term is added or updated, both `.plain-only` and `.tech-only` representations must be maintained in parity.
 
-### 3. Heritage Editorial Visual Identity & Anti-Snowflake Discipline
-- Follow [`src/styles/global.css`](src/styles/global.css) strictly: Warm Parchment (`#f6f3ec`), Warm White (`#fdfcfa`), Estate Forest Green (`#1d3b2a`), Burnished Brass (`#9a7832`), light-mode only (`prefers-color-scheme: dark` forbidden), and **`border-radius: 0`** on all elements.
-- Reuse canonical `src/styles/global.css` primitives (`.section-header`, `.card-header`, fit-content `.badge`, `.btn` / `.btn.outline`, `.callout`, `.grid-12`); never add undefined CSS classes, page-scoped `<style>` blocks, or non-zero border-radius overrides in `.astro` or `.css` files.
+### 3. SGC Tactical Bunker Visual Identity & Anti-Snowflake Discipline
+- Follow [`STYLE_GUIDE.md`](STYLE_GUIDE.md) and [`src/styles/global.css`](src/styles/global.css) strictly: Obsidian Bunker (`#0b0f14`), Tactical Slate (`#111822` / `#172130`), Event Horizon Cyan (`#38bdf8`), Naquadah Gold (`#f59e0b`), Phosphor Green (`#22c55e`), `Rajdhani` + `Jost` + `JetBrains Mono` typography, single dark tactical theme (no `prefers-color-scheme` overrides), and **`border-radius: 0`** on all elements.
+- Reuse canonical `src/styles/global.css` primitives (`.section-header`, `.card-header`, fit-content `.badge`, `.btn` / `.btn.outline`, `.callout`, `.grid-12`, `.hero-showcase`, `.portrait-img-wrap`, `.campaign-banner`, `.dialogue-sim`); never add undefined CSS classes, page-scoped `<style>` blocks, or non-zero border-radius overrides in `.astro` or `.css` files.
 
 ### 4. Anti-Indexing Link-Only Access Policy
 - The portal (`https://sg-2-4go.pages.dev`) is publicly reachable via direct link for friends, writers, and Arma 3 playtesters without a login prompt, while blocking search engine indexing and embedding.
@@ -46,13 +46,13 @@ We operate under five non-negotiable rules:
    - **Mode 1 (Stage 0 Recon)**: Inspects `../arma3-sg2-story` and `../arma3-sg2-mod` read-only when onboarding new Episodes, Character updates, or mod compiler specs. Uses `TypeName: "self"` if live internet/CLI network checks are needed.
    - **Mode 2 (Drift Audit)**: Runs standalone read-only parity checks across all three repositories.
 1. **Stage 1: Documenter Sub-Agent ([`docs/agents/DOCUMENTER.md`](docs/agents/DOCUMENTER.md))**:
-   - Owns **Markdown Sources of Truth**: [`CONTEXT.md`](CONTEXT.md), [`docs/adr/*.md`](docs/adr/), [`README.md`](README.md), [`HANDOFF.md`](HANDOFF.md), [`AGENTS.md`](AGENTS.md), and `docs/agents/*.md`.
-   - Executes **FIRST** whenever a change touches domain terms, ADRs, or project documentation.
+   - Owns **Markdown Sources of Truth**: [`CONTEXT.md`](CONTEXT.md), [`docs/adr/*.md`](docs/adr/), [`STYLE_GUIDE.md`](STYLE_GUIDE.md), [`README.md`](README.md), [`HANDOFF.md`](HANDOFF.md), [`AGENTS.md`](AGENTS.md), and `docs/agents/*.md`.
+   - Executes **FIRST** whenever a change touches domain terms, ADRs, style specs, or project documentation.
 2. **Stage 2: Generator Sub-Agent ([`docs/agents/GENERATOR.md`](docs/agents/GENERATOR.md))**:
-   - Owns **Astro Views, Layouts, Styles & Static Headers**: `src/pages/*.astro`, `src/layouts/BaseLayout.astro`, `src/styles/global.css`, `public/_headers`, and `public/robots.txt`.
-   - Renders locked Stage 1 sources and upstream Bibles into dual-mode (`.plain-only` / `.tech-only`) views adhering to the heritage visual identity.
+   - Owns **Astro Views, Layouts, Styles, Art Assets & Static Headers**: `src/pages/*.astro`, `src/layouts/BaseLayout.astro`, `src/styles/global.css`, `public/images/*.png`, `public/_headers`, and `public/robots.txt`.
+   - Renders locked Stage 1 sources and upstream Bibles into dual-mode (`.plain-only` / `.tech-only`) views adhering to [`STYLE_GUIDE.md`](STYLE_GUIDE.md).
 3. **Stage 3: Validator Sub-Agent ([`docs/agents/VALIDATOR.md`](docs/agents/VALIDATOR.md))**:
-   - Runs `npm run audit:gates && npm run build` and audits all **4 Quality Gates** (Build/Hygiene, Upstream & Internal Sync, Anti-Indexing Headers, Dual-Mode & Heritage Style).
+   - Runs `npm run audit:gates && npm run build` and audits all **4 Quality Gates** (Build/Hygiene, Upstream & Internal Sync, Anti-Indexing Headers, Dual-Mode & Style Guide Compliance).
 
 ### Dynamic Stage Selection Matrix (Do Not Burn Tokens on Unneeded Stages)
 
@@ -66,7 +66,7 @@ We operate under five non-negotiable rules:
 
 > [!CAUTION]
 > **Pipeline Separation & Asynchronous Sub-Agent Turn Discipline**:
-> 1. **Never combine stages**: Never combine Documenter, Generator, and Validator into a single sub-agent. Never run Stage 2 (`GENERATOR`) before Stage 1 (`DOCUMENTER`) when `CONTEXT.md`, `docs/adr/*.md`, or `README.md` change.
+> 1. **Never combine stages**: Never combine Documenter, Generator, and Validator into a single sub-agent. Never run Stage 2 (`GENERATOR`) before Stage 1 (`DOCUMENTER`) when `CONTEXT.md`, `docs/adr/*.md`, `STYLE_GUIDE.md`, or `README.md` change.
 > 2. **One sub-agent active at a time**: Never invoke the next stage's sub-agent until the current sub-agent has returned its completion `<SYSTEM_MESSAGE>`.
 > 3. **Immediate turn termination after `invoke_subagent`**: `invoke_subagent` is an asynchronous background launch. Immediately after calling `invoke_subagent`, output at most a 1-sentence status message (e.g. *"Launched Stage 2 (Generator Specialist, `flash` model); waiting for completion."*) and **end your turn immediately** with zero further tool calls and zero speculative completion summaries.
 > 4. **Clean up idle sub-agents**: After Stage 3 (`VALIDATOR`) finishes or before starting a new pipeline, terminate idle sub-agents via `manage_subagents` (`kill_all`).
@@ -100,7 +100,7 @@ We operate under five non-negotiable rules:
 
 1. **Never Mutate Upstream Companion Repos**: Never write, edit, or commit inside `../arma3-sg2-story` or `../arma3-sg2-mod`.
 2. **No Single-Mode Content Additions**: Never add a character, episode stage, ADR, or glossary term without both `.plain-only` and `.tech-only` representations.
-3. **No Rounded Corners, Undefined Classes, or Dark Mode**: Keep `border-radius: 0`, light-mode `#f6f3ec` / `#1d3b2a` / `#9a7832` styling, defined classes from `src/styles/global.css`, and zero page-scoped `<style>` tags.
+3. **No Rounded Corners, Undefined Classes, or Theme Drift**: Keep `border-radius: 0`, the [`STYLE_GUIDE.md`](STYLE_GUIDE.md) SGC Tactical Bunker palette (`#0b0f14`, `#111822`, `#38bdf8`, `#f59e0b`, `#22c55e`), defined classes from `src/styles/global.css`, and zero page-scoped `<style>` tags.
 4. **No Search Engine Exposure**: Never weaken `public/_headers` or `public/robots.txt` anti-indexing protections.
 5. **No `.yml` Extensions or Em-Dashes**: Always use `.yaml` and never insert em-dashes in copy, comments, docs, or commits.
 
@@ -114,7 +114,7 @@ We operate under five non-negotiable rules:
 | [`docs/adr/0001..0005-*.md`](docs/adr/) | `../arma3-sg2-story/docs/adr/*.md` | [`src/pages/architecture.astro`](src/pages/architecture.astro), [`README.md`](README.md) |
 | Character Roster & Voices | `../arma3-sg2-story/docs/CHARACTER-BIBLE.md` | [`src/pages/characters.astro`](src/pages/characters.astro) |
 | Season 1 & Episode 1 Pilot | `../arma3-sg2-story/docs/SEASON-1-BIBLE.md` | [`src/pages/episodes.astro`](src/pages/episodes.astro) |
-| Ecosystem & Compiler Spec | `../arma3-sg2-mod/AGENTS.md`, [`HANDOFF.md`](HANDOFF.md) | [`src/pages/index.astro`](src/pages/index.astro), [`src/pages/architecture.astro`](src/pages/architecture.astro) |
+| Ecosystem, Style & Showcase | `../arma3-sg2-mod/AGENTS.md`, [`STYLE_GUIDE.md`](STYLE_GUIDE.md), [`HANDOFF.md`](HANDOFF.md) | [`src/pages/index.astro`](src/pages/index.astro), [`src/pages/architecture.astro`](src/pages/architecture.astro) |
 
 ---
 
@@ -123,6 +123,6 @@ We operate under five non-negotiable rules:
 | Pipeline Stage | Assigned Guide | Key Objective |
 |---|---|---|
 | **Stage 0: Researcher** | [`docs/agents/RESEARCHER.md`](docs/agents/RESEARCHER.md) | Read-only upstream recon in `../arma3-sg2-story` & `../arma3-sg2-mod` and cross-repo drift audit. |
-| **Stage 1: Documenter** | [`docs/agents/DOCUMENTER.md`](docs/agents/DOCUMENTER.md) | Pull `CONTEXT.md` & `docs/adr/` byte-for-byte; maintain `README.md`, `HANDOFF.md`, and guides. |
-| **Stage 2: Generator** | [`docs/agents/GENERATOR.md`](docs/agents/GENERATOR.md) | Build dual-mode Astro views, layouts, CSS, and Cloudflare Pages headers within visual guardrails. |
+| **Stage 1: Documenter** | [`docs/agents/DOCUMENTER.md`](docs/agents/DOCUMENTER.md) | Pull `CONTEXT.md` & `docs/adr/` byte-for-byte; maintain `STYLE_GUIDE.md`, `README.md`, `HANDOFF.md`, and guides. |
+| **Stage 2: Generator** | [`docs/agents/GENERATOR.md`](docs/agents/GENERATOR.md) | Build dual-mode Astro views, layouts, CSS, art assets, and Cloudflare Pages headers within `STYLE_GUIDE.md` guardrails. |
 | **Stage 3: Validator** | [`docs/agents/VALIDATOR.md`](docs/agents/VALIDATOR.md) | Run `npm run audit:gates && npm run build` and sign off across Gates 1-4. |

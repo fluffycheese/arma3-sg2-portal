@@ -8,7 +8,7 @@ interface Props {
 
 const {
   title = "Stargate SG-2: Arma 3 Episodic Tactical RPG Mod",
-  description = "Project blueprint, character roster, Season 1 episode pitches, and technical mod architecture for Stargate SG-2 on Arma 3."
+  description = "Project blueprint, character dossiers, Season 1 episode pitches, and technical mod architecture for Stargate SG-2 on Arma 3."
 } = Astro.props;
 
 const pathname = Astro.url.pathname;
@@ -33,7 +33,7 @@ const isGlossary = pathname.startsWith("/glossary");
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&family=Jost:wght@300;400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Jost:wght@400;500;600&family=Rajdhani:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
     <script is:inline>
@@ -48,7 +48,7 @@ const isGlossary = pathname.startsWith("/glossary");
   <body>
     <div class="site-topbar">
       <div class="container site-topbar-inner">
-        <span>Stargate SG-2 · Arma 3 Episodic Tactical RPG · Early Review Dossier</span>
+        <span>SGC COMMAND DOSSIER · ARMA 3 EPISODIC TACTICAL RPG MOD · CHEYENNE MOUNTAIN LEVEL 28</span>
         <div class="view-mode-toggle" role="group" aria-label="Audience View Mode">
           <span class="view-mode-label">View:</span>
           <button type="button" class="view-mode-btn" data-mode="plain" aria-pressed="true">
@@ -64,7 +64,7 @@ const isGlossary = pathname.startsWith("/glossary");
     <header class="site-header">
       <div class="container nav-bar">
         <a class="brand" href="/">
-          <span class="brand-eyebrow">Project Dossier · Season 1</span>
+          <span class="brand-eyebrow">ARMA 3 MOD BLUEPRINT · SEASON 1</span>
           <span class="brand-title">Stargate SG-2</span>
         </a>
         <nav class="nav-links" aria-label="Primary navigation">
