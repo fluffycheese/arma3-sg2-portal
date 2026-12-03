@@ -1,0 +1,155 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = "Stargate SG-2: Arma 3 Episodic Tactical RPG Mod",
+  description = "Project blueprint, character roster, Season 1 episode pitches, and technical mod architecture for Stargate SG-2 on Arma 3."
+} = Astro.props;
+
+const pathname = Astro.url.pathname;
+const isActive = (path: string) => pathname === path || pathname === path.replace(/\/$/, "");
+
+const isOverview = isActive("/");
+const isCharacters = pathname.startsWith("/characters");
+const isEpisodes = pathname.startsWith("/episodes");
+const isArchitecture = pathname.startsWith("/architecture");
+const isGlossary = pathname.startsWith("/glossary");
+---
+
+<!doctype html>
+<html lang="en-GB" data-view-mode="plain">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, notranslate" />
+    <meta name="referrer" content="no-referrer" />
+    <title>{title}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&family=Jost:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline>
+      (function() {
+        try {
+          var mode = localStorage.getItem('sg2_portal_view_mode') || 'plain';
+          document.documentElement.setAttribute('data-view-mode', mode);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="site-topbar">
+      <div class="container site-topbar-inner">
+        <span>Stargate SG-2 · Arma 3 Episodic Tactical RPG · Early Review Dossier</span>
+        <div class="view-mode-toggle" role="group" aria-label="Audience View Mode">
+          <span class="view-mode-label">View:</span>
+          <button type="button" class="view-mode-btn" data-mode="plain" aria-pressed="true">
+            Story &amp; Player Pitch
+          </button>
+          <button type="button" class="view-mode-btn" data-mode="technical" aria-pressed="false">
+            Technical &amp; Mod Architecture
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand" href="/">
+          <span class="brand-eyebrow">Project Dossier · Season 1</span>
+          <span class="brand-title">Stargate SG-2</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="/" aria-current={isOverview ? "page" : undefined}>Overview</a>
+          <a href="/characters/" aria-current={isCharacters ? "page" : undefined}>SG-2 Characters</a>
+          <a href="/episodes/" aria-current={isEpisodes ? "page" : undefined}>Season 1 &amp; Episodes</a>
+          <a href="/architecture/" aria-current={isArchitecture ? "page" : undefined}>Mod Architecture &amp; ADRs</a>
+          <a href="/glossary/" aria-current={isGlossary ? "page" : undefined}>Domain Glossary</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="plain-only stakeholder-mode-banner" role="status">
+        <span>
+          Viewing in <strong>Story &amp; Player Pitch</strong> mode. Switch to <strong>Technical &amp; Mod Architecture</strong> in the top bar to inspect the TypeScript-to-SQF compiler, OpenAI TTS cache, ADRs, and multi-repo agent pipeline.
+        </span>
+        <button type="button" id="switch-to-tech-btn">
+          Switch to Technical &rarr;
+        </button>
+      </div>
+      <div class="tech-only stakeholder-mode-banner" role="status">
+        <span>
+          Viewing in <strong>Technical &amp; Mod Architecture</strong> mode. Switch back to <strong>Story &amp; Player Pitch</strong> to preview the player-facing premise and character arcs.
+        </span>
+        <button type="button" id="switch-to-plain-btn">
+          Switch to Story Pitch &rarr;
+        </button>
+      </div>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>Stargate SG-2 Episodic Mod · Concept &amp; Architecture Review Portal</span>
+        <span class="plain-only">30-45 Minute Off-World Episodes · Branching Fallout 1/2 Dialogue · Persistent Season Choices</span>
+        <span class="tech-only">Repos: arma3-sg2-story (upstream) · arma3-sg2-mod (TS-&gt;SQF + TTS) · arma3-sg2-portal (Astro/CF Pages)</span>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (function() {
+        function updateToggleButtons(mode) {
+          var buttons = document.querySelectorAll('.view-mode-btn');
+          buttons.forEach(function(btn) {
+            var isPressed = btn.getAttribute('data-mode') === mode;
+            btn.setAttribute('aria-pressed', isPressed ? 'true' : 'false');
+            btn.classList.toggle('active', isPressed);
+          });
+        }
+
+        window.__switchViewMode = function(mode) {
+          document.documentElement.setAttribute('data-view-mode', mode);
+          try {
+            localStorage.setItem('sg2_portal_view_mode', mode);
+          } catch(e) {}
+          updateToggleButtons(mode);
+        };
+
+        document.addEventListener('DOMContentLoaded', function() {
+          var currentMode = document.documentElement.getAttribute('data-view-mode') || 'plain';
+          updateToggleButtons(currentMode);
+
+          document.querySelectorAll('.view-mode-btn').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+              var newMode = btn.getAttribute('data-mode');
+              window.__switchViewMode(newMode);
+            });
+          });
+
+          var switchTechBtn = document.getElementById('switch-to-tech-btn');
+          if (switchTechBtn) {
+            switchTechBtn.addEventListener('click', function() {
+              window.__switchViewMode('technical');
+            });
+          }
+
+          var switchPlainBtn = document.getElementById('switch-to-plain-btn');
+          if (switchPlainBtn) {
+            switchPlainBtn.addEventListener('click', function() {
+              window.__switchViewMode('plain');
+            });
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

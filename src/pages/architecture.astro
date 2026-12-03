@@ -1,0 +1,137 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="Mod Architecture & ADRs · Stargate SG-2">
+  <section class="section">
+    <span class="eyebrow">Architectural Decision Records · ADR-0001 to ADR-0005</span>
+    <h1>Mod Architecture &amp; Engineering Guardrails</h1>
+    <p class="lede">
+      Why Arma 3 was selected from a 114-game Steam library scan, how static 2D portraits and TypeScript compilation prevent first-time modding burnout, and how three decoupled repositories keep narrative design clean from SQF plumbing.
+    </p>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">Accepted Decisions</span>
+        <h2>Core Architectural Decision Records</h2>
+      </div>
+      <span class="badge valid">5 ADRs Synced</span>
+    </div>
+
+    <div class="grid-12">
+      <div class="card accent-top col-6">
+        <div class="card-header">
+          <h3>ADR-0001: Arma 3 + 2D Portrait Dialogue</h3>
+          <span class="badge valid">Accepted</span>
+        </div>
+        <p class="plain-only">
+          Instead of spending years building alien planets from scratch in Fallout's Creation Kit, Arma 3 gives us instant squad gunplay, 3D Eden terrains, and existing Stargate Workshop props, while 2D static portraits replace stiff 3D facial animations.
+        </p>
+        <p class="tech-only">
+          Host engine: Arma 3 + <code>CBA_A3</code>. Custom UI controls render static <code>.paa</code> character portraits and clickable branching choices, bypassing <code>.lip</code> facial rigging and heavy Creation Kit / Wine friction.
+        </p>
+      </div>
+
+      <div class="card brass-top col-6">
+        <div class="card-header">
+          <h3>ADR-0002: Embedded 3D SGC Hub</h3>
+          <span class="badge valid">Accepted</span>
+        </div>
+        <p class="plain-only">
+          Each Episode includes an existing Stargate Workshop SGC facility (Briefing Room, Armory, Gate Room) tucked in an isolated corner of the map, letting players walk through the active wormhole onto the planet with zero loading screens.
+        </p>
+        <p class="tech-only">
+          Uses existing Workshop 3D SGC compositions isolated off-map per Episode terrain. Interacting with NPCs opens the 2D <strong>Portrait Dialogue</strong> overlay; stepping into the Stargate trigger runs seamless coordinate <strong>Gate Transit</strong> and DHD/GDO exfiltration.
+        </p>
+      </div>
+
+      <div class="card accent-top col-6">
+        <div class="card-header">
+          <h3>ADR-0003: Staged State &amp; Debrief Commit</h3>
+          <span class="badge valid">Accepted</span>
+        </div>
+        <p class="plain-only">
+          Mid-mission checkpoints never corrupt your overarching Season story. Choices only lock permanently when SG-2 escapes back through the Stargate and finishes debriefing. New players can also configure past choices via a <em>"Previously on SG-2..."</em> selector.
+        </p>
+        <p class="tech-only">
+          Narrative mutations stage in transient <code>missionNamespace</code> and flush to persistent <code>profileNamespace</code> (<strong>Season Dossier</strong>) strictly at <strong>Episode Debrief</strong>. Episode 2+ provides a <strong>Recap Selector</strong> dialog whenever prior state is absent or overridden for testing.
+        </p>
+      </div>
+
+      <div class="card brass-top col-6">
+        <div class="card-header">
+          <h3>ADR-0004: TS Compiler &amp; Cached OpenAI TTS</h3>
+          <span class="badge valid">Accepted</span>
+        </div>
+        <p class="plain-only">
+          Conversations are written in structured templates that automatically catch broken story links before launching the game, while OpenAI voice models generate character-acted audio lines only when text actually changes.
+        </p>
+        <p class="tech-only">
+          TypeScript <strong>Dialogue Graphs</strong> compile to disposable <code>.sqf</code>, <code>.hpp</code>, and <code>CfgSounds</code> definitions. OpenAI TTS synthesis hashes <code>(voiceProfile + lineText + toneInstruction)</code> with SHA-256 to cache <code>.ogg</code> files (plus a zero-token text-only dev mode).
+        </p>
+      </div>
+
+      <div class="card accent-top col-12">
+        <div class="card-header">
+          <h3>ADR-0005: Three-Repository Architecture &amp; Thin Spatial Map Contract</h3>
+          <span class="badge estate">Accepted</span>
+        </div>
+        <p class="plain-only">
+          Story writing (<code>arma3-sg2-story</code>), game code compilation (<code>arma3-sg2-mod</code>), and this early feedback site (<code>arma3-sg2-portal</code>) live in separate repositories with specialized AI review pipelines so creative writing never gets tangled in game scripting bugs.
+        </p>
+        <p class="tech-only">
+          Strict read-only upstream boundary: <code>arma3-sg2-story</code> exports schema-validated <code>dist/episodes/epXX-manifest.json</code>. <code>arma3-sg2-mod</code> treats Eden Editor's <code>mission.sqm</code> strictly as a <strong>Thin Spatial Map</strong> (zero multi-line SQF init logic) and verifies <code>Episode Manifest &lt;-&gt; mission.sqm</code> entity ID parity in <code>npm run audit:gates</code>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">AI Engineering Discipline</span>
+        <h2>Staged Sub-Agent Guardrails Across Repositories</h2>
+      </div>
+      <span class="badge estate">Zero Bloat</span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Repository</th>
+            <th>Stage 0: Researcher</th>
+            <th>Stage 1: Documenter</th>
+            <th>Stage 2: Author / Generator</th>
+            <th>Stage 3: Validator</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>arma3-sg2-story</strong></td>
+            <td><code>LORE-RESEARCHER</code>: SG-1 canon episodes, planets &amp; Goa'uld lore.</td>
+            <td><code>ARCHITECT-BIBLE</code>: Updates <code>CONTEXT.md</code>, Character Bibles &amp; Season outline.</td>
+            <td><code>DIALOGUE-WRITER</code>: Builds TypeScript <strong>Dialogue Graphs</strong> &amp; <code>epXX-manifest.json</code>.</td>
+            <td><code>LORE-VALIDATOR</code>: Canon sync, voice fidelity, specialist balance &amp; zero orphan flags.</td>
+          </tr>
+          <tr>
+            <td><strong>arma3-sg2-mod</strong></td>
+            <td><code>ARMA-RESEARCHER</code>: Workshop classnames &amp; SQF UI APIs.</td>
+            <td><code>TECH-DOCUMENTER</code>: Syncs <code>CONTEXT.md</code> &amp; Episode wiring specs.</td>
+            <td><code>ENGINE-TTS</code> (TS compiler, SQF UI, OpenAI TTS) &amp; <code>MISSION-INTEGRATOR</code>.</td>
+            <td><code>TECH-VALIDATOR</code>: Runs <code>audit:gates</code> (entity parity, SQF syntax, <code>CfgSounds</code> parity).</td>
+          </tr>
+          <tr>
+            <td><strong>arma3-sg2-portal</strong></td>
+            <td><code>RESEARCHER</code>: Pulls read-only updates from story &amp; mod repos.</td>
+            <td><code>DOCUMENTER</code>: Syncs <code>CONTEXT.md</code> &amp; ADRs byte-for-byte.</td>
+            <td><code>GENERATOR</code>: Maintains dual-mode Astro views with zero border radius.</td>
+            <td><code>VALIDATOR</code>: Verifies <code>npm run build</code>, upstream parity, and zero em-dashes.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</BaseLayout>

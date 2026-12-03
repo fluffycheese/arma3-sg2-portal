@@ -1,0 +1,19 @@
+{
+  "name": "arma3-sg2-portal",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "deploy": "astro build && wrangler pages deploy dist --project-name arma3-sg2-portal",
+    "deploy:staging": "astro build && wrangler pages deploy dist --project-name arma3-sg2-portal --branch staging"
+  },
+  "dependencies": {
+    "astro": "^4.16.19"
+  },
+  "devDependencies": {
+    "wrangler": "^4.103.0"
+  }
+}

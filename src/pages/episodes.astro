@@ -1,0 +1,138 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="Season 1 & Episode 1 Pilot · Stargate SG-2">
+  <section class="section">
+    <span class="eyebrow">Season 1 Arc · Post-"The Enemy Within"</span>
+    <h1>Lord Khnum &amp; Episode 1: "The Cartouche Quarry"</h1>
+    <p class="lede">
+      Season 1 opens immediately after Major Kawalsky's death. While SG-1 battles Apophis on the main strategic front, reformed <strong>SG-2</strong> hunts an ambitious Goa'uld shipwright and relay architect, <strong>Lord Khnum</strong>, across five worlds before a choice-driven Season Finale.
+    </p>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">Pilot Episode Vertical Slice</span>
+        <h2>Episode 1 Walkthrough: Abydos Quarry Rescue</h2>
+      </div>
+      <span class="badge valid">30-45 Minute Pilot</span>
+    </div>
+
+    <div class="grid-12">
+      <div class="card accent-top col-6">
+        <div class="card-header">
+          <h3>1. SGC Hub Briefing &amp; Gate Transit</h3>
+          <span class="badge estate">3-Person Launch</span>
+        </div>
+        <p class="plain-only">
+          General Hammond briefs Mercer, Hale, and Boone in the Cheyenne Mountain Briefing Room, explaining why a reprimanded CSAR officer is getting SG-2. Walk to the Armory to select rifles/C4, step into the Gate Room as chevrons lock, and walk up the ramp onto Abydos.
+        </p>
+        <p class="tech-only">
+          Embedded 3D <strong>SGC Hub</strong> Workshop composition placed off-map inside the Abydos terrain (<a href="/architecture/">ADR-0002</a>). NPC interaction triggers 2D <strong>Portrait Dialogue</strong>; stepping into the active event horizon executes seamless coordinate <strong>Gate Transit</strong> with zero loading screens.
+        </p>
+      </div>
+
+      <div class="card brass-top col-6">
+        <div class="card-header">
+          <h3>2. First Contact &amp; Yielded State Parley</h3>
+          <span class="badge active">Dynamic Posture</span>
+        </div>
+        <p class="plain-only">
+          Approach frightened Abydonian elders with weapons lowered (<code>First Contact</code>) to learn raiders dragged <strong>Talia</strong> into the quarry caves. Later, breaking an outer Jaffa patrol forces a wounded officer to surrender, letting Mac Boone read his armor crest and extract cave defenses.
+        </p>
+        <p class="tech-only">
+          Demonstrates <strong>Engagement Posture</strong> transitions: <code>Civilian</code>/<code>Independent</code> hold-fire zones, <code>setCaptive</code> stealth gating, and <strong>Yielded State</strong> AI halt where Mac's <strong>Specialist Interjection</strong> interrogates the Jaffa commander (<code>flag_ep1_jaffa_intel</code>).
+        </p>
+      </div>
+
+      <div class="card accent-top col-6">
+        <div class="card-header">
+          <h3>3. Rescuing Talia &amp; Pre-Ra Glyphs</h3>
+          <span class="badge valid">Squad Recruitment</span>
+        </div>
+        <p class="plain-only">
+          Breach the cave holding chamber where Khnum's technician forces Talia to translate ancient wall carvings (triggering Mac's holding-pen PTSD tension). Once freed, Talia joins your squad on the spot and translates the star coordinates driving the Season 1 plot.
+        </p>
+        <p class="tech-only">
+          <code>sg2_talia</code> joins the player's group mid-mission, immediately activating <code>specialist: "talia"</code> conditional branches in the <strong>Dialogue Graph</strong> to decode the three Pre-Ra Relay Obelisk coordinates.
+        </p>
+      </div>
+
+      <div class="card crimson-top col-6">
+        <div class="card-header">
+          <h3>4. Vault Bottleneck &amp; Core Choice</h3>
+          <span class="badge urgent">Fallback Tested</span>
+        </div>
+        <p class="plain-only">
+          Inside the inner chamber sits a Goa'uld Phase Resonator. If Simon Hale is conscious, he disarms the harmonic lock silently; if he went down in the fight, you blow the door with C4 and trigger a Jaffa alert. Then choose: take the tech home for SGC R&amp;D or leave it to shield the Abydonian village.
+        </p>
+        <p class="tech-only">
+          Tests the mandatory <strong>Specialist Interjection</strong> vs. <strong>Brute-Force Fallback</strong> rule (Hale bypass vs. C4 <strong>Garrison Alert</strong>), followed by an <strong>Alien Artifact</strong> dilemma (<code>unlock_phase_scanner</code> vs. <code>alliance_abydos_elders</code>) before DHD/GDO exfiltration and <strong>Episode Debrief</strong> commit.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">6-Episode Arc</span>
+        <h2>Season 1 Roadmap &amp; Choice Payoffs</h2>
+      </div>
+      <span class="badge estate">Zero Orphan Flags</span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Episode</th>
+            <th>Biome / Setting</th>
+            <th>Dramatic &amp; Tactical Focus</th>
+            <th>Cross-Episode Payoff</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Ep 1: The Cartouche Quarry</strong></td>
+            <td>Abydos (Desert &amp; Quarry Caves)</td>
+            <td>Rescue Talia, test First Contact, Yielded State interrogation, and silent vs. C4 vault breach.</td>
+            <td>Unlocks Talia on SG-2; chooses Phase Scanner R&amp;D vs. Abydos defense alliance.</td>
+          </tr>
+          <tr>
+            <td><strong>Ep 2: Iron Harvest</strong></td>
+            <td>P3X-412 (Temperate Mining Colony)</td>
+            <td>Negotiate with coerced medieval miners supplying Naquadah; covert sabotage vs. open uprising.</td>
+            <td>Determines miner survival and cipher crystal recovery for Hale's R&amp;D.</td>
+          </tr>
+          <tr>
+            <td><strong>Ep 3: Silent Chorus</strong></td>
+            <td>P7J-209 (Rainforest Acoustic Ruins)</td>
+            <td>Ancient acoustic Obelisk; hostage pen triggers Mac's PTSD flashback while Hale spots base-8 relay math.</td>
+            <td>Shapes Mac's trust in Mercer and exposes Khnum's relay frequency signature.</td>
+          </tr>
+          <tr>
+            <td><strong>Ep 4: The Broken Covenant</strong></td>
+            <td>P4M-881 (Highland Fortress)</td>
+            <td>Parley with disaffected Jaffa rebels secretly sabotaging Khnum's staging garrison.</td>
+            <td>Either gains Rebel Jaffa tactical support (<code>alliance_rebel_jaffa</code>) or secures stolen Goa'uld weaponry.</td>
+          </tr>
+          <tr>
+            <td><strong>Ep 5: Blackout at Cheyenne</strong></td>
+            <td>SGC Hub + Outpost Alpha</td>
+            <td>Covert infiltration against Earth triggered by compromised off-world telemetry from earlier episodes.</td>
+            <td>Tests which <strong>SGC Research Unlocks</strong> protect base personnel prior to the Finale.</td>
+          </tr>
+          <tr>
+            <td><strong>Ep 6: Obelisk Triad (Finale)</strong></td>
+            <td>P9X-777 (Volcanic Staging Citadel)</td>
+            <td>Assault Khnum's relay hub before the three Obelisks link to Apophis's fleet.</td>
+            <td>Every Ep 1 to 5 <strong>Off-World Alliance</strong>, <strong>SGC Research Unlock</strong>, and <strong>World State Flag</strong> alters allies and ending outcome.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</BaseLayout>
