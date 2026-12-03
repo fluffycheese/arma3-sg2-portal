@@ -1,7 +1,20 @@
-node_modules
+# Build output
 dist/
-build/
 .astro/
+.wrangler/
+
+# Dependencies (including local symlink)
+node_modules/
+node_modules
+
+# Environment variables
 .env
 .env.*
+!.env.example
+
+# OS / Editor
+.DS_Store
 *.log
+
+# Local Cloudflare Pages secrets (never commit)
+.dev.vars

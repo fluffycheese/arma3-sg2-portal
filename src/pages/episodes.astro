@@ -23,53 +23,79 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     <div class="grid-12">
       <div class="card accent-top col-6">
         <div class="card-header">
-          <h3>1. SGC Hub Briefing &amp; Gate Transit</h3>
+          <h3>1. SGC Hub Briefing &amp; Loadout</h3>
           <span class="badge estate">3-Person Launch</span>
         </div>
         <p class="plain-only">
-          General Hammond briefs Mercer, Hale, and Boone in the Cheyenne Mountain Briefing Room, explaining why a reprimanded CSAR officer is getting SG-2. Walk to the Armory to select rifles/C4, step into the Gate Room as chevrons lock, and walk up the ramp onto Abydos.
+          General Hammond briefs Mercer, Hale, and Boone in the Cheyenne Mountain Briefing Room on why a reprimanded CSAR officer is getting SG-2. Check the optional <strong>Recap Selector</strong>, gear up in the Armory with Hale and Boone, and step up the Gate Room ramp onto Abydos.
         </p>
         <p class="tech-only">
-          Embedded 3D <strong>SGC Hub</strong> Workshop composition placed off-map inside the Abydos terrain (<a href="/architecture/">ADR-0002</a>). NPC interaction triggers 2D <strong>Portrait Dialogue</strong>; stepping into the active event horizon executes seamless coordinate <strong>Gate Transit</strong> with zero loading screens.
+          Embedded 3D <strong>SGC Hub</strong> Workshop composition placed off-map inside the Abydos terrain (<a href="/architecture/">ADR-0002</a>). Runs <strong>Recap Selector</strong> state check, Briefing Room 2D <strong>Portrait Dialogue</strong>, and seamless coordinate <strong>Gate Transit</strong> through the event horizon.
         </p>
       </div>
 
       <div class="card brass-top col-6">
         <div class="card-header">
-          <h3>2. First Contact &amp; Yielded State Parley</h3>
-          <span class="badge active">Dynamic Posture</span>
+          <h3>2. Encounter 1 (First Contact): Outer Settlement Perimeter</h3>
+          <span class="badge active">Weapons Lowered</span>
         </div>
         <p class="plain-only">
-          Approach frightened Abydonian elders with weapons lowered (<code>First Contact</code>) to learn raiders dragged <strong>Talia</strong> into the quarry caves. Later, breaking an outer Jaffa patrol forces a wounded officer to surrender, letting Mac Boone read his armor crest and extract cave defenses.
+          Approach the frightened Abydonian quarry lookout with weapons lowered. Elder Kasuf warns that armored strangers arrived through the Stargate three hours ago and dragged <strong>Talia</strong> and two scribes into the caves; calming the elders earns local scouts to watch your escape DHD.
         </p>
         <p class="tech-only">
-          Demonstrates <strong>Engagement Posture</strong> transitions: <code>Civilian</code>/<code>Independent</code> hold-fire zones, <code>setCaptive</code> stealth gating, and <strong>Yielded State</strong> AI halt where Mac's <strong>Specialist Interjection</strong> interrogates the Jaffa commander (<code>flag_ep1_jaffa_intel</code>).
+          Exercises <code>First Contact</code> <strong>Engagement Posture</strong> (<code>Civilian</code>/<code>Independent</code> hold-fire zone). Dialogue branch rewards DHD early-warning lookout coverage vs. rushing ahead without perimeter intel.
         </p>
       </div>
 
       <div class="card accent-top col-6">
         <div class="card-header">
-          <h3>3. Rescuing Talia &amp; Pre-Ra Glyphs</h3>
-          <span class="badge valid">Squad Recruitment</span>
+          <h3>3. Encounter 2 (Covert to Hostile): Quarry Approach &amp; Jaffa Patrol</h3>
+          <span class="badge estate">Yielded State</span>
         </div>
         <p class="plain-only">
-          Breach the cave holding chamber where Khnum's technician forces Talia to translate ancient wall carvings (triggering Mac's holding-pen PTSD tension). Once freed, Talia joins your squad on the spot and translates the star coordinates driving the Season 1 plot.
+          Infiltrate the canyon approach toward the quarry caves. Once you break the outer Jaffa patrol's escort, the wounded commander drops his staff weapon and surrenders, letting Mac Boone read his armor crest to identify Lord Khnum's house and extract the cave garrison layout.
         </p>
         <p class="tech-only">
-          <code>sg2_talia</code> joins the player's group mid-mission, immediately activating <code>specialist: "talia"</code> conditional branches in the <strong>Dialogue Graph</strong> to decode the three Pre-Ra Relay Obelisk coordinates.
+          Demonstrates <code>Covert</code> to <code>Hostile</code> <strong>Engagement Posture</strong> shift via <code>setCaptive</code> gating and <strong>Yielded State</strong> AI halt, where Mac Boone's <strong>Specialist Interjection</strong> records <code>flag_ep1_jaffa_intel</code> before bind, spare, or execute choices.
+        </p>
+      </div>
+
+      <div class="card brass-top col-6">
+        <div class="card-header">
+          <h3>4. Encounter 3 (Rescue &amp; Recruitment): Pre-Ra Glyph Chamber</h3>
+          <span class="badge valid">Talia Joins SG-2</span>
+        </div>
+        <p class="plain-only">
+          Breach the quarry holding cavern where Khnum's technician forces <strong>Talia</strong> at staff-point to translate ancient star glyphs (triggering Mac's holding-pen PTSD flashback). Freed mid-mission, Talia joins your squad immediately and decodes the wall inscriptions revealing Khnum's three Relay Obelisk addresses.
+        </p>
+        <p class="tech-only">
+          Tests squad revival/<strong>Incapacitated</strong> handling and Mac's trauma flashback check. <code>sg2_talia</code> joins the player's Arma group dynamically, unlocking <code>specialist: "talia"</code> <strong>Dialogue Graph</strong> branches to translate the Pre-Ra Obelisk coordinates.
         </p>
       </div>
 
       <div class="card crimson-top col-6">
         <div class="card-header">
-          <h3>4. Vault Bottleneck &amp; Core Choice</h3>
+          <h3>5. Encounter 4 (Bottleneck &amp; Dilemma): Sealed Naquadah Vault</h3>
           <span class="badge urgent">Fallback Tested</span>
         </div>
         <p class="plain-only">
-          Inside the inner chamber sits a Goa'uld Phase Resonator. If Simon Hale is conscious, he disarms the harmonic lock silently; if he went down in the fight, you blow the door with C4 and trigger a Jaffa alert. Then choose: take the tech home for SGC R&amp;D or leave it to shield the Abydonian village.
+          Inside the inner vault sits a Goa'uld Phase Resonator. If Simon Hale is conscious and nearby, he disables the harmonic lock silently; if he went down or stayed back, you breach with C4 and trigger a Jaffa alert. Then choose: take the tech for SGC R&amp;D or leave it to shield the Abydonian village.
         </p>
         <p class="tech-only">
-          Tests the mandatory <strong>Specialist Interjection</strong> vs. <strong>Brute-Force Fallback</strong> rule (Hale bypass vs. C4 <strong>Garrison Alert</strong>), followed by an <strong>Alien Artifact</strong> dilemma (<code>unlock_phase_scanner</code> vs. <code>alliance_abydos_elders</code>) before DHD/GDO exfiltration and <strong>Episode Debrief</strong> commit.
+          Enforces the mandatory <strong>Specialist Interjection</strong> vs. <strong>Brute-Force Fallback</strong> contract (Hale silent bypass vs. C4 <strong>Garrison Alert</strong> wave), followed by the core <strong>Alien Artifact</strong> dilemma (<code>unlock_phase_scanner</code> vs. <code>alliance_abydos_elders</code>).
+        </p>
+      </div>
+
+      <div class="card accent-top col-6">
+        <div class="card-header">
+          <h3>6. Hot Exfiltration &amp; Episode Debrief</h3>
+          <span class="badge valid">Season Dossier Commit</span>
+        </div>
+        <p class="plain-only">
+          Fight back across the desert floor to the Abydos Stargate, dial Earth on the DHD under fire, transmit SG-2's <strong>GDO</strong> code to open the Iris, dive back into Cheyenne Mountain, and debrief with General Hammond and Dr. Fraiser to lock your Episode choices into the Season.
+        </p>
+        <p class="tech-only">
+          DHD dialing and <strong>GDO</strong> Iris authentication gate return <strong>Gate Transit</strong> into the <strong>SGC Hub</strong>. Staged <code>missionNamespace</code> choices flush atomically to <code>profileNamespace</code> (<strong>Season Dossier</strong>) exclusively at <strong>Episode Debrief</strong> (<a href="/architecture/">ADR-0003</a>).
         </p>
       </div>
     </div>

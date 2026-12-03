@@ -7,8 +7,9 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "deploy": "astro build && wrangler pages deploy dist --project-name arma3-sg2-portal",
-    "deploy:staging": "astro build && wrangler pages deploy dist --project-name arma3-sg2-portal --branch staging"
+    "audit:gates": "node scripts/audit-gates.mjs",
+    "deploy": "astro build && wrangler pages deploy dist --project-name sg-2 --branch main",
+    "deploy:staging": "astro build && wrangler pages deploy dist --project-name sg-2 --branch staging"
   },
   "dependencies": {
     "astro": "^4.16.19"
