@@ -29,12 +29,12 @@ Every design decision below is captured across [`CONTEXT.md`](CONTEXT.md) (25 ca
 
 1. **Arma 3 Host Engine + Fallout 1/2 2D Portrait Dialogue (`ADR-0001`)**:
    - Chosen from a scan of the user's 114-title Steam library. Arma 3 + `CBA_A3` handles squad gunplay, Eden Editor terrain dressing, and existing Stargate Workshop props, while custom 2D SQF/HPP **Portrait Dialogue** controls render static `.paa` portraits + branching choices without Arma 3D facial rigging or `.lip` pipelines.
-2. **Parallel SG-2 Timeline Anchor & Canonical 4-Person Launch**:
-   - Anchored immediately after Major Kawalsky's death in *Stargate SG-1* S01E03 (*The Enemy Within*). General Hammond deploys a canonical four-person Earth team (**Mercer, Hale, Boone, and Jules Sterling**), preserving *Children of the Gods* deployment rules before Episode 1's abduction twist launches the **"No Man Left Behind"** Season arc.
+2. **Parallel SG-2 Timeline Anchor**:
+   - Rather than retelling canon SG-1 television episodes, the player commands a reformed **SG-2** immediately after Major Kawalsky's death in *Stargate SG-1* S01E03 (*The Enemy Within*) and Daniel Jackson's recovery of the Abydos Cartouche.
 3. **Specialist Interjections + Persistent World State Flags**:
    - Special conversation moves unlock via **Specialist Interjections** when the matching **SG-2** squadmate is conscious and nearby (swapping their portrait into the dialogue) alongside persistent **World State Flags**.
 4. **Incapacitated State & Mandatory Brute-Force Fallbacks**:
-   - Permanent **SG-2** squadmates cannot permanently die during an Episode. If a specialist exhausts field revives, they enter an **Incapacitated** state until treated by Dr. Fraiser at the SGC between Episodes, losing **Specialist Interjections** for the remainder of the mission while guaranteeing a louder, costlier **Brute-Force Fallback** (such as C4 breaching + **Garrison Alert**).
+   - Core **SG-2** squadmates cannot permanently die during an Episode. If a specialist exhausts field revives, they enter an **Incapacitated** state until treated by Dr. Fraiser at the SGC between Episodes, losing **Specialist Interjections** for the remainder of the mission while guaranteeing a louder, costlier **Brute-Force Fallback** (such as C4 breaching + **Garrison Alert**).
 5. **Embedded 3D SGC Hub & Seamless Gate Transit (`ADR-0002`)**:
    - Places an existing Stargate Workshop 3D SGC composition inside an isolated coordinates box on each Episode's terrain. Players walk the Briefing Room, Armory, Infirmary, and Gate Room, interact with base personnel via 2D **Portrait Dialogue**, walk through the event horizon for seamless coordinate **Gate Transit**, and return via DHD + **GDO** Iris authentication.
 6. **Artifact-Driven SGC Research vs. Off-World Alliances**:
@@ -45,9 +45,9 @@ Every design decision below is captured across [`CONTEXT.md`](CONTEXT.md) (25 ca
    - Uses Arma's native side model (`Civilian`, `Independent` with dynamic `setFriend`, `OPFOR` + `setCaptive`) for `First Contact`, `Covert`, and `Hostile` zones. Breaking stealth triggers a **Garrison Alert**; breaking an enemy escort can place named officers into a **Yielded State** for mid-combat **Portrait Dialogue**.
 9. **TypeScript Dialogue Graph Compiler & SHA-256 OpenAI TTS Cache (`ADR-0004`)**:
    - Authors **Dialogue Graphs**, **World State Flags**, and **Voice Profiles** in TypeScript, compiling into disposable `.sqf`/`.hpp`/`CfgSounds` files and SHA-256 cached OpenAI TTS `.ogg` lines keyed by `(voiceProfile + lineText + toneInstruction)` (with a zero-token text-only dev mode).
-10. **Three-Repo Split, Character Bibles & 4->2 Mothership Finale Crossover (`ADR-0005`)**:
-    - **SG-2 Roster** (`../arma3-sg2-story/docs/CHARACTER-BIBLE.md`): **Major Callum "Cal" Mercer** (`vp_mercer`), **Dr. Julian "Jules" Sterling** (`vp_sterling`, original Ep 1 Earth linguist abducted saving Talia), **Talia of Abydos** (`vp_talia`, replaces Jules in slot 4), **Captain Simon Hale** (`vp_hale`), and **Master Chief Marcus "Mac" Boone** (`vp_boone`, lost-daughter PTSD arc), supported by recurring **SGC Hub** personnel (**General Hammond** `vp_hammond`, **Dr. Janet Fraiser** `vp_fraiser`, and **Daniel Jackson / Samantha Carter** `vp_jackson`, `vp_carter`).
-    - **Season 1 Antagonist & Finale Crossover** (`../arma3-sg2-story/docs/SEASON-1-BIBLE.md`): **Lord Khnum** (Goa'uld shipwright allied with Apophis) plans to fuel and launch **2 additional Ha'tak motherships** from P9X-777 to support Apophis and Klorel's 2 ships in *Within the Serpent's Grasp*. Hunting Khnum to rescue Jules and destroying his 2 dockyard motherships in Episode 6 cuts Apophis's Earth invasion force from **4 ships down to 2**, reconciling SG-2's victory cleanly with SG-1 TV canon.
+10. **Three-Repo Split, Character Bibles & Episode 1 Pilot (`ADR-0005`)**:
+    - **SG-2 Roster** (`../arma3-sg2-story/docs/CHARACTER-BIBLE.md`): **Major Callum "Cal" Mercer** (`vp_mercer`), **Talia of Abydos** (`vp_talia`), **Captain Simon Hale** (`vp_hale`), and **Master Chief Marcus "Mac" Boone** (`vp_boone`), supported by recurring **SGC Hub** personnel (**General Hammond** `vp_hammond`, **Dr. Janet Fraiser** `vp_fraiser`, and **Daniel Jackson / Samantha Carter** `vp_jackson`, `vp_carter`).
+    - **Season 1 Antagonist & Pilot** (`../arma3-sg2-story/docs/SEASON-1-BIBLE.md`): **Lord Khnum** (ambitious Goa'uld shipwright and relay architect under Apophis) hunting three pre-Ra Naquadah Relay Obelisks across a 6-Episode arc starting with **Episode 1 ("The Cartouche Quarry")** on Abydos.
 
 ---
 
