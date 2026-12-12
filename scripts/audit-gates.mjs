@@ -1,6 +1,6 @@
 /**
  * Deterministic Static Guardrails Audit (Gates 1-4)
- * Enforces repository hygiene, 8-image asset integrity, upstream read-only parity,
+ * Enforces repository hygiene, R2 Media Asset Vault integrity, upstream read-only parity,
  * anti-indexing headers, dual-mode parity, and STYLE_GUIDE.md compliance.
  */
 
@@ -8,10 +8,38 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT_DIR = process.cwd();
-const UPSTREAM_STORY_DIR = '/home/stevej/git/arma3-sg2-story';
-const IGNORED_DIRS = new Set(['node_modules', '.git', '.astro', 'dist', '.wrangler']);
+const UPSTREAM_STORY_DIR = path.resolve(ROOT_DIR, '../arma3-sg2-story');
+const IGNORED_DIRS = new Set(['node_modules', '.git', '.astro', 'dist', '.wrangler', '.sg2-vault']);
 const EM_DASH = '\u2014';
 const EM_DASH_ENTITY = '&' + 'mdash;';
+
+const BINARY_MEDIA_EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.ogg', '.wav', '.mp3']);
+const VALID_PORTAL_KINDS = new Set(['portrait', 'backdrop', 'character_ref']);
+const SHA256_RE = /^[a-f0-9]{64}$/;
+
+const REQUIRED_PORTAL_LOCK_KEYS = [
+  'backdrop_hero_gate_room',
+  'backdrop_ep01_abydos_quarry',
+  'backdrop_khnum_shipyard',
+  'portrait_mercer',
+  'portrait_boone',
+  'portrait_fraiser',
+  'portrait_hale',
+  'portrait_hammond',
+  'portrait_sterling',
+  'portrait_talia',
+];
+
+const EPHEMERAL_HANDOFF_TOKENS = [
+  'r2-vault-handoff.md',
+  'DOWNSTREAM-HANDOFF.md',
+  'story-sync-handoff.md',
+];
+
+const FORBIDDEN_PATH_TOKENS = [
+  '/home/',
+  'hc-dr',
+];
 
 const violations = [];
 
@@ -20,6 +48,8 @@ function walkFiles(dir, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     if (IGNORED_DIRS.has(entry.name)) continue;
     const fullPath = path.join(dir, entry.name);
+    const relPath = path.relative(ROOT_DIR, fullPath).split(path.sep).join('/');
+    if (relPath === 'public/vault' || relPath.startsWith('public/vault/')) continue;
     if (entry.isDirectory()) {
       walkFiles(fullPath, out);
     } else if (entry.isFile()) {
@@ -30,13 +60,14 @@ function walkFiles(dir, out = []) {
 }
 
 function rel(filePath) {
-  return path.relative(ROOT_DIR, filePath);
+  return path.relative(ROOT_DIR, filePath).split(path.sep).join('/');
 }
 
 const allRepoFiles = walkFiles(ROOT_DIR);
 
 // ============================================================================
-// Gate 1: Symlinks, .yaml extensions, zero em-dashes, agent guide size budgets
+// Gate 1: Symlinks, .yaml extensions, zero em-dashes, vault lock, zero binaries,
+//         ephemeral handoff / path hygiene, env template, guide budgets
 // ============================================================================
 for (const linkName of ['CLAUDE.md', 'GEMINI.md']) {
   const linkPath = path.join(ROOT_DIR, linkName);
@@ -57,6 +88,15 @@ for (const linkName of ['CLAUDE.md', 'GEMINI.md']) {
   }
 }
 
+if (fs.existsSync(path.join(ROOT_DIR, 'public/images'))) {
+  violations.push({
+    gate: 'Gate 1',
+    rule: 'Zero Committed Binary Media',
+    file: 'public/images/',
+    detail: 'public/images/ must be removed; media assets live in sg2-media-vault (ADR-0008)',
+  });
+}
+
 for (const file of allRepoFiles) {
   const r = rel(file);
   if (r.endsWith('.yml')) {
@@ -68,16 +108,49 @@ for (const file of allRepoFiles) {
     });
   }
 
+  const ext = path.extname(r).toLowerCase();
+  if (BINARY_MEDIA_EXTS.has(ext)) {
+    violations.push({
+      gate: 'Gate 1',
+      rule: 'Zero Committed Binary Media',
+      file: r,
+      detail: `Forbidden binary media file "${r}" outside gitignored .sg2-vault/ and public/vault/`,
+    });
+  }
+
   const isTextTarget =
     (r.startsWith('src/') ||
       r.startsWith('docs/') ||
       r.startsWith('public/') ||
       r.startsWith('scripts/') ||
-      ['AGENTS.md', 'CONTEXT.md', 'README.md', 'HANDOFF.md', 'STYLE_GUIDE.md', 'package.json', 'wrangler.toml'].includes(r)) &&
-    (/\.(ts|astro|css|md|yaml|json|js|mjs|toml|txt)$/.test(r) || path.basename(r) === '_headers');
+      [
+        'AGENTS.md',
+        'CONTEXT.md',
+        'README.md',
+        'HANDOFF.md',
+        'STYLE_GUIDE.md',
+        'package.json',
+        'wrangler.toml',
+        'portal-asset-lock.json',
+        'example.env',
+      ].includes(r)) &&
+    (/\.(ts|astro|css|md|yaml|json|js|mjs|toml|txt|env)$/.test(r) ||
+      path.basename(r) === '_headers');
 
   if (isTextTarget) {
-    const lines = fs.readFileSync(file, 'utf8').split('\n');
+    const content = fs.readFileSync(file, 'utf8');
+    const lines = content.split('\n');
+    const checkPermanentHygiene =
+      r !== 'scripts/audit-gates.mjs' &&
+      (r === 'README.md' ||
+        r === 'AGENTS.md' ||
+        r === 'HANDOFF.md' ||
+        r === 'STYLE_GUIDE.md' ||
+        r === 'example.env' ||
+        r.startsWith('docs/agents/') ||
+        r.startsWith('scripts/') ||
+        r.startsWith('src/'));
+
     lines.forEach((lineText, idx) => {
       if (lineText.includes(EM_DASH) || lineText.includes(EM_DASH_ENTITY)) {
         violations.push({
@@ -87,6 +160,19 @@ for (const file of allRepoFiles) {
           line: idx + 1,
           detail: 'Line contains an em-dash character or HTML em-dash entity',
         });
+      }
+      if (checkPermanentHygiene) {
+        for (const forbidden of [...EPHEMERAL_HANDOFF_TOKENS, ...FORBIDDEN_PATH_TOKENS]) {
+          if (lineText.includes(forbidden)) {
+            violations.push({
+              gate: 'Gate 1',
+              rule: 'Permanent Doc & Path Hygiene',
+              file: r,
+              line: idx + 1,
+              detail: `Forbidden token "${forbidden}" found in permanent file`,
+            });
+          }
+        }
       }
     });
   }
@@ -110,33 +196,129 @@ if (!fs.existsSync(path.join(ROOT_DIR, 'STYLE_GUIDE.md'))) {
   });
 }
 
-const REQUIRED_SHOWCASE_IMAGES = [
-  'hero-gate-room.png',
-  'portrait-mercer.png',
-  'portrait-sterling.png',
-  'portrait-talia.png',
-  'portrait-hale.png',
-  'portrait-boone.png',
-  'episode1-abydos-quarry.png',
-  'antagonist-khnum-shipyard.png',
-];
-
-for (const imgName of REQUIRED_SHOWCASE_IMAGES) {
-  const imgPath = path.join(ROOT_DIR, 'public/images', imgName);
-  const r = rel(imgPath);
-  if (!fs.existsSync(imgPath)) {
+const exampleEnvPath = path.join(ROOT_DIR, 'example.env');
+if (!fs.existsSync(exampleEnvPath)) {
+  violations.push({
+    gate: 'Gate 1',
+    rule: 'Environment Template',
+    file: 'example.env',
+    detail: 'Missing tracked example.env template',
+  });
+} else {
+  const envText = fs.readFileSync(exampleEnvPath, 'utf8');
+  if (envText.includes('OPENAI_API_KEY')) {
     violations.push({
       gate: 'Gate 1',
-      rule: 'Mod Showcase Art Pack',
-      file: r,
-      detail: `Missing required showcase image public/images/${imgName}`,
+      rule: 'Environment Template',
+      file: 'example.env',
+      detail: 'example.env must not include OPENAI_API_KEY (portal uses pull-only R2 credentials)',
     });
-  } else if (fs.statSync(imgPath).size === 0) {
+  }
+  for (const requiredKey of [
+    'CLOUDFLARE_ACCOUNT_ID=',
+    'R2_ACCESS_KEY_ID=',
+    'R2_SECRET_ACCESS_KEY=',
+    'SG2_R2_BUCKET=sg2-media-vault',
+  ]) {
+    if (!envText.includes(requiredKey)) {
+      violations.push({
+        gate: 'Gate 1',
+        rule: 'Environment Template',
+        file: 'example.env',
+        detail: `example.env missing required placeholder "${requiredKey}"`,
+      });
+    }
+  }
+  for (const secretKey of ['CLOUDFLARE_ACCOUNT_ID', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY']) {
+    const match = envText.match(new RegExp(`^${secretKey}=(.*)$`, 'm'));
+    if (match && match[1].trim().length > 0) {
+      violations.push({
+        gate: 'Gate 1',
+        rule: 'Environment Template',
+        file: 'example.env',
+        detail: `example.env must leave ${secretKey} empty`,
+      });
+    }
+  }
+}
+
+const lockPath = path.join(ROOT_DIR, 'portal-asset-lock.json');
+if (!fs.existsSync(lockPath)) {
+  violations.push({
+    gate: 'Gate 1',
+    rule: 'Media Asset Vault Lock',
+    file: 'portal-asset-lock.json',
+    detail: 'Missing portal-asset-lock.json at repository root',
+  });
+} else {
+  try {
+    const parsedLock = JSON.parse(fs.readFileSync(lockPath, 'utf8'));
+    const lockMap = parsedLock?.assetLock;
+    if (!lockMap || typeof lockMap !== 'object' || Object.keys(lockMap).length === 0) {
+      violations.push({
+        gate: 'Gate 1',
+        rule: 'Media Asset Vault Lock',
+        file: 'portal-asset-lock.json',
+        detail: 'portal-asset-lock.json must define a non-empty assetLock object',
+      });
+    } else {
+      for (const reqKey of REQUIRED_PORTAL_LOCK_KEYS) {
+        if (!lockMap[reqKey]) {
+          violations.push({
+            gate: 'Gate 1',
+            rule: 'Media Asset Vault Lock',
+            file: 'portal-asset-lock.json',
+            detail: `Missing required portal assetLock entry "${reqKey}"`,
+          });
+        }
+      }
+      for (const [assetKey, entry] of Object.entries(lockMap)) {
+        if (!entry || !SHA256_RE.test(entry.sha256 ?? '')) {
+          violations.push({
+            gate: 'Gate 1',
+            rule: 'Media Asset Vault Lock',
+            file: 'portal-asset-lock.json',
+            detail: `Entry "${assetKey}" has invalid sha256`,
+          });
+        }
+        if (!VALID_PORTAL_KINDS.has(entry?.kind)) {
+          violations.push({
+            gate: 'Gate 1',
+            rule: 'Media Asset Vault Lock',
+            file: 'portal-asset-lock.json',
+            detail: `Entry "${assetKey}" has invalid kind "${entry?.kind}"`,
+          });
+        }
+        if (
+          typeof entry?.r2Key !== 'string' ||
+          entry.r2Key.length === 0 ||
+          entry.r2Key.startsWith('/') ||
+          entry.r2Key.includes('..') ||
+          entry.r2Key.includes('\\')
+        ) {
+          violations.push({
+            gate: 'Gate 1',
+            rule: 'Media Asset Vault Lock',
+            file: 'portal-asset-lock.json',
+            detail: `Entry "${assetKey}" has unsafe r2Key "${entry?.r2Key}"`,
+          });
+        }
+        if (typeof entry?.mimeType !== 'string' || !entry.mimeType.includes('/')) {
+          violations.push({
+            gate: 'Gate 1',
+            rule: 'Media Asset Vault Lock',
+            file: 'portal-asset-lock.json',
+            detail: `Entry "${assetKey}" missing valid mimeType`,
+          });
+        }
+      }
+    }
+  } catch (err) {
     violations.push({
       gate: 'Gate 1',
-      rule: 'Mod Showcase Art Pack',
-      file: r,
-      detail: `Showcase image public/images/${imgName} is empty (0 bytes)`,
+      rule: 'Media Asset Vault Lock',
+      file: 'portal-asset-lock.json',
+      detail: `Failed to parse portal-asset-lock.json: ${err instanceof Error ? err.message : String(err)}`,
     });
   }
 }
@@ -261,7 +443,7 @@ for (const term of contextTerms) {
 }
 
 // ============================================================================
-// Gate 3: Anti-Indexing & Security Headers
+// Gate 3: Anti-Indexing, Security Headers & Workers Static Assets Config
 // ============================================================================
 const robotsPath = path.join(ROOT_DIR, 'public/robots.txt');
 if (!fs.existsSync(robotsPath)) {
@@ -287,7 +469,7 @@ const headersPath = path.join(ROOT_DIR, 'public/_headers');
 if (!fs.existsSync(headersPath)) {
   violations.push({
     gate: 'Gate 3',
-    rule: 'Cloudflare Pages Security Headers',
+    rule: 'Workers Static Assets Security Headers',
     file: 'public/_headers',
     detail: 'Missing public/_headers',
   });
@@ -302,7 +484,7 @@ if (!fs.existsSync(headersPath)) {
     if (!headersContent.includes(requiredHeader)) {
       violations.push({
         gate: 'Gate 3',
-        rule: 'Cloudflare Pages Security Headers',
+        rule: 'Workers Static Assets Security Headers',
         file: 'public/_headers',
         detail: `Missing required header "${requiredHeader}" in public/_headers`,
       });
@@ -318,6 +500,26 @@ if (!layoutContent.includes('name="robots"') || !layoutContent.includes('noindex
     file: 'src/layouts/BaseLayout.astro',
     detail: 'BaseLayout.astro must include <meta name="robots" content="noindex, nofollow..." />',
   });
+}
+
+const wranglerPath = path.join(ROOT_DIR, 'wrangler.toml');
+if (!fs.existsSync(wranglerPath)) {
+  violations.push({
+    gate: 'Gate 3',
+    rule: 'Workers Static Assets Config',
+    file: 'wrangler.toml',
+    detail: 'Missing wrangler.toml',
+  });
+} else {
+  const wranglerContent = fs.readFileSync(wranglerPath, 'utf8');
+  if (!wranglerContent.includes('[assets]') || !/directory\s*=\s*"\.\/dist"/.test(wranglerContent)) {
+    violations.push({
+      gate: 'Gate 3',
+      rule: 'Workers Static Assets Config',
+      file: 'wrangler.toml',
+      detail: 'wrangler.toml must configure [assets] with directory = "./dist"',
+    });
+  }
 }
 
 // ============================================================================
@@ -373,7 +575,12 @@ for (const file of walkFiles(path.join(ROOT_DIR, 'src'))) {
   if (r.endsWith('.astro') || r.endsWith('.css')) {
     content.split('\n').forEach((lineText, idx) => {
       const trimmed = lineText.trim();
-      if (trimmed.startsWith('//') || trimmed.startsWith('/*') || trimmed.startsWith('*') || trimmed.startsWith('<!--')) {
+      if (
+        trimmed.startsWith('//') ||
+        trimmed.startsWith('/*') ||
+        trimmed.startsWith('*') ||
+        trimmed.startsWith('<!--')
+      ) {
         return;
       }
       const brMatch = lineText.match(/border-radius\s*:\s*([^;!}"<\n]+)/i);
@@ -411,4 +618,6 @@ if (violations.length > 0) {
   process.exit(1);
 }
 
-console.log('[audit:gates] PASS: All Gates (1-4) static hygiene, upstream parity, anti-indexing headers, and dual-mode style checks passed.');
+console.log(
+  '[audit:gates] PASS: All Gates (1-4) static hygiene, R2 vault lock, upstream parity, anti-indexing headers, and dual-mode style checks passed.',
+);

@@ -642,12 +642,29 @@ main {
   align-items: start;
 }
 
+.portrait-header-compact {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 0.95rem;
+  align-items: start;
+}
+
 .portrait-img-wrap {
   width: 144px;
   aspect-ratio: 1 / 1;
   border: 2px solid var(--grid-border-strong);
   background: var(--crt-screen);
   overflow: hidden;
+  border-radius: 0;
+}
+
+.portrait-img-wrap-sm {
+  width: 96px;
+  aspect-ratio: 1 / 1;
+  border: 2px solid var(--grid-border-strong);
+  background: var(--crt-screen);
+  overflow: hidden;
+  border-radius: 0;
 }
 
 .portrait-img {
@@ -699,6 +716,73 @@ main {
   font-size: 0.78rem;
   color: var(--ink-muted);
   background: #080c11;
+}
+
+/* R2 Media Asset Vault Offline Tactical Placeholders */
+.vault-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 0.45rem;
+  padding: 1.25rem;
+  background-color: var(--crt-screen);
+  background-image:
+    linear-gradient(rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
+  border: 1px solid var(--grid-border-strong);
+  border-radius: 0;
+  overflow: hidden;
+}
+
+.vault-placeholder-banner {
+  min-height: 280px;
+  padding: 2rem 1.5rem;
+  background-color: #080c11;
+}
+
+.hero-visual .vault-placeholder-banner {
+  justify-content: flex-start;
+  padding-top: 2.5rem;
+}
+
+.campaign-banner .vault-placeholder-banner {
+  border: 0;
+  border-bottom: 1px solid var(--grid-border-strong);
+}
+
+.vault-placeholder-portrait {
+  min-height: 100%;
+  padding: 0.65rem;
+  background-color: var(--crt-screen);
+  border: 1px solid rgba(34, 197, 94, 0.4);
+}
+
+.portrait-img-wrap .vault-placeholder-portrait,
+.portrait-img-wrap-sm .vault-placeholder-portrait {
+  border: 0;
+}
+
+.vault-placeholder-title {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--phosphor-green);
+}
+
+.vault-placeholder-meta {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--horizon-cyan);
+  word-break: break-word;
 }
 
 /* Fallout 1/2 CRT 2D Portrait Dialogue Simulator */

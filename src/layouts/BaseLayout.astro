@@ -80,7 +80,7 @@ const isGlossary = pathname.startsWith("/glossary");
     <main class="container">
       <div class="plain-only stakeholder-mode-banner" role="status">
         <span>
-          Viewing in <strong>Story &amp; Player Pitch</strong> mode. Switch to <strong>Technical &amp; Mod Architecture</strong> in the top bar to inspect the TypeScript-to-SQF compiler, OpenAI TTS cache, ADRs, and multi-repo agent pipeline.
+          Viewing in <strong>Story &amp; Player Pitch</strong> mode. Switch to <strong>Technical &amp; Mod Architecture</strong> in the top bar to inspect the TypeScript-to-SQF compiler, provider-agnostic TTS &amp; R2 <strong>Media Asset Vault</strong>, ADRs, and multi-repo agent pipeline.
         </span>
         <button type="button" id="switch-to-tech-btn">
           Switch to Technical &rarr;
@@ -101,7 +101,7 @@ const isGlossary = pathname.startsWith("/glossary");
       <div class="container footer-inner">
         <span>Stargate SG-2 Episodic Mod · Concept &amp; Architecture Review Portal</span>
         <span class="plain-only">30-45 Minute Off-World Episodes · Branching Fallout 1/2 Dialogue · Persistent Season Choices</span>
-        <span class="tech-only">Repos: arma3-sg2-story (upstream) · arma3-sg2-mod (TS-&gt;SQF + TTS) · arma3-sg2-portal (Astro/CF Pages)</span>
+        <span class="tech-only">Repos: arma3-sg2-story (upstream) · arma3-sg2-mod (TS-&gt;SQF + TTS) · arma3-sg2-portal (Astro / CF Workers + R2 Vault)</span>
       </div>
     </footer>
 

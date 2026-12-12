@@ -3,9 +3,12 @@ dist/
 .astro/
 .wrangler/
 
-# Dependencies (including local symlink)
+# Dependencies
 node_modules/
-node_modules
+
+# Media Asset Vault local cache and hydrated static mirror
+.sg2-vault/
+public/vault/
 
 # Environment variables
 .env
