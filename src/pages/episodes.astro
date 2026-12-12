@@ -1,24 +1,139 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { resolveVaultAsset } from "../lib/vault";
+
+const shipyardAsset = resolveVaultAsset("backdrop_khnum_shipyard");
+const quarryAsset = resolveVaultAsset("backdrop_ep01_abydos_quarry");
+
+const roadmapEpisodes = [
+  {
+    ep: "Ep 0: Prologue - The Second Chance",
+    scope: "Launch Teaser (SGC Hub)",
+    planet: "SGC Hub (Cheyenne Mountain)",
+    plainHook: "Walk Briefing Room, Infirmary, Armory, and Gate Room ramp; assemble the 4-person Earth squad and set Mercer, Jules, Fraiser, Hale, and Boone baselines.",
+    techHook: "Walkable SGC Hub onboarding slice: stages flag_ep0_cartouche_notes, flag_ep0_command_stance, and flag_ep0_fraiser_boone_trust (core_only Season Core Modpack).",
+    plainPayoff: "Careful specialist prep vs. rushed launch carries forward into Episode 1 on Abydos.",
+    techPayoff: "flag_ep0_armory_calibrated vs. flag_ep0_rushed_dispatch; commits atomically on outbound Gate Transit (ADR-0003)."
+  },
+  {
+    ep: "Ep 1: The Cartouche Quarry",
+    scope: "Core Arc #1 (Premiere)",
+    planet: "Abydos (Desert & Quarry Caves)",
+    plainHook: "Deploy as 4 Earth squadmates; Jules shoves Talia clear of a capture ring and is abducted by Lord Khnum; Talia swears an oath and takes Slot 4.",
+    techHook: "First Contact, Yielded State (flag_ep1_jaffa_intel), roster swap (sg2_sterling -> sg2_talia, flag_ep1_talia_oath), and Brute-Force Fallback test.",
+    plainPayoff: "Take the Phase Resonator for SGC labs or leave it to shield Abydonian villages.",
+    techPayoff: "unlock_phase_scanner (SGC Research Unlock) vs. alliance_abydos_elders (Off-World Alliance) committed at Episode Debrief."
+  },
+  {
+    ep: "Ep 2: Iron Harvest",
+    scope: "Core Arc #2",
+    planet: "P3X-412 (Temperate Mining Colony)",
+    plainHook: "First Contact with coerced miners; Jules slipped a hidden USAF cipher into their tablet log before Khnum moved him off-world.",
+    techHook: "Season Core temperate terrain; reads flag_ep1_sterling_cipher and resolves Stealth vs. Garrison Alert escalation at the relay shaft.",
+    plainPayoff: "Arm miners to rebel or covertly sabotage the mine while extracting Khnum's cipher crystal.",
+    techPayoff: "Advances Jules's Obelisk decryption chain and records miner alliance/cipher flags for Ep 10."
+  },
+  {
+    ep: "Ep 3: The Touched Return (Crossover #1)",
+    scope: "SG-1 Crossover (The Broca Divide)",
+    planet: "P3X-797 (Dark/Light Border Settlement)",
+    plainHook: "Quarantine outbreak after a Goa'uld scavenger probe disturbs P3X-797's Untouched/Touched border; Dr. Fraiser advises remotely while SG-2 contains infected hosts.",
+    techHook: "Requires Verified status on ep03_infected_creatures (disposable Episode Add-On Modpack) plus vp_fraiser radio_comms guidance.",
+    plainPayoff: "Aggressive containment vs. preserving Fraiser's medical cure telemetry and Goa'uld probe logs.",
+    techPayoff: "Feeds medical countermeasures and probe telemetry into SGC Research Unlocks for Ep 9 and Ep 10."
+  },
+  {
+    ep: "Ep 4: Original Pitch Slot #1",
+    scope: "Original Planet of the Week #1",
+    planet: "TBD Pitch Card (Seed B-002: 1400AD Medieval)",
+    plainHook: "Standalone mod-inspired world selected from 3 Writers' Room Pitch Cards, hiding an Alien Artifact or Jules route clue inside a Goa'uld-abandoned domain.",
+    techHook: "Locked only after Episode Add-On Modpack (e.g., ep04_medieval_1400ad) passes Verified Eden check in mod-catalog.json.",
+    plainPayoff: "Classic Trek/Firefly non-interference dilemma balancing local survival against SGC intelligence.",
+    techPayoff: "Emits registered SGC Research Unlock or Off-World Alliance feeding Ep 10."
+  },
+  {
+    ep: "Ep 5: Silent Chorus",
+    scope: "Core Arc #3 (Mid-Season Pillar)",
+    planet: "P7J-209 (Rainforest Ruins)",
+    plainHook: "Obelisk #2 acoustic temple; a slave stockade flares Mac Boone's PTSD flashbacks while Simon spots base-8 harmonics matching Jules's survival hint.",
+    techHook: "Season Core rainforest terrain; checks flag_ep0_fraiser_boone_trust during Mac's Portrait Dialogue stabilization check.",
+    plainPayoff: "Anchor Mac via dialogue vs. reckless breach; reveals Jules's trail toward Khnum's relay grid.",
+    techPayoff: "Combines Simon's base-8 telemetry with Talia's cipher checks to map Khnum's relay network."
+  },
+  {
+    ep: "Ep 6: Serpent's Scent (Crossover #2)",
+    scope: "SG-1 Crossover (Hathor - Guest Detachment)",
+    planet: "Off-World Staging Ruin (Tight Scope)",
+    plainHook: "Post-S01E14 Hathor: with male SGC personnel quarantined from Hathor's pheromones, Talia leads 3 female SGC specialists while Mercer, Hale, and Boone hold Gate guard.",
+    techHook: "Alternate-POV Guest Detachment (ADR-0007): protagonistUnitId = sg2_talia; Mercer/Hale/Boone banter over radio_comms.",
+    plainPayoff: "Disrupt Hathor's recruitment without blowing cover; recruits 3 recurring female SGC allies.",
+    techPayoff: "Unlocks returning female SGC specialists for Ep 9 Cheyenne Mountain defense and Ep 10 Finale."
+  },
+  {
+    ep: "Ep 7: Original Pitch Slot #2",
+    scope: "Original Planet of the Week #2",
+    planet: "TBD Pitch Card (Verified Frontier World)",
+    plainHook: "Standalone sci-fi mystery (stranded-colony or frontier anomaly) grounded in vetted Workshop assets with high player dialogue agency.",
+    techHook: "Selected from 3 Writers' Room Pitch Cards once its candidate Episode Add-On Modpack clears Verified status.",
+    plainPayoff: "Ethical trade-off between Earth R&D extraction and off-world survival.",
+    techPayoff: "Adds final pre-endgame World State Flags, SGC Research Unlocks, or Off-World Alliances."
+  },
+  {
+    ep: "Ep 8: Frozen Backdoor (Crossover #3)",
+    scope: "SG-1 Crossover (Solitudes) + Arc Bridge",
+    planet: "Arctic World (Frozen Pre-Ra Relay)",
+    plainHook: "Post-S01E18 Solitudes: SG-1's firing of Earth's Antarctic Beta Gate wakes an ancient Pre-Ra relay that Lord Khnum tries to hijack as a backdoor past the Iris.",
+    techHook: "Uses disposable Episode Add-On Modpack ep08_arctic_terrain_gear; bridges final Jules cipher check before endgame.",
+    plainPayoff: "Destroy the arctic relay before Khnum locks Earth's coordinates and recover Jules's final survival cipher.",
+    techPayoff: "Concludes Jules's Ep 2-8 Obelisk breadcrumb trail and gates safe dockyard approach routes in Ep 10."
+  },
+  {
+    ep: "Ep 9: Blackout & Covenant",
+    scope: "Core Arc #4 (Penultimate)",
+    planet: "SGC Hub + P4M-881 Highland Outpost",
+    plainHook: "Khnum launches a decoy probe to blind Cheyenne Mountain while SG-2 parleys with disaffected Rebel Jaffa alongside Ep 6's returning SGC specialists.",
+    techHook: "Checks unlock_phase_scanner, flag_ep1_jaffa_intel, and flag_ep0_command_stance during Yielded State Warlord parley.",
+    plainPayoff: "Trust the Rebel Jaffa Warlord and defend Cheyenne Mountain before launching the Finale raid.",
+    techPayoff: "Emits alliance_rebel_jaffa to pin Khnum's outer dockyard garrison during Ep 10."
+  },
+  {
+    ep: "Ep 10: Obelisk Triad (Finale)",
+    scope: "Core Arc Finale",
+    planet: "P9X-777 (Volcanic Shipyard)",
+    plainHook: "Storm Khnum's volcanic dockyard to kill Khnum, destroy his 2 Ha'tak motherships (leaving Apophis only 2 for Within the Serpent's Grasp), and rescue Jules.",
+    techHook: "Evaluates Ep 0-9 World State Flags, SGC Research Unlocks (unlock_phase_scanner), and Off-World Alliances (alliance_abydos_elders, alliance_rebel_jaffa).",
+    plainPayoff: "Cumulative Season choices decide whether SG-2 reaches Jules alive and un-implanted in time.",
+    techPayoff: "Enforces canon 4 -> 2 Ha'tak outcome while resolving Jules's rescue vs. Goa'uld host dilemma."
+  }
+];
 ---
 
-<BaseLayout title="Season 1 & Episode 1 Pilot · Stargate SG-2">
+<BaseLayout title="Season 1, Ep 0-10 & Modpack Workflow · Stargate SG-2">
   <section class="section">
     <span class="eyebrow">Season 1 Arc · Post-"The Enemy Within" -&gt; "Within the Serpent's Grasp"</span>
-    <h1>Lord Khnum, "No Man Left Behind" &amp; Episode 1</h1>
+    <h1>Lord Khnum, "No Man Left Behind" &amp; Season 1 (Ep 0 to 10)</h1>
     <p class="lede">
-      Season 1 opens under General Hammond's canonical four-person team directive right after Major Kawalsky's death. When Goa'uld shipwright <strong>Lord Khnum</strong> abducts SG-2's Earth linguist <strong>Dr. Julian "Jules" Sterling</strong> to help launch <strong>two extra Ha'tak motherships</strong> for Apophis's invasion of Earth, SG-2's rescue mission secretly saves Earth by cutting Apophis's Season 1 Finale fleet from 4 ships down to 2.
+      Season 1 opens under General Hammond's canonical four-person team directive right after Major Kawalsky's death. When Goa'uld shipwright <strong>Lord Khnum</strong> abducts SG-2's Earth linguist <strong>Dr. Julian "Jules" Sterling</strong> to fuel <strong>two extra Ha'tak motherships</strong> for Apophis's invasion of Earth, SG-2's rescue mission across Ep 0 and 10 full Episodes secretly saves Earth by cutting Apophis's Season 1 Finale fleet from 4 ships down to 2.
     </p>
 
     <div class="campaign-banner">
-      <img
-        class="campaign-banner-img"
-        src="/images/antagonist-khnum-shipyard.png"
-        alt="Lord Khnum overlooking two Ha'tak motherships fueling across three glowing Naquadah relay obelisks inside a volcanic shipyard"
-      />
+      {shipyardAsset.hydrated ? (
+        <img
+          class="campaign-banner-img"
+          src={shipyardAsset.src}
+          alt="Lord Khnum overlooking two Ha'tak motherships fueling across three glowing Naquadah relay obelisks inside a volcanic shipyard"
+        />
+      ) : (
+        <div class="vault-placeholder vault-placeholder-banner">
+          <span class="vault-placeholder-title">SGC MEDIA ASSET VAULT // BACKDROP_KHNUM_SHIPYARD</span>
+          <span class="vault-placeholder-meta">
+            OFFLINE PLACEHOLDER · {shipyardAsset.r2Key || "backdrops/khnum_shipyard.png"} · P9X-777 VOLCANIC SHIPYARD
+          </span>
+        </div>
+      )}
       <div class="campaign-banner-caption">
-        <span class="plain-only">EPISODE 6 TARGET: P9X-777 VOLCANIC SHIPYARD · DESTROY KHNUM'S 2 HA'TAK VESSELS TO SAVE JULES &amp; PROTECT EARTH</span>
-        <span class="tech-only">FINALE ASSET: antagonist-khnum-shipyard.png · P9X-777 DOCKYARD · WORLD STATE FLAGS GATE JULES RESCUE OUTCOME</span>
+        <span class="plain-only">EPISODE 10 FINALE TARGET: P9X-777 VOLCANIC SHIPYARD · DESTROY KHNUM'S 2 HA'TAK VESSELS TO SAVE JULES &amp; PROTECT EARTH</span>
+        <span class="tech-only">FINALE ASSET: backdrop_khnum_shipyard ({shipyardAsset.r2Key}) · P9X-777 DOCKYARD · EP 0-9 FLAGS GATE JULES RESCUE OUTCOME</span>
         <span class="badge active">4 -&gt; 2 MOTHERSHIPS</span>
       </div>
     </div>
@@ -26,7 +141,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     <div class="plain-summary">
       <div class="plain-summary-title">How SG-2 Fits Into SG-1's Season 1 Finale Without Breaking Canon</div>
       <p>
-        In the TV Season 1 Finale (<em>Within the Serpent's Grasp</em>), Apophis and Klorel attack Earth with two Ha'tak motherships, which SG-1 barely manages to board and stop. In our parallel story, Khnum had pledged <strong>two additional motherships</strong> fueled via three Pre-Ra Relay Obelisks. By hunting Khnum to rescue Jules and sabotaging his P9X-777 shipyard in Episode 6, SG-2 reduces Earth's attackers from <strong>4 motherships to 2</strong>, making SG-1's TV victory possible.
+        In the TV Season 1 Finale (<em>Within the Serpent's Grasp</em>), Apophis and Klorel attack Earth with two Ha'tak motherships, which SG-1 barely manages to board and stop. In our parallel story, Khnum had pledged <strong>two additional motherships</strong> synchronized via three Pre-Ra Relay Obelisks. By hunting Khnum to rescue Jules and sabotaging his P9X-777 shipyard in <strong>Episode 10 ("Obelisk Triad")</strong>, SG-2 reduces Earth's attackers from <strong>4 motherships to 2</strong>, making SG-1's TV victory possible.
       </p>
     </div>
   </section>
@@ -34,21 +149,101 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   <section class="section">
     <div class="section-header">
       <div>
-        <span class="eyebrow">Pilot Episode Vertical Slice</span>
+        <span class="eyebrow">Playable Launch Teaser · ep00</span>
+        <h2>Episode 0 Teaser Prologue: "Prologue: The Second Chance" (SGC Hub)</h2>
+      </div>
+      <span class="badge estate">10-15 Min SGC Hub Slice</span>
+    </div>
+
+    <p class="plain-only">
+      Before stepping onto Abydos in Episode 1, players walk Cheyenne Mountain inside the <strong>SGC Hub</strong> to meet all four original squadmates, set Mercer's leadership tone, check on Mac Boone's medical clearance, and perform the Gate Room launch checks.
+    </p>
+    <p class="tech-only">
+      Playable <code>ep00</code> onboarding slice inside <code>SGC Hub</code> zones (<code>core_only</code> Workshop baseline). Exercises 3-lane <strong>Portrait Dialogue</strong>, <strong>Specialist Interjections</strong> vs. <strong>Brute-Force Fallback</strong>, and outbound <strong>Gate Transit</strong> commit into the <strong>Season Dossier</strong> (<a href="/architecture/">ADR-0003</a>).
+    </p>
+
+    <div class="grid-12">
+      <div class="card accent-top col-6">
+        <div class="card-header">
+          <h3>Stop 1: Briefing Room</h3>
+          <span class="badge estate">Orders &amp; Friction</span>
+        </div>
+        <p class="plain-only">
+          General Hammond briefs Mercer on Kawalsky's loss and Pentagon scrutiny over Khafji while civilian philologist <strong>Jules Sterling</strong> arrives in tweed with three fountain pens. Jules examines Daniel Jackson's quarry rubbings for the game's first translation hint as Mercer sets his command tone.
+        </p>
+        <p class="tech-only">
+          Inside <code>zone_sgc_briefing</code>, <code>npc_hammond</code> (<code>vp_hammond</code>) and <code>sg2_sterling</code> (<code>vp_sterling</code>) introduce 3-lane choices (<code>flag_ep0_command_stance</code>) and Jules's first <strong>Specialist Interjection</strong> spotting Pre-Ra drift markers (<code>flag_ep0_cartouche_notes</code>).
+        </p>
+      </div>
+
+      <div class="card brass-top col-6">
+        <div class="card-header">
+          <h3>Stop 2A: Infirmary</h3>
+          <span class="badge active">Medical &amp; PTSD Check</span>
+        </div>
+        <p class="plain-only">
+          Chief Medical Officer <strong>Dr. Janet Fraiser</strong> finishes pre-mission physicals and quietly warns Mercer about Master Chief Mac Boone's recall insomnia and trauma triggers, asking whether Mercer will partner openly with medical command.
+        </p>
+        <p class="tech-only">
+          Inside <code>zone_sgc_infirmary</code>, <code>npc_fraiser</code> (<code>vp_fraiser</code>) runs an optional privacy vs. transparency branch staging <code>flag_ep0_fraiser_boone_trust</code>, directly shaping Mac's Episode 5 holding-pen stabilization check.
+        </p>
+      </div>
+
+      <div class="card accent-top col-6">
+        <div class="card-header">
+          <h3>Stop 2B: Armory</h3>
+          <span class="badge estate">Squad Assembly</span>
+        </div>
+        <p class="plain-only">
+          <strong>Capt. Simon Hale</strong> calibrates shaped C4 charges and GDO transmitters with geometric precision while <strong>Mac Boone</strong> checks heavy suppression kits and grumbles about escorting another tweed-wearing academic off-world.
+        </p>
+        <p class="tech-only">
+          Inside <code>zone_sgc_armory</code>, talking through loadout prep attaches <code>sg2_hale</code> and <code>sg2_boone</code> into Mercer's active formation (<code>nearby</code>), satisfying proximity predicates for the Gate Room readiness check.
+        </p>
+      </div>
+
+      <div class="card crimson-top col-6">
+        <div class="card-header">
+          <h3>Stop 3: Gate Room Ramp</h3>
+          <span class="badge urgent">Prologue Commit</span>
+        </div>
+        <p class="plain-only">
+          Facing the shimmering Abydos wormhole, Hale and Boone perform final GDO harmonics and weapons checks if you assembled them first. If you rushed straight to the ramp without them, SG-2 leaps under hasty standard-issue prep, locking your Prologue choices as you step into the event horizon.
+        </p>
+        <p class="tech-only">
+          Inside <code>zone_sgc_gateroom</code>, synchronized Hale/Boone <strong>Specialist Interjection</strong> stages <code>flag_ep0_armory_calibrated</code> vs. mandatory <strong>Brute-Force Fallback</strong> (<code>flag_ep0_rushed_dispatch</code>). Crossing <code>trig_gate_transit_abydos</code> flushes staged <code>ep00</code> flags to <code>profileNamespace</code>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">Pilot Episode Vertical Slice · ep01</span>
         <h2>Episode 1 Walkthrough: "The Cartouche Quarry" (Abydos)</h2>
       </div>
       <span class="badge valid">30-45 Minute Pilot</span>
     </div>
 
     <div class="campaign-banner">
-      <img
-        class="campaign-banner-img"
-        src="/images/episode1-abydos-quarry.png"
-        alt="SG-2 battling Jaffa inside the torch-lit Abydos quarry cavern beneath glowing Goa'uld transport rings"
-      />
+      {quarryAsset.hydrated ? (
+        <img
+          class="campaign-banner-img"
+          src={quarryAsset.src}
+          alt="SG-2 battling Jaffa inside the torch-lit Abydos quarry cavern beneath glowing Goa'uld transport rings"
+        />
+      ) : (
+        <div class="vault-placeholder vault-placeholder-banner">
+          <span class="vault-placeholder-title">SGC MEDIA ASSET VAULT // BACKDROP_EP01_ABYDOS_QUARRY</span>
+          <span class="vault-placeholder-meta">
+            OFFLINE PLACEHOLDER · {quarryAsset.r2Key || "backdrops/ep01_abydos_quarry.png"} · ABYDOS PRE-RA CAVERN
+          </span>
+        </div>
+      )}
       <div class="campaign-banner-caption">
         <span class="plain-only">EPISODE 1 VERTICAL SLICE: ABYDOS PRE-RA GLYPH CAVERN · TRANSPORT RING AMBUSH &amp; TALIA'S OATH</span>
-        <span class="tech-only">PILOT SLICE AO: episode1-abydos-quarry.png · EXERCISES FIRST CONTACT, YIELDED STATE, ROSTER SWAP &amp; FALLBACK</span>
+        <span class="tech-only">PILOT SLICE AO: backdrop_ep01_abydos_quarry ({quarryAsset.r2Key}) · FIRST CONTACT, YIELDED STATE, ROSTER SWAP &amp; FALLBACK</span>
         <span class="badge valid">PILOT VERTICAL SLICE</span>
       </div>
     </div>
@@ -56,14 +251,14 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     <div class="grid-12">
       <div class="card accent-top col-6">
         <div class="card-header">
-          <h3>1. Canonical 4-Person SGC Hub Launch</h3>
+          <h3>1. SGC Hub Arrival / Recap Selector &amp; Loadout</h3>
           <span class="badge estate">Mercer, Hale, Boone &amp; Jules</span>
         </div>
         <p class="plain-only">
-          General Hammond briefs SG-2 in Cheyenne Mountain, assigning civil philologist <strong>Jules Sterling</strong> as your fourth member (sparking O'Neill-style "In English, Doc" friction from Mercer). Check the optional <strong>Recap Selector</strong>, gear up in the Armory, and walk up the Gate Room ramp onto Abydos.
+          Carrying forward your Prologue choices (or setting them via the <em>"Previously on SG-2..."</em> <strong>Recap Selector</strong>), SG-2 reviews Abydos orders in Cheyenne Mountain, checks Armory gear, and steps through the Stargate onto Abydos as a canonical 4-person Earth squad.
         </p>
         <p class="tech-only">
-          Embedded 3D <strong>SGC Hub</strong> Workshop composition placed off-map inside the Abydos terrain (<a href="/architecture/">ADR-0002</a>). Runs <strong>Recap Selector</strong> state check, Briefing Room 2D <strong>Portrait Dialogue</strong>, and seamless coordinate <strong>Gate Transit</strong> through the event horizon.
+          Loads committed <code>ep00</code> flags from the <strong>Season Dossier</strong> (or initializes them via Episode 1's <strong>Recap Selector</strong>). Uses embedded 3D <strong>SGC Hub</strong> Workshop composition (<a href="/architecture/">ADR-0002</a>) and seamless coordinate <strong>Gate Transit</strong>.
         </p>
       </div>
 
@@ -73,10 +268,10 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           <span class="badge active">Jules First Interjection</span>
         </div>
         <p class="plain-only">
-          Approach the frightened Abydonian quarry lookout with weapons lowered. Jules performs the game's first translation on Elder Kasuf's warning about armored strangers holding <strong>Talia</strong> in the caves, cementing the illusion that Jules is your permanent linguist; calming the elders earns local scouts to watch your escape DHD.
+          Approach the frightened Abydonian quarry lookout with weapons lowered. Jules performs the first field translation on Elder Kasuf's warning about armored strangers holding <strong>Talia</strong> in the caves, cementing the illusion that Jules is your permanent linguist; calming the elders earns local scouts to watch your escape DHD.
         </p>
         <p class="tech-only">
-          Exercises <code>First Contact</code> <strong>Engagement Posture</strong> (<code>Civilian</code>/<code>Independent</code> hold-fire zone) and Jules's Act 1 <strong>Specialist Interjection</strong>. Dialogue branch rewards DHD early-warning lookout coverage vs. rushing ahead without perimeter intel.
+          Exercises <code>First Contact</code> <strong>Engagement Posture</strong> (hold-fire zone) and Jules's Act 1 <strong>Specialist Interjection</strong> (expanded detail if <code>flag_ep0_cartouche_notes</code> was earned). Rewards DHD lookout coverage vs. brushing elders off.
         </p>
       </div>
 
@@ -99,10 +294,10 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           <span class="badge urgent">Episode 1 Twist</span>
         </div>
         <p class="plain-only">
-          Breach the quarry glyph chamber where Khnum's team corners <strong>Talia</strong> (triggering Mac's holding-pen PTSD flashback). When Khnum's ambush triggers a transport capture ring, the "soft" academic Jules shoves Talia clear and is dragged off-world in her place. Swearing an oath to rescue him, Talia takes slot 4 and decodes the three Relay Obelisk addresses.
+          Breach the quarry glyph chamber where Khnum's team corners <strong>Talia</strong>. When Khnum's ambush triggers a transport capture ring, the "soft" academic Jules shoves Talia clear and is dragged off-world in her place. Swearing an oath to rescue him, Talia takes slot 4 and decodes the three Relay Obelisk addresses.
         </p>
         <p class="tech-only">
-          Tests squad revival/<strong>Incapacitated</strong> handling and Mac's trauma flashback check. Executes the roster swap: <code>sg2_sterling</code> exits via cave abduction trigger while <code>sg2_talia</code> joins the player group dynamically, unlocking <code>specialist: "talia"</code> branches (<code>flag_ep1_talia_oath</code>).
+          Tests squad revival/<strong>Incapacitated</strong> handling and Mac's trauma trigger. Executes the dynamic roster swap: <code>sg2_sterling</code> exits via cave abduction trigger while <code>sg2_talia</code> joins the player group, unlocking <code>specialist: "talia"</code> branches (<code>flag_ep1_talia_oath</code>).
         </p>
       </div>
 
@@ -115,7 +310,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           Inside the inner vault sits a Goa'uld Phase Resonator. If Simon Hale is conscious and nearby, he disables the harmonic lock silently; if he went down or stayed back, you breach with C4 and trigger a Jaffa alert. Then choose: take the tech for SGC R&amp;D or leave it to shield the Abydonian village.
         </p>
         <p class="tech-only">
-          Enforces the mandatory <strong>Specialist Interjection</strong> vs. <strong>Brute-Force Fallback</strong> contract (Hale silent bypass vs. C4 <strong>Garrison Alert</strong> wave), followed by the core <strong>Alien Artifact</strong> dilemma (<code>unlock_phase_scanner</code> vs. <code>alliance_abydos_elders</code>).
+          Enforces the mandatory <strong>Specialist Interjection</strong> vs. <strong>Brute-Force Fallback</strong> contract (<code>flag_ep1_silent_vault</code> vs. C4 <strong>Garrison Alert</strong> <code>flag_ep1_garrison_alert</code>), followed by the core <strong>Alien Artifact</strong> dilemma (<code>unlock_phase_scanner</code> vs. <code>alliance_abydos_elders</code>).
         </p>
       </div>
 
@@ -137,61 +332,98 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   <section class="section">
     <div class="section-header">
       <div>
-        <span class="eyebrow">6-Episode Arc</span>
-        <h2>Season 1 Roadmap &amp; Finale Crossover</h2>
+        <span class="eyebrow">Ep 0 Teaser + 10-Episode Arc</span>
+        <h2>Season 1 Roadmap &amp; Finale Crossover (ep00 to ep10)</h2>
       </div>
       <span class="badge estate">Zero Orphan Flags</span>
     </div>
+
+    <p class="plain-only">
+      Built for roughly one release per month, Season 1 weaves <strong>4 Core Khnum/Jules Episodes</strong>, <strong>3 Original "Planet of the Week" Episodes</strong>, and <strong>3 <em>Stargate SG-1</em> Season 1 Crossovers</strong> (including Talia leading Episode 6's all-female Guest Detachment) into Episode 10's P9X-777 shipyard climax.
+    </p>
+    <p class="tech-only">
+      Every entry in <code>SEASON-1-BIBLE.md</code> registers explicit downstream payoffs across the Season 1 Consequence Matrix. No Episode from <code>ep01</code> onward locks its storyboard or Stage 2a <strong>Dialogue Graph</strong> until all required Workshop dependencies reach <code>Verified</code> in <code>../arma3-sg2-mod/docs/mod-catalog.json</code>.
+    </p>
 
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
-            <th>Episode</th>
-            <th>Biome / Setting</th>
-            <th>Dramatic Focus &amp; Jules Breadcrumb</th>
-            <th>Cross-Episode Payoff</th>
+            <th>Episode &amp; Scope</th>
+            <th>Planet / Biome</th>
+            <th>Dramatic Hook &amp; Jules / Canon Anchor</th>
+            <th>Key Dilemma &amp; Season Payoff</th>
           </tr>
         </thead>
         <tbody>
-          <tr>
-            <td><strong>Ep 1: The Cartouche Quarry</strong></td>
-            <td>Abydos (Desert &amp; Quarry Caves)</td>
-            <td>Canonical 4-person launch; Jules is abducted saving Talia; Talia joins SG-2.</td>
-            <td>Unlocks Talia on SG-2; chooses Phase Scanner R&amp;D vs. Abydos defense alliance.</td>
-          </tr>
-          <tr>
-            <td><strong>Ep 2: Iron Harvest</strong></td>
-            <td>P3X-412 (Temperate Mining Colony)</td>
-            <td><code>First Contact</code> with coerced miners; Jules slipped a USAF cipher into their tablet log before Khnum moved him on.</td>
-            <td>Determines miner survival and cipher crystal recovery for Hale's R&amp;D.</td>
-          </tr>
-          <tr>
-            <td><strong>Ep 3: Silent Chorus</strong></td>
-            <td>P7J-209 (Rainforest Acoustic Ruins)</td>
-            <td>Obelisk #2 acoustic temple; holding pen triggers Mac's PTSD while Simon tracks base-8 math matching Jules's hint.</td>
-            <td>Shapes Mac's trust in Mercer and reveals Jules's route toward P4M-881.</td>
-          </tr>
-          <tr>
-            <td><strong>Ep 4: The Broken Covenant</strong></td>
-            <td>P4M-881 (Highland Fortress)</td>
-            <td>Parley with disaffected Jaffa rebels who witnessed Khnum hauling an Earth scholar toward his hidden shipyard.</td>
-            <td>Either gains Rebel Jaffa support (<code>alliance_rebel_jaffa</code>) or secures stolen Goa'uld weaponry.</td>
-          </tr>
-          <tr>
-            <td><strong>Ep 5: Blackout at Cheyenne</strong></td>
-            <td>SGC Hub + Outpost Alpha</td>
-            <td>Khnum's decoy strike tests Earth defenses while his two Ha'tak motherships fuel for Apophis's fleet.</td>
-            <td>Tests which <strong>SGC Research Unlocks</strong> protect base personnel before Finale launch.</td>
-          </tr>
-          <tr>
-            <td><strong>Ep 6: Obelisk Triad (Finale)</strong></td>
-            <td>P9X-777 (Volcanic Shipyard)</td>
-            <td>Kill Khnum, destroy his <strong>2 Ha'tak motherships</strong> (leaving Apophis only 2 for <em>Within the Serpent's Grasp</em>), and rescue Jules.</td>
-            <td>Ep 1 to 5 <strong>Off-World Alliances</strong>, <strong>SGC Research Unlocks</strong>, and <strong>World State Flags</strong> decide if Jules is saved before implantation.</td>
-          </tr>
+          {roadmapEpisodes.map((row) => (
+            <tr>
+              <td>
+                <strong>{row.ep}</strong>
+                <br />
+                <span class="badge estate">{row.scope}</span>
+              </td>
+              <td>{row.planet}</td>
+              <td>
+                <span class="plain-only">{row.plainHook}</span>
+                <span class="tech-only">{row.techHook}</span>
+              </td>
+              <td>
+                <span class="plain-only">{row.plainPayoff}</span>
+                <span class="tech-only">{row.techPayoff}</span>
+              </td>
+            </tr>
+          ))}
         </tbody>
       </table>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">Workshop Stability &amp; Disk Hygiene · ADR-0006</span>
+        <h2>Modpack Split &amp; Approved Mod Catalog Workflow</h2>
+      </div>
+      <span class="badge valid">Scouted -&gt; Verified Gate</span>
+    </div>
+
+    <div class="grid-12">
+      <div class="card accent-top col-6">
+        <div class="card-header">
+          <h3>Season Core vs. Episode Add-On Modpack</h3>
+          <span class="badge estate">Lean .pbo Delivery</span>
+        </div>
+        <p class="plain-only">
+          Instead of forcing players to download a massive multi-gigabyte all-in-one pack forever, you subscribe once to a shared <strong>Season Core Modpack</strong> (core Stargate assets, SGC base, and shared terrains) and only grab a small disposable <strong>Episode Add-On Modpack</strong> for niche mission planets, safely unsubscribing once finished to reclaim disk space.
+        </p>
+        <p class="tech-only">
+          Shared <code>@SG2_Core</code> runtime, UI, and Armory content stay inside the <strong>Season Core Modpack</strong> (<code>cba_a3</code>, <code>stargate_workshop_core</code>, baseline terrains). Each mission ships as a lean <code>.pbo</code> wired via <code>EpisodeManifest.workshopDependencies</code> (<code>seasonCore</code> vs. disposable <code>episodeAddon</code>).
+        </p>
+      </div>
+
+      <div class="card brass-top col-6">
+        <div class="card-header">
+          <h3>Approved Mod Catalog (Scouted -&gt; Verified)</h3>
+          <span class="badge active">mod-catalog.json</span>
+        </div>
+        <p class="plain-only">
+          Writers never dream up monster invasions or medieval castles built on broken, abandoned Workshop mods. Every mod idea passes paper checks before pitching and gets stress-tested live inside Arma 3 alongside our Stargate mods before any Episode enters dialogue scripting.
+        </p>
+        <p class="tech-only">
+          Owned by <code>arma3-sg2-mod</code> at <code>docs/mod-catalog.json</code> and read read-only by <code>LORE-MOD-RESEARCHER</code>. Scripted/creature mods require maintenance within 24 months (or Arma 3 2.18+ stability), public Workshop availability, zero unapproved Creator DLCs, and zero hidden <code>ACE3</code> dependencies before advancing from <code>Scouted</code> to <code>Verified</code>.
+        </p>
+      </div>
+    </div>
+
+    <div class="callout warning">
+      <div class="callout-title">Hard Armory Safety Rule (Zero Broken Saves on Unsubscribe)</div>
+      <p class="plain-only">
+        Every permanent weapon, scanner, or gear item you unlock in the Cheyenne Mountain Armory is built strictly from vanilla Arma 3 or the shared <strong>Season Core Modpack</strong>, so unsubscribing from an old Episode's add-on pack never breaks your persistent campaign gear.
+      </p>
+      <p class="tech-only">
+        <strong>SGC Research Unlocks</strong> and recurring <strong>SG-2</strong> loadouts MUST ONLY reference vanilla Arma 3 or <strong>Season Core Modpack</strong> classnames (<code>armoryMustUseSeasonCoreOnly: true</code> in <code>mod-catalog.json</code>), never disposable <strong>Episode Add-On Modpack</strong> assets.
+      </p>
     </div>
   </section>
 </BaseLayout>

@@ -1,0 +1,64 @@
+{
+  "assetLock": {
+    "backdrop_hero_gate_room": {
+      "sha256": "60c7fdac51ac9ec52be34f86bcc155ee747cbaf9f3d0b3915b0b9803b33f94c0",
+      "kind": "backdrop",
+      "r2Key": "backdrops/hero_gate_room.png",
+      "mimeType": "image/png"
+    },
+    "backdrop_ep01_abydos_quarry": {
+      "sha256": "743678f66e1c628b297186b1c9295334e1e3ac6fb84a9326905e650cd664a22e",
+      "kind": "backdrop",
+      "r2Key": "backdrops/ep01_abydos_quarry.png",
+      "mimeType": "image/png"
+    },
+    "backdrop_khnum_shipyard": {
+      "sha256": "4cc8bad93b51bc9b72d7c1b4a3114b1b01abd2b7e766e6bb4e6e3866eb8db35a",
+      "kind": "backdrop",
+      "r2Key": "backdrops/khnum_shipyard.png",
+      "mimeType": "image/png"
+    },
+    "portrait_mercer": {
+      "sha256": "f799dee39f44b792fd44fe2824108c2cf7754c7a32dd7116339abb96c22bddff",
+      "kind": "portrait",
+      "r2Key": "portraits/portrait_mercer.jpg",
+      "mimeType": "image/jpeg"
+    },
+    "portrait_boone": {
+      "sha256": "653bccb756135ce9d7d182a2578a803c7dd675f8ef6bb99ed01f1c24b79eb1c8",
+      "kind": "portrait",
+      "r2Key": "portraits/portrait_boone.jpg",
+      "mimeType": "image/jpeg"
+    },
+    "portrait_fraiser": {
+      "sha256": "876158f979a5abc9707c4ae851de98a539f33b81ed9ce48859f28040cf89a648",
+      "kind": "portrait",
+      "r2Key": "portraits/portrait_fraiser.jpg",
+      "mimeType": "image/jpeg"
+    },
+    "portrait_hale": {
+      "sha256": "238827a36cb8e30c696ac603e70bea39a40a4dc974ec7843dc10462272ae5b5b",
+      "kind": "portrait",
+      "r2Key": "portraits/portrait_hale.jpg",
+      "mimeType": "image/jpeg"
+    },
+    "portrait_hammond": {
+      "sha256": "33089c830a4587695d34e1cdd7687a9aab7646fc7966834d609d99ddfb428983",
+      "kind": "portrait",
+      "r2Key": "portraits/portrait_hammond.jpg",
+      "mimeType": "image/jpeg"
+    },
+    "portrait_sterling": {
+      "sha256": "d664fff93eb8f4a7c7cfe4224e345a81d7fcad275a876bd06bcaac77876f4f64",
+      "kind": "portrait",
+      "r2Key": "portraits/portrait_sterling.jpg",
+      "mimeType": "image/jpeg"
+    },
+    "portrait_talia": {
+      "sha256": "dc77d9aa7b1553db24dee43c404e29297bd2283a46983ff7bd974aec7d62bf8d",
+      "kind": "portrait",
+      "r2Key": "portraits/portrait_talia.jpg",
+      "mimeType": "image/jpeg"
+    }
+  }
+}

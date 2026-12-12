@@ -4,10 +4,10 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
 <BaseLayout title="Mod Architecture & ADRs · Stargate SG-2">
   <section class="section">
-    <span class="eyebrow">Architectural Decision Records · ADR-0001 to ADR-0005</span>
+    <span class="eyebrow">Architectural Decision Records · ADR-0001 to ADR-0008</span>
     <h1>Mod Architecture &amp; Engineering Guardrails</h1>
     <p class="lede">
-      Why Arma 3 was selected from a 114-game Steam library scan, how static 2D portraits and TypeScript compilation prevent first-time modding burnout, and how three decoupled repositories keep narrative design clean from SQF plumbing.
+      Why Arma 3 was selected from a 114-game Steam library scan, how static 2D portraits, TypeScript compilation, curated Workshop catalogs, provider-agnostic voice casting, and Cloudflare R2 asset pinning prevent first-time modding burnout while keeping three repositories cleanly decoupled.
     </p>
   </section>
 
@@ -17,7 +17,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         <span class="eyebrow">Accepted Decisions</span>
         <h2>Core Architectural Decision Records</h2>
       </div>
-      <span class="badge valid">5 ADRs Synced</span>
+      <span class="badge valid">8 ADRs Synced</span>
     </div>
 
     <div class="grid-12">
@@ -40,7 +40,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           <span class="badge valid">Accepted</span>
         </div>
         <p class="plain-only">
-          Each Episode includes an existing Stargate Workshop SGC facility (Briefing Room, Armory, Gate Room) tucked in an isolated corner of the map, letting players walk through the active wormhole onto the planet with zero loading screens.
+          Each Episode includes an existing Stargate Workshop SGC facility (Briefing Room, Armory, Infirmary, Gate Room) tucked in an isolated corner of the map, letting players walk through the active wormhole onto the planet with zero loading screens.
         </p>
         <p class="tech-only">
           Uses existing Workshop 3D SGC compositions isolated off-map per Episode terrain. Interacting with NPCs opens the 2D <strong>Portrait Dialogue</strong> overlay; stepping into the Stargate trigger runs seamless coordinate <strong>Gate Transit</strong> and DHD/GDO exfiltration.
@@ -56,33 +56,72 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           Mid-mission checkpoints never corrupt your overarching Season story. Off-world choices lock permanently when SG-2 returns through the Stargate for debriefing (while the Cheyenne Mountain Prologue locks choices upon outbound Gate Transit to Abydos). Players launching Episode 1 or later can also configure past choices via a <em>"Previously on SG-2..."</em> selector.
         </p>
         <p class="tech-only">
-          Off-world Episodes (<code>ep01</code> to <code>ep06</code>) stage mutations in transient <code>missionNamespace</code> and flush to persistent <code>profileNamespace</code> (<strong>Season Dossier</strong>) at <strong>Episode Debrief</strong>, while the SGC Hub Prologue (<code>ep00</code>) flushes upon outbound <strong>Gate Transit</strong>. Episode 1+ provides a <strong>Recap Selector</strong> dialog whenever prior state is absent or overridden for testing.
+          Off-world Episodes (<code>ep01</code> to <code>ep10</code>) stage mutations in transient <code>missionNamespace</code> and flush to persistent <code>profileNamespace</code> (<strong>Season Dossier</strong>) at <strong>Episode Debrief</strong>, while the SGC Hub Prologue (<code>ep00</code>) flushes upon outbound <strong>Gate Transit</strong>. Episode 1+ provides a <strong>Recap Selector</strong> dialog whenever prior state is absent or overridden for testing.
         </p>
       </div>
 
       <div class="card brass-top col-6">
         <div class="card-header">
-          <h3>ADR-0004: TS Compiler &amp; Cached OpenAI TTS</h3>
-          <span class="badge valid">Accepted</span>
+          <h3>ADR-0004: TS Compiler &amp; Content-Addressed TTS</h3>
+          <span class="badge active">Extended by ADR-0007/0008</span>
         </div>
         <p class="plain-only">
-          Conversations are written in structured templates that automatically catch broken story links before launching the game, while OpenAI voice models generate character-acted audio lines only when text actually changes.
+          Conversations are written in structured templates that automatically catch broken story links before launching the game, while voice synthesis only regenerates lines whose text or direction actually changes (with zero-cost text-only test builds).
         </p>
         <p class="tech-only">
-          TypeScript <strong>Dialogue Graphs</strong> compile to disposable <code>.sqf</code>, <code>.hpp</code>, and <code>CfgSounds</code> definitions. OpenAI TTS synthesis hashes <code>(voiceProfile + lineText + toneInstruction)</code> with SHA-256 to cache <code>.ogg</code> files (plus a zero-token text-only dev mode).
+          TypeScript <strong>Dialogue Graphs</strong> compile to disposable <code>.sqf</code>, <code>.hpp</code>, and <code>CfgSounds</code> definitions with SHA-256 cached <code>.ogg</code> audio (plus <code>--text-only</code> zero-token mode). OpenAI-only voice coupling is superseded by <code>ADR-0007</code> provider-agnostic Voice Design and <code>ADR-0008</code> curated R2 overrides.
         </p>
       </div>
 
-      <div class="card accent-top col-12">
+      <div class="card accent-top col-6">
         <div class="card-header">
-          <h3>ADR-0005: Three-Repository Architecture &amp; Thin Spatial Map Contract</h3>
+          <h3>ADR-0005: Three-Repository Architecture &amp; Thin Spatial Map</h3>
           <span class="badge estate">Accepted</span>
         </div>
         <p class="plain-only">
-          Story writing (<code>arma3-sg2-story</code>), game code compilation (<code>arma3-sg2-mod</code>), and this early feedback site (<code>arma3-sg2-portal</code>) live in separate repositories with specialized AI review pipelines so creative writing never gets tangled in game scripting bugs.
+          Story writing (<code>arma3-sg2-story</code>), game code compilation and mod vetting (<code>arma3-sg2-mod</code>), and this Cloudflare Workers feedback portal (<code>arma3-sg2-portal</code>) live in separate repositories with specialized AI pipelines so creative writing never tangles with game scripting bugs.
         </p>
         <p class="tech-only">
-          Strict read-only upstream boundary: <code>arma3-sg2-story</code> exports schema-validated <code>dist/episodes/epXX-manifest.json</code>. <code>arma3-sg2-mod</code> treats Eden Editor's <code>mission.sqm</code> strictly as a <strong>Thin Spatial Map</strong> (zero multi-line SQF init logic) and verifies <code>Episode Manifest &lt;-&gt; mission.sqm</code> entity ID parity in <code>npm run audit:gates</code>.
+          One-way read-only upstream contract: <code>arma3-sg2-story</code> reads <code>../arma3-sg2-mod/docs/mod-catalog.json</code> during scouting and exports schema-validated <code>epXX-manifest.json</code>. <code>arma3-sg2-mod</code> enforces <strong>Thin Spatial Map</strong> (<code>mission.sqm</code>) entity parity. <code>arma3-sg2-portal</code> deploys static dual-mode Astro views on Cloudflare Workers Static Assets.
+        </p>
+      </div>
+
+      <div class="card brass-top col-6">
+        <div class="card-header">
+          <h3>ADR-0006: Approved Mod Catalog &amp; Episode Add-On Modpacks</h3>
+          <span class="badge valid">Accepted</span>
+        </div>
+        <p class="plain-only">
+          Storyboards never rely on broken or bloated Steam Workshop packs. Every mod candidate is tested alongside our core Stargate setup before dialogue scripting begins, and players subscribe to one shared Season Core pack plus small disposable per-Episode add-ons they can unsubscribe from afterward.
+        </p>
+        <p class="tech-only">
+          <code>arma3-sg2-mod</code> owns <code>docs/mod-catalog.json</code> enforcing a <code>Scouted -&gt; Verified</code> hard gate (24-month maintenance / Arma 3 2.18+ compatibility, public Workshop only, zero hidden <code>ACE3</code>/CDLC conflicts). Splits <code>@SG2_Core</code> <strong>Season Core Modpack</strong> from disposable <strong>Episode Add-On Modpacks</strong> under the <strong>Hard Armory Safety Rule</strong>.
+        </p>
+      </div>
+
+      <div class="card accent-top col-6">
+        <div class="card-header">
+          <h3>ADR-0007: Provider-Agnostic Voice Design &amp; Alternate POV</h3>
+          <span class="badge valid">Accepted</span>
+        </div>
+        <p class="plain-only">
+          Voice casting uses clear acoustic profiles and reusable regional/alien speech guides rather than locking to one vendor or imitating real actors, while letting up to one Episode per Season spotlight an alternate squad leader like Talia leading an all-female SGC detachment.
+        </p>
+        <p class="tech-only">
+          <code>VoiceProfileSpec</code> defines <code>castingTier</code> (<code>regular</code>, <code>recurring_guest</code>, <code>one_off_guest</code>), <code>cultureVoiceId</code>, structured acoustic traits, likeness-safe <code>actorPrompt</code>, and <code>audioEffect</code> tags hashed into <code>computeTtsCacheKey</code>. Generalizes <code>protagonistUnitId</code> and <code>SpecialistId</code> for Alternate-POV <strong>Guest Detachments</strong> (max 1/Season).
+        </p>
+      </div>
+
+      <div class="card brass-top col-6">
+        <div class="card-header">
+          <h3>ADR-0008: External R2 Media Asset Vault &amp; Voice Overrides</h3>
+          <span class="badge valid">Accepted</span>
+        </div>
+        <p class="plain-only">
+          High-resolution portraits, Episode backdrops, and studio human voice recordings stay out of Git inside a dedicated Cloudflare R2 vault, fetched automatically when online while leaving offline builds and text-only testing fast and credential-free.
+        </p>
+        <p class="tech-only">
+          Stores heavy binaries in Cloudflare R2 <strong>Media Asset Vault</strong> (<code>sg2-media-vault</code>), pinned via SHA-256 <code>assetLock</code> entries and hydrated by <code>npm run assets:sync</code>. Dialogue lines support optional <code>curatedAudioSha256</code> overrides validated against <code>assetLock</code> (zero orphan hashes) and transcoded to Arma <code>.ogg</code>.
         </p>
       </div>
     </div>
@@ -111,24 +150,24 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         <tbody>
           <tr>
             <td><strong>arma3-sg2-story</strong></td>
-            <td><code>LORE-RESEARCHER</code>: SG-1 canon episodes, planets &amp; Goa'uld lore.</td>
-            <td><code>ARCHITECT-BIBLE</code>: Updates <code>CONTEXT.md</code>, Character Bibles &amp; Season outline.</td>
-            <td><code>DIALOGUE-WRITER</code>: Builds TypeScript <strong>Dialogue Graphs</strong> &amp; <code>epXX-manifest.json</code>.</td>
-            <td><code>LORE-VALIDATOR</code>: Canon sync, voice fidelity, specialist balance &amp; zero orphan flags.</td>
+            <td><code>LORE-MOD-RESEARCHER</code>: SG-1 canon, acoustic recon &amp; read-only <strong>Approved Mod Catalog</strong> scouting.</td>
+            <td><code>SHOWRUNNER-ARCHITECT</code>: Updates <code>CONTEXT.md</code>, ADRs, Character Bibles, <code>SEASON-1-BIBLE.md</code> &amp; storyboards.</td>
+            <td><code>DIALOGUE-WRITER</code> (<strong>Dialogue Graphs</strong> &amp; manifests) &amp; <code>VOICE-DIRECTOR</code> (<code>VOICE-BIBLE.md</code>, 3-tier casting &amp; <code>audioEffect</code>).</td>
+            <td><code>LORE-VALIDATOR</code>: Canon sync, zero-likeness voice fidelity, specialist balance, zero orphan flags &amp; <code>Verified</code> mod gate.</td>
           </tr>
           <tr>
             <td><strong>arma3-sg2-mod</strong></td>
-            <td><code>ARMA-RESEARCHER</code>: Workshop classnames &amp; SQF UI APIs.</td>
-            <td><code>TECH-DOCUMENTER</code>: Syncs <code>CONTEXT.md</code> &amp; Episode wiring specs.</td>
-            <td><code>ENGINE-TTS</code> (TS compiler, SQF UI, OpenAI TTS) &amp; <code>MISSION-INTEGRATOR</code>.</td>
-            <td><code>TECH-VALIDATOR</code>: Runs <code>audit:gates</code> (entity parity, SQF syntax, <code>CfgSounds</code> parity).</td>
+            <td><code>ARMA-RESEARCHER</code>: Workshop classnames, <strong>Approved Mod Catalog</strong> checks &amp; SQF UI APIs.</td>
+            <td><code>TECH-DOCUMENTER</code>: Syncs <code>CONTEXT.md</code>/ADRs, owns <code>docs/mod-catalog.json</code> &amp; Episode wiring specs.</td>
+            <td><code>ENGINE-TTS</code> (TS compiler, SQF UI, TTS + <code>curatedAudioSha256</code> R2 overrides) &amp; <code>MISSION-INTEGRATOR</code> (<code>mission.sqm</code>).</td>
+            <td><code>TECH-VALIDATOR</code>: Runs <code>audit:gates</code> (entity parity, SQF syntax, <code>CfgSounds</code>, <code>assetLock</code> &amp; Armory safety).</td>
           </tr>
           <tr>
             <td><strong>arma3-sg2-portal</strong></td>
-            <td><code>RESEARCHER</code>: Pulls read-only updates from story &amp; mod repos.</td>
-            <td><code>DOCUMENTER</code>: Syncs <code>CONTEXT.md</code> &amp; ADRs byte-for-byte.</td>
-            <td><code>GENERATOR</code>: Maintains dual-mode Astro views with zero border radius.</td>
-            <td><code>VALIDATOR</code>: Verifies <code>npm run build</code>, upstream parity, and zero em-dashes.</td>
+            <td><code>RESEARCHER</code>: Pulls read-only updates from story &amp; mod repos and audits cross-repo drift.</td>
+            <td><code>DOCUMENTER</code>: Syncs <code>CONTEXT.md</code> &amp; <code>docs/adr/0001..0008-*.md</code> byte-for-byte; maintains <code>STYLE_GUIDE.md</code> &amp; guides.</td>
+            <td><code>GENERATOR</code>: Maintains dual-mode Astro views, R2 <strong>Media Asset Vault</strong> hydration (<code>src/lib/vault.ts</code>) &amp; <code>border-radius: 0</code> CSS.</td>
+            <td><code>VALIDATOR</code>: Verifies <code>npm run audit:gates &amp;&amp; npm run build</code>, vault lock &amp; Cloudflare Workers Static Assets (<code>sg2.fluffycheese.co.uk</code>).</td>
           </tr>
         </tbody>
       </table>

@@ -5,16 +5,18 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "assets:sync": "node scripts/sync-vault-assets.mjs",
+    "assets:sync:strict": "node scripts/sync-vault-assets.mjs --strict",
+    "build": "node scripts/sync-vault-assets.mjs && astro build",
     "preview": "astro preview",
     "audit:gates": "node scripts/audit-gates.mjs",
-    "deploy": "astro build && wrangler pages deploy dist --project-name sg-2 --branch main",
-    "deploy:staging": "astro build && wrangler pages deploy dist --project-name sg-2 --branch staging"
+    "deploy:staging": "npm run assets:sync:strict && npm run audit:gates && astro build && wrangler deploy --env staging --profile personal",
+    "deploy": "npm run assets:sync:strict && npm run audit:gates && astro build && wrangler deploy --profile personal"
   },
   "dependencies": {
     "astro": "^4.16.19"
   },
   "devDependencies": {
-    "wrangler": "^4.103.0"
+    "wrangler": "^4.151.3"
   }
 }

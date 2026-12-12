@@ -1,3 +1,19 @@
 name = "sg-2"
 compatibility_date = "2026-10-22"
-pages_build_output_dir = "dist"
+workers_dev = false
+routes = [{ pattern = "sg2.fluffycheese.co.uk", custom_domain = true }]
+
+[assets]
+directory = "./dist"
+html_handling = "force-trailing-slash"
+not_found_handling = "none"
+
+[env.staging]
+name = "sg-2-staging"
+workers_dev = false
+routes = [{ pattern = "sg2-staging.fluffycheese.co.uk", custom_domain = true }]
+
+[env.staging.assets]
+directory = "./dist"
+html_handling = "force-trailing-slash"
+not_found_handling = "none"

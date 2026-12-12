@@ -4,28 +4,28 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 const terms = [
   {
     term: "Season",
-    plain: "An overarching six-episode narrative arc that builds from standalone off-world missions toward a branching finale.",
-    tech: "Persistent campaign umbrella tracking cross-episode state culminating in Episode 6. Avoid: Campaign, expansion, mod pack."
+    plain: "An overarching narrative arc spanning the Ep 0 SGC Hub teaser and 10 individually released Episodes, culminating in a branching Season Finale.",
+    tech: "Persistent campaign umbrella tracking cross-episode state across ep00 and ep01 to ep10, culminating in Episode 10. Avoid: Campaign, expansion, mod pack."
   },
   {
     term: "Episode",
-    plain: "A self-contained 30 to 45 minute story and tactical mission (including the SGC Hub Prologue and each off-world deployment) that resolves a local plot while feeding decisions into the Season.",
-    tech: "Releasable unit (ep00 SGC Hub Prologue and ep01 to ep06 off-world missions) compiling one Episode Manifest against one Thin Spatial Map (mission.sqm). Avoid: Level, map, chapter, scenario."
+    plain: "A self-contained story and tactical mission (including the SGC Hub Prologue and each off-world deployment) that resolves a local plot while feeding choices into the Season arc.",
+    tech: "Releasable unit (ep00 SGC Hub Prologue and ep01 to ep10 off-world missions) compiling one Episode Manifest against one Thin Spatial Map (mission.sqm). Avoid: Level, map, chapter, scenario."
   },
   {
     term: "Canon Timeline Ledger",
     plain: "The master timeline tying SG-2's missions to concurrent SG-1 television events so lore never contradicts the show.",
-    tech: "Authoritative chronological index audited by LORE-VALIDATOR against Season 1 TV events. Avoid: Timeline notes, wiki dump."
+    tech: "Authoritative chronological index audited by LORE-VALIDATOR against Season 1 TV events. Avoid: Timeline notes, wiki dump, episode list."
   },
   {
     term: "SG-2",
-    plain: "Your four-person multidisciplinary Stargate Command squad: Major Cal Mercer, Talia of Abydos, Capt. Simon Hale, and Master Chief Mac Boone.",
+    plain: "Your four-person multidisciplinary Stargate Command squad operating parallel to SG-1: Team Leader, Linguist, Combat Engineer, and Heavy Tactical Specialist.",
     tech: "Core 4-unit player fireteam mapped to named entities in Thin Spatial Maps. Avoid: Party, fireteam, SG-1."
   },
   {
     term: "Character Bible",
-    plain: "Each squadmate's personality profile, trauma/humor rules, and speech habits so every writer and voice line stays consistent.",
-    tech: "Upstream specification binding Dialogue Graph tone and Voice Profile metadata. Avoid: Bio page, character sheet."
+    plain: "Each squadmate's personality profile, cultural worldview, trauma/humor rules, and speech habits so every writer and voice line stays consistent across a Season.",
+    tech: "Upstream specification binding Dialogue Graph tone, Specialist Interjections, and Voice Profile metadata. Avoid: Bio page, character sheet, prompt note."
   },
   {
     term: "SGC Hub",
@@ -35,12 +35,12 @@ const terms = [
   {
     term: "Gate Transit",
     plain: "Walking up the ramp through the Stargate wormhole onto an alien planet, and dialing home with your GDO Iris code under fire.",
-    tech: "Seamless coordinate teleportation between the SGC Gate Room and off-world Stargate trigger. Avoid: Fast travel, level load."
+    tech: "Seamless coordinate teleportation between the SGC Gate Room and off-world Stargate trigger gated by DHD dialing and GDO Iris auth. Avoid: Fast travel, level load, map switch."
   },
   {
     term: "Engagement Posture",
     plain: "Whether an alien settlement or Goa'uld camp currently holds fire for parley, patrols unalerted, or shoots on sight.",
-    tech: "Zone combat posture (First Contact, Covert, or Hostile) governing Arma AI faction hostility and setCaptive state. Avoid: AI aggro state."
+    tech: "Zone combat posture (First Contact, Covert, or Hostile) governing Arma AI faction hostility and setCaptive state. Avoid: AI combat mode, aggro state, trigger state."
   },
   {
     term: "Garrison Alert",
@@ -49,38 +49,38 @@ const terms = [
   },
   {
     term: "Yielded State",
-    plain: "When a defeated enemy commander surrenders mid-battle so SG-2 can walk up, interrogate them, or negotiate a truce.",
-    tech: "Non-lethal surrender halt on named AI units enabling mid-combat Portrait Dialogue. Avoid: Ragdoll, dead state, prisoner script."
+    plain: "When a defeated enemy commander surrenders mid-battle so SG-2 can walk up, interrogate them, spare them, or execute them.",
+    tech: "Non-lethal surrender halt on named AI units or overwhelmed squads enabling mid-combat Portrait Dialogue. Avoid: Ragdoll, dead state, prisoner script."
   },
   {
     term: "Portrait Dialogue",
-    plain: "Fallout 1/2-style 2D character portrait conversations with branching dialogue options and AI-acted voice lines.",
-    tech: "Custom SQF/HPP 2D dialog overlay rendering static .paa portraits and cached .ogg playback per ADR-0001. Avoid: Cutscene, talking head."
+    plain: "Fallout 1/2-style 2D character portrait conversations with branching dialogue options and voice-acted responses.",
+    tech: "Custom SQF/HPP 2D dialog overlay rendering static .paa portraits and cached .ogg playback per ADR-0001. Avoid: Cutscene, talking head, radio chat."
   },
   {
     term: "Dialogue Graph",
     plain: "The complete branching conversation script mapping every player reply, specialist interjection, and story consequence.",
-    tech: "Statically typed TypeScript tree compiled into SQF runtime nodes with reachability validation. Avoid: Raw SQF script, stringtable."
+    tech: "Statically typed TypeScript tree compiled into SQF runtime nodes with reachability validation. Avoid: Raw SQF script, conversation file, stringtable."
   },
   {
     term: "Voice Profile",
-    plain: "A character's persistent vocal style and delivery instructions so every line across six Episodes sounds like the same person.",
-    tech: "OpenAI TTS voice model identifier and tone prompt hashed into SHA-256 .ogg cache keys. Avoid: Audio preset, TTS prompt."
+    plain: "A character's persistent, likeness-safe vocal identity, accent, and delivery style so every line across a Season sounds cohesive regardless of voice engine or studio overrides.",
+    tech: "Provider-agnostic VoiceProfileSpec (castingTier, cultureVoiceId, acoustic traits, actorPrompt, audioEffect tags) hashed into SHA-256 .ogg cache keys with optional curatedAudioSha256 R2 overrides (ADR-0007, ADR-0008). Avoid: Audio preset, TTS prompt, sound config."
   },
   {
     term: "Specialist Interjection",
-    plain: "Bonus dialogue moves unlocked automatically when Talia, Simon, or Mac is conscious and standing with you during a conversation.",
-    tech: "Conditional Portrait Dialogue node gated by specialist consciousness and proximity, swapping their portrait in. Avoid: Skill check, stat roll."
+    plain: "Bonus dialogue moves unlocked automatically when a specific SG-2 or Guest Detachment squadmate is conscious and standing with you during a conversation.",
+    tech: "Conditional Portrait Dialogue node gated by specialist consciousness and proximity across SG-2 or Guest Detachment units, swapping their portrait in. Avoid: Skill check, stat roll, companion perk."
   },
   {
     term: "Incapacitated",
     plain: "When a squadmate is knocked out in combat and out of field revives: they survive to recover at the SGC, but cannot assist in remaining conversations that Episode.",
-    tech: "Downed medical state preserving Season cast continuity while disabling Specialist Interjections until Episode Debrief. Avoid: Dead, KIA, permadeath."
+    tech: "Downed medical state preserving Season cast continuity while disabling Specialist Interjections until Episode Debrief. Avoid: Dead, killed, KIA, permadeath."
   },
   {
     term: "Brute-Force Fallback",
     plain: "The louder, riskier alternative (like breaching a door with C4) ensuring you can always finish a mission even if your specialist went down.",
-    tech: "Mandatory secondary path enforced by LORE-VALIDATOR at every Specialist Interjection bottleneck. Avoid: Soft-lock, fail state."
+    tech: "Mandatory secondary path enforced by LORE-VALIDATOR at every Specialist Interjection bottleneck, recording a distinct World State Flag. Avoid: Soft-lock, fail state, default branch."
   },
   {
     term: "Alien Artifact",
@@ -90,42 +90,72 @@ const terms = [
   {
     term: "SGC Research Unlock",
     plain: "New weapons, scanners, or field capabilities unlocked in the SGC Armory after bringing Alien Artifacts home.",
-    tech: "Persistent Season Dossier capability flag enabling Armory gear and advanced Specialist Interjections. Avoid: Level-up, perk, skill point."
+    tech: "Persistent Season Dossier capability flag enabling Armory gear (strictly Season Core Modpack safe per ADR-0006) and advanced Specialist Interjections. Avoid: Level-up, perk, skill point."
   },
   {
     term: "Off-World Alliance",
-    plain: "Long-term trust earned with aliens or rebel Jaffa that changes reinforcements and story outcomes in the Season Finale.",
-    tech: "Persistent diplomatic faction flag stored in the Season Dossier. Avoid: Reputation score, karma bar."
+    plain: "Long-term trust earned with aliens or rebel Jaffa that changes reinforcements and story outcomes later in the Season.",
+    tech: "Persistent diplomatic faction flag stored in the Season Dossier. Avoid: Reputation score, karma bar, faction meter."
   },
   {
     term: "World State Flag",
     plain: "A memory of who lived, died, or trusted SG-2 in earlier Episodes that echoes through future briefings and encounters.",
-    tech: "Typed boolean/enum choice record emitted by Dialogue Graphs and checked across Episodes. Avoid: Global variable, quest var."
+    tech: "Typed boolean/enum choice record emitted by Dialogue Graphs and checked across Episodes. Avoid: Global variable, quest var, save flag."
   },
   {
     term: "Season Dossier",
     plain: "Your persistent campaign ledger carrying choices, tech unlocks, and alliances forward as new Episodes release.",
-    tech: "Cross-episode profileNamespace store populated at Episode Debrief (or outbound Gate Transit for the ep00 Prologue) per ADR-0003. Avoid: Save file, global DB."
+    tech: "Cross-episode profileNamespace store populated at Episode Debrief (or outbound Gate Transit for the ep00 Prologue) per ADR-0003. Avoid: Save file, profile state, global DB."
   },
   {
     term: "Episode Debrief",
-    plain: "The post-mission SGC review with General Hammond and Dr. Fraiser after returning from an off-world mission that locks your Episode's choices into the Season (whereas the SGC-only Prologue locks choices when stepping through the outbound wormhole).",
+    plain: "The post-mission SGC review after returning from an off-world mission that locks your Episode's choices into the Season (whereas the SGC-only Prologue locks choices when stepping through the outbound wormhole).",
     tech: "Atomic commit boundary after return Gate Transit flushing transient missionNamespace state into profileNamespace (while the ep00 Prologue commits on outbound Gate Transit). Avoid: Level end screen, mission summary, victory trigger."
   },
   {
     term: "Recap Selector",
     plain: "A 'Previously on SG-2...' interactive summary letting new players or playtesters configure past choices before jumping into later Episodes.",
-    tech: "Pre-briefing SGC terminal dialog initializing or overriding Season Dossier flags for standalone Episode testing. Avoid: Debug menu, save editor."
+    tech: "Pre-briefing SGC terminal dialog initializing or overriding Season Dossier flags for standalone Episode testing. Avoid: Debug menu, save editor, level skip."
   },
   {
     term: "Episode Manifest",
     plain: "The finalized story package exported by the writing repo containing validated dialogue, voice cues, and mission hooks.",
-    tech: "Read-only JSON contract (dist/episodes/epXX-manifest.json) produced by arma3-sg2-story for arma3-sg2-mod. Avoid: Story export, JSON dump."
+    tech: "Read-only JSON contract (dist/episodes/epXX-manifest.json) produced by arma3-sg2-story for arma3-sg2-mod. Avoid: Story export, JSON dump, script bundle."
   },
   {
     term: "Thin Spatial Map",
     plain: "The 3D Arma planet layout holding terrain, ruins, and character spawns while keeping all story logic cleanly separated.",
-    tech: "Eden Editor mission.sqm restricted strictly to spatial placement and named IDs verified by npm run audit:gates. Avoid: Fat mission file."
+    tech: "Eden Editor mission.sqm restricted strictly to spatial placement and named IDs verified by npm run audit:gates. Avoid: Fat mission file, inline editor scripts."
+  },
+  {
+    term: "Approved Mod Catalog",
+    plain: "The central vetted registry of Steam Workshop mods checked for stability and compatibility before writers ever lock a story around them.",
+    tech: "arma3-sg2-mod-owned docs/mod-catalog.json tracking candidates from Scouted (paper-checked in story pitches) to Verified (Eden-tested with CBA_A3 and Stargate mods per ADR-0006). Avoid: Mod list, workshop sheet, asset dump."
+  },
+  {
+    term: "Season Core Modpack",
+    plain: "The shared baseline collection of core Stargate assets, SGC facilities, and recurring terrains subscribed for the whole Season.",
+    tech: "Persistent modpack tier housing @SG2_Core, CBA_A3, Stargate Workshop Core, and shared terrains; sole allowed dependency for SGC Research Unlocks under the Hard Armory Safety Rule. Avoid: Base pack, master modlist."
+  },
+  {
+    term: "Episode Add-On Modpack",
+    plain: "A small, temporary per-Episode Workshop mod preset for one mission's special creatures or props that you can safely unsubscribe from afterward.",
+    tech: "Disposable EpisodeManifest.workshopDependencies.episodeAddon tier; lean mission .pbo isolation ensures zero Season Dossier breakage when unsubscribed (ADR-0006). Avoid: Optional mods, temp pack."
+  },
+  {
+    term: "Culture Voice Guide",
+    plain: "A shared dialect and speech-rhythm blueprint ensuring Abydonians, Jaffa, Goa'uld, and SGC teams sound authentic and consistent across Episodes.",
+    tech: "Reusable specification in docs/VOICE-BIBLE.md defining dialect roots, cadence, formality, and phonetic rules inherited by Tier 2 and Tier 3 Voice Profiles (ADR-0007). Avoid: Race prompt, accent note."
+  },
+  {
+    term: "Guest Detachment",
+    plain: "A special mission squad led by an alternate playable hero (such as Talia leading three female SGC specialists in Episode 6) using the exact same dialogue and fallback mechanics.",
+    tech: "Alternate-POV squad capped at 1 Episode per Season using EpisodeManifest.protagonistUnitId and generalized SpecialistId predicates across spatialEntities.units (ADR-0007). Avoid: B-team, cameo squad, temp party."
+  },
+  {
+    term: "Media Asset Vault",
+    plain: "The shared external Cloudflare R2 vault storing portraits, Episode backdrops, and studio audio takes by content hash so Git repositories stay pure text and code.",
+    tech: "External R2 store (sg2-media-vault) pinned by SHA-256 assetLock manifests (portal-asset-lock.json) and hydrated locally via npm run assets:sync with offline build fallback (ADR-0008). Avoid: Repo binaries, asset folder, media dump."
   }
 ];
 ---
@@ -135,7 +165,7 @@ const terms = [
     <span class="eyebrow">Ubiquitous Language · CONTEXT.md Parity</span>
     <h1>Stargate SG-2 Domain Glossary</h1>
     <p class="lede">
-      All 25 canonical terms shared byte-for-byte across <code>arma3-sg2-story</code>, <code>arma3-sg2-mod</code>, and <code>arma3-sg2-portal</code>. Toggle the top bar to switch between plain story definitions and technical engine contracts.
+      All 31 canonical terms shared byte-for-byte across <code>arma3-sg2-story</code>, <code>arma3-sg2-mod</code>, and <code>arma3-sg2-portal</code>. Toggle the top bar to switch between plain story definitions and technical engine contracts.
     </p>
   </section>
 

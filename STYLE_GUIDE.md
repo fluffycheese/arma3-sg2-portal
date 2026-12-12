@@ -1,6 +1,6 @@
 # Stargate SG-2 Mod Portal Visual Style Guide (`STYLE_GUIDE.md`)
 
-This document is the authoritative visual specification for `/home/stevej/git/arma3-sg2-portal` (`https://sg-2-4go.pages.dev`). It replaces the earlier parchment template with a bespoke **SGC Tactical Bunker & Event Horizon Sci-Fi** design system inspired by *Arma 3 Contact / SOG Prairie Fire* tactical briefings, Cheyenne Mountain Level 28 CRT terminals, and *Fallout 1/2* 2D Portrait Dialogue monitors.
+This document is the authoritative visual specification for `arma3-sg2-portal` (`https://sg2.fluffycheese.co.uk`). It establishes a bespoke **SGC Tactical Bunker & Event Horizon Sci-Fi** design system inspired by *Arma 3 Contact / SOG Prairie Fire* tactical briefings, Cheyenne Mountain Level 28 CRT terminals, and *Fallout 1/2* 2D Portrait Dialogue monitors.
 
 ---
 
@@ -51,17 +51,19 @@ This document is the authoritative visual specification for `/home/stevej/git/ar
 
 ---
 
-## 5. Showcase Art Pack (`public/images/*.png`)
+## 5. R2 Media Asset Vault Showcase Pack (`portal-asset-lock.json` -> `public/vault/`)
 
-All visual assets live under `public/images/` and must be verified non-empty by `npm run audit:gates`:
+Zero binary images are committed to Git (per [`ADR-0008`](docs/adr/0008-external-media-asset-vault-and-hybrid-voice-overrides.md)). All 10 showcase assets are SHA-256 pinned in [`portal-asset-lock.json`](portal-asset-lock.json), hydrated on demand from the Cloudflare R2 **Media Asset Vault** (`sg2-media-vault`) via `npm run assets:sync` into gitignored `public/vault/{backdrops,portraits}/*`, and backed by an offline tactical placeholder fallback when building without R2 credentials:
 
-| Asset | Aspect | Placement |
+| Lock Key / R2 Key (`public/vault/...`) | Aspect | Placement |
 | :--- | :--- | :--- |
-| `hero-gate-room.png` | 16:9 | Primary SGC Gate Room hero showcase on `/` (`src/pages/index.astro`) |
-| `portrait-mercer.png` | 1:1 | Cal Mercer Character Dossier (`/characters/`) & Dialogue Simulator (`/`) |
-| `portrait-sterling.png` | 1:1 | Dr. Julian "Jules" Sterling Character Dossier (`/characters/`) |
-| `portrait-talia.png` | 1:1 | Talia of Abydos Character Dossier (`/characters/`) & Dialogue Simulator (`/`) |
-| `portrait-hale.png` | 1:1 | Capt. Simon Hale Character Dossier (`/characters/`) & Dialogue Simulator (`/`) |
-| `portrait-boone.png` | 1:1 | Master Chief Mac Boone Character Dossier (`/characters/`) & Dialogue Simulator (`/`) |
-| `episode1-abydos-quarry.png` | 16:9 | Episode 1 "The Cartouche Quarry" walkthrough banner (`/episodes/`) |
-| `antagonist-khnum-shipyard.png` | 16:9 | Lord Khnum & P9X-777 4-to-2 Mothership Finale banner (`/episodes/`) |
+| `backdrops/hero_gate_room.png` | 16:9 | Primary SGC Gate Room hero showcase on `/` (`src/pages/index.astro`) |
+| `backdrops/ep01_abydos_quarry.png` | 16:9 | Episode 1 "The Cartouche Quarry" walkthrough banner (`/episodes/`) |
+| `backdrops/khnum_shipyard.png` | 16:9 | Lord Khnum & P9X-777 4-to-2 Mothership Finale banner (`/episodes/`) |
+| `portraits/portrait_mercer.jpg` | 1:1 | Cal Mercer Character Dossier (`/characters/`) & Dialogue Simulator (`/`) |
+| `portraits/portrait_sterling.jpg` | 1:1 | Dr. Julian "Jules" Sterling Character Dossier (`/characters/`) |
+| `portraits/portrait_talia.jpg` | 1:1 | Talia of Abydos Character Dossier (`/characters/`) & Dialogue Simulator (`/`) |
+| `portraits/portrait_hale.jpg` | 1:1 | Capt. Simon Hale Character Dossier (`/characters/`) & Dialogue Simulator (`/`) |
+| `portraits/portrait_boone.jpg` | 1:1 | Master Chief Mac Boone Character Dossier (`/characters/`) & Dialogue Simulator (`/`) |
+| `portraits/portrait_hammond.jpg` | 1:1 | Maj. Gen. George S. Hammond SGC Hub Dossier (`/characters/`) |
+| `portraits/portrait_fraiser.jpg` | 1:1 | Dr. Janet Fraiser SGC Hub Dossier (`/characters/`) |
