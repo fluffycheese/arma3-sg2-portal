@@ -1,7 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 
-export type VaultAssetKind = "portrait" | "backdrop" | "character_ref";
+export type VaultAssetKind =
+  | "portrait"
+  | "backdrop"
+  | "character_ref"
+  | "music_track"
+  | "voice_audio"
+  | "video_clip";
 
 export interface AssetLockEntry {
   sha256: string;
@@ -12,6 +18,7 @@ export interface AssetLockEntry {
 
 export interface ResolvedVaultAsset {
   key: string;
+  kind: VaultAssetKind | "";
   hydrated: boolean;
   src: string;
   r2Key: string;
@@ -19,7 +26,15 @@ export interface ResolvedVaultAsset {
   mimeType: string;
 }
 
-const PORTAL_MEDIA_KINDS = new Set<string>(["portrait", "backdrop", "character_ref"]);
+const PORTAL_MEDIA_KINDS = new Set<string>([
+  "portrait",
+  "backdrop",
+  "character_ref",
+  "music_track",
+  "voice_audio",
+  "video_clip",
+]);
+const STATIC_MIRROR_KINDS = new Set<string>(["portrait", "backdrop", "character_ref"]);
 
 function isSafeRelativeR2Key(r2Key: unknown): r2Key is string {
   if (typeof r2Key !== "string" || r2Key.trim().length === 0) return false;
@@ -41,9 +56,21 @@ function isPortalEntry(entry: unknown): entry is AssetLockEntry {
   );
 }
 
+function isSafeExistingFile(baseDir: string, r2Key: string): boolean {
+  const absBase = path.resolve(baseDir);
+  const diskPath = path.resolve(absBase, r2Key);
+  const rel = path.relative(absBase, diskPath);
+  if (!rel || rel.startsWith("..") || path.isAbsolute(rel)) {
+    return false;
+  }
+  if (!fs.existsSync(diskPath)) return false;
+  const stat = fs.statSync(diskPath);
+  return stat.isFile() && stat.size > 0;
+}
+
 /**
- * Loads portal-asset-lock.json and merges any portrait/backdrop/character_ref
- * entries from ../arma3-sg2-story/dist/episodes/ep*-manifest.json (upstream wins).
+ * Loads spoiler-safe assetLock entries strictly from portal-asset-lock.json.
+ * Never merges upstream ep*-manifest.json files so Act 1 Firewall locks stay intact.
  */
 export function loadMergedAssetLock(rootDir = process.cwd()): Record<string, AssetLockEntry> {
   const merged: Record<string, AssetLockEntry> = {};
@@ -60,32 +87,11 @@ export function loadMergedAssetLock(rootDir = process.cwd()): Record<string, Ass
     }
   }
 
-  const upstreamEpisodesDir = path.resolve(rootDir, "../arma3-sg2-story/dist/episodes");
-  if (fs.existsSync(upstreamEpisodesDir) && fs.statSync(upstreamEpisodesDir).isDirectory()) {
-    const manifestFiles = fs
-      .readdirSync(upstreamEpisodesDir)
-      .filter((name) => /^ep.*-manifest\.json$/.test(name))
-      .sort();
-
-    for (const fileName of manifestFiles) {
-      const fullPath = path.join(upstreamEpisodesDir, fileName);
-      if (!fs.statSync(fullPath).isFile()) continue;
-      const manifest = JSON.parse(fs.readFileSync(fullPath, "utf8")) as {
-        assetLock?: Record<string, unknown>;
-      };
-      for (const [assetKey, entry] of Object.entries(manifest?.assetLock ?? {})) {
-        if (isPortalEntry(entry)) {
-          merged[assetKey] = entry;
-        }
-      }
-    }
-  }
-
   return merged;
 }
 
 /**
- * Resolves a pinned vault asset key against gitignored public/vault/<r2Key>.
+ * Resolves a pinned vault asset key to its static mirror (/vault/*) or Worker stream (/vault-media/*).
  */
 export function resolveVaultAsset(key: string): ResolvedVaultAsset {
   const rootDir = process.cwd();
@@ -95,6 +101,7 @@ export function resolveVaultAsset(key: string): ResolvedVaultAsset {
   if (!entry) {
     return {
       key,
+      kind: "",
       hydrated: false,
       src: "",
       r2Key: "",
@@ -103,22 +110,33 @@ export function resolveVaultAsset(key: string): ResolvedVaultAsset {
     };
   }
 
-  const publicVaultRoot = path.resolve(rootDir, "public", "vault");
-  const diskPath = path.resolve(publicVaultRoot, entry.r2Key);
-  const withinVault =
-    diskPath.startsWith(publicVaultRoot + path.sep) && !path.relative(publicVaultRoot, diskPath).startsWith("..");
+  const normalizedKey = entry.r2Key.split(path.sep).join("/");
 
-  let hydrated = false;
-  if (withinVault && fs.existsSync(diskPath)) {
-    const stat = fs.statSync(diskPath);
-    hydrated = stat.isFile() && stat.size > 0;
+  if (STATIC_MIRROR_KINDS.has(entry.kind)) {
+    const publicVaultRoot = path.resolve(rootDir, "public", "vault");
+    const hydrated = isSafeExistingFile(publicVaultRoot, entry.r2Key);
+    return {
+      key,
+      kind: entry.kind,
+      hydrated,
+      src: `/vault/${normalizedKey}`,
+      r2Key: normalizedKey,
+      sha256: entry.sha256,
+      mimeType: entry.mimeType,
+    };
   }
 
-  const normalizedKey = entry.r2Key.split(path.sep).join("/");
+  const localVaultRoot = path.resolve(rootDir, ".sg2-vault");
+  const siblingVaultRoot = path.resolve(rootDir, "../arma3-sg2-story/.sg2-vault");
+  const hydrated =
+    isSafeExistingFile(localVaultRoot, entry.r2Key) ||
+    isSafeExistingFile(siblingVaultRoot, entry.r2Key);
+
   return {
     key,
+    kind: entry.kind,
     hydrated,
-    src: `/vault/${normalizedKey}`,
+    src: `/vault-media/${normalizedKey}`,
     r2Key: normalizedKey,
     sha256: entry.sha256,
     mimeType: entry.mimeType,
