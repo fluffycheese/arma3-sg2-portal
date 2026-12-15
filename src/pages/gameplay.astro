@@ -1,0 +1,287 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ConversationEmbed from "../components/ConversationEmbed.astro";
+import { buildOfflineSvgDataUri, resolveVaultAsset } from "../lib/vault";
+
+const quarryBanner = resolveVaultAsset("backdrop_ep01_abydos_quarry");
+const quarryBannerSrc = quarryBanner.hydrated
+  ? quarryBanner.src
+  : buildOfflineSvgDataUri("ABYDOS QUARRY COMBAT", "BACKDROP_EP01_ABYDOS_QUARRY");
+
+const rpgMechanics = [
+  {
+    title: "Skippable Inquiry Hubs & 3-Lane Roleplay",
+    badge: "ADR-0011 · Zero Flags",
+    badgeClass: "estate",
+    accentClass: "accent-top",
+    plain:
+      "Every deep conversation offers optional lore Inquiry Hubs you can explore at your own pace or skip in one click without missing missions. Mercer's replies split into three distinct tones (Sardonic, Diplomatic, Pragmatic), each drawing a unique voiced reaction rather than collapsing back to generic lines.",
+    tech:
+      "inquiry_hub nodes loop quietly with 0 World State Flags emitted. player_lanes nodes map sardonic, diplomatic, and pragmatic choices to distinct voiced responses validated for zero silent choice convergence."
+  },
+  {
+    title: "Non-Blocking Field Banter & Zero Passive Cutscenes",
+    badge: "Real-Time Audio",
+    badgeClass: "valid",
+    accentClass: "brass-top",
+    plain:
+      "While SG-2 hikes across dunes or clears ruins, squadmates trade reactive Field Banter without freezing controls or popping up menus. Every dramatic moment stays interactive, using brief local on-site POV vignettes (like playing captive Sterling at the Abydos DHD) instead of passive movie cutscenes.",
+    tech:
+      "Field Banter fires non-blocking audio triggers tied to terrain/combat state without dialog modal lock. Zero passive cutscenes: waypoint-triggered alternate-speaker POV vignettes stay strictly local on-site (no off-planet mid-Season cutaways)."
+  },
+  {
+    title: "Specialist Interjections & Brute-Force Fallbacks",
+    badge: "Incapacitated Safe",
+    badgeClass: "urgent",
+    accentClass: "crimson-top",
+    plain:
+      "If Simon Hale or Talia is standing conscious beside you, they chime in automatically with expert crystal bypasses or ancient translations. If they went Incapacitated in an earlier firefight (recovering safely back at Cheyenne Mountain after the mission), you can always force a louder, riskier Brute-Force Fallback like C4 breaching.",
+    tech:
+      "Specialist Interjections check consciousness and proximity predicates across SG-2. LORE-VALIDATOR enforces mandatory Brute-Force Fallback branches on every bottleneck, recording distinct World State Flags (e.g. flag_ep1_garrison_alert) so zero soft-locks occur."
+  },
+  {
+    title: "Alien Artifacts, Episode Debrief & Recap Selector",
+    badge: "ADR-0003 · IDD 5300",
+    badgeClass: "active",
+    accentClass: "accent-top",
+    plain:
+      "Mid-mission reloads never corrupt your Season campaign. Choices and Alien Artifact dilemmas (bring technology back for SGC Research Unlocks or leave it to forge Off-World Alliances) lock permanently only at Episode Debrief. Starting Episode 2, a 'Previously on SG-2...' Recap Selector lets anyone configure prior choices.",
+    tech:
+      "Off-world choices stage in transient missionNamespace and flush atomically into profileNamespace (Season Dossier) at Episode Debrief (ep00 emits 0 flags). Pre-briefing Recap Selector (IDD 5300) activates from ep02+."
+  }
+];
+
+const tacticalPillars = [
+  {
+    num: "01",
+    name: "RPG Dialogue",
+    plain: "Eye-to-eye 2D Portrait Dialogue hubs, Jaffa/civilian parleys, and Yielded State interrogations.",
+    tech: "IDD 5200 Dual-Pane UI + sequential playSoundUI/stopSound stepping + inquiry_hub / player_lanes."
+  },
+  {
+    num: "02",
+    name: "Stealth / Recon",
+    plain: "Approach camps in Covert posture to scout patrol routes, bypass sensors, and save hostages before gunfire.",
+    tech: "setCaptive / Engagement Posture state machine switching cleanly between First Contact, Covert, and Hostile."
+  },
+  {
+    num: "03",
+    name: "Medium-Range Maneuver",
+    plain: "Flanking across open dunes, forest ridges, and canyon approaches with snappy squad commands.",
+    tech: "fn_combatFeel.sqf (B-007) action-RPG gunplay tuning + Mass Effect style squad positioning orders."
+  },
+  {
+    num: "04",
+    name: "Interior / Compound CQB",
+    plain: "Torch-lit sandstone quarries, bunker corridors, and close-quarters breach holds with smart room hibernation.",
+    tech: "Generalized interior/exterior AI hibernation manager (B-006) + shaped C4 Garrison Alert escalations."
+  },
+  {
+    num: "05",
+    name: "Environmental / ROE Modifier",
+    plain: "Every planet enforces a distinct rule: blinding sandstorms, strict non-lethal quarantine, or extreme cold.",
+    tech: "Per-Episode biome weather, visibility, or strict-ROE rules layered across the 3+3 POI layout."
+  }
+];
+
+const archetypes = [
+  {
+    name: "Expedition Trail",
+    runtime: "75-90m (3+3 POIs)",
+    flow: "Linear overland trek across 3 Compulsory Major POIs and 3 Optional Tactical Side POIs (such as Episode 1's Abydos march)."
+  },
+  {
+    name: "Hub-and-Spoke Powderkeg",
+    runtime: "75-90m (3+3 POIs)",
+    flow: "Central Covert foothold radiating into surrounding colony spokes where stealth slips escalate tension toward an explosion."
+  },
+  {
+    name: "Hot Drop / Inverted Posture",
+    runtime: "75-90m (3+3 POIs)",
+    flow: "Immediate contested Gate arrival under Hostile fire forcing SG-2 to stabilize the LZ before opening negotiations."
+  },
+  {
+    name: "Forensic / Strict-ROE Thriller",
+    runtime: "45-60m or 75-90m",
+    flow: "High-stakes investigation, quarantine containment, or strict-ROE parley where every shot carries political or medical fallout."
+  },
+  {
+    name: "Coordinated Multi-Front Raid",
+    runtime: "75-90m (Season Finale)",
+    flow: "Multi-pronged assault uniting earned Off-World Alliances and SGC Research Unlocks in a high-stakes climactic strike."
+  }
+];
+---
+
+<BaseLayout title="Gameplay & RPG Systems · Stargate SG-2">
+  <section class="section">
+    <span class="eyebrow">IDD 5200 Portrait Dialogue · Field Banter · Combat Feel · ADR-0011</span>
+    <h1>Interactive RPG Dialogue, Squad Combat &amp; SGC Hub Flow</h1>
+    <p class="lede plain-only">
+      Test our live <strong>Dual-Pane Portrait Dialogue</strong> layout from Episode 0's Infirmary review, explore how non-blocking <strong>Field Banter</strong> keeps firefights moving, and see how Arma 3's tactical gunplay pairs with classic <em>Fallout 1/2</em> and <em>Mass Effect</em> RPG reactivity.
+    </p>
+    <p class="lede tech-only">
+      Runtime specification for Gaze-Aware Dual-Pane <code>IDD 5200</code> (<code>SG2_PortraitDialogue</code>), <code>ADR-0011</code> Dialogue Graph rules, <code>fn_combatFeel.sqf</code> (<code>B-007</code>) tactical postures, the 40-crew 3D <strong>SGC Hub</strong> (<code>ADR-0002</code>), and <code>3+3 POI</code> episodic pacing.
+    </p>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">Interactive Preview · EP00 Infirmary Review</span>
+        <h2>Gaze-Aware Dual-Pane Portrait Dialogue (IDD 5200)</h2>
+      </div>
+      <span class="badge valid">IDC 5201 + 5205 · Live Demo</span>
+    </div>
+
+    <p class="plain-only">
+      Step through Dr. Janet Fraiser's Episode 0 Infirmary check-in below. Notice how the active speaker stays brightly lit while the listening partner dims subtly, how the two <code>1:1</code> portraits face across the room eye-to-eye, and how exploring the 3-file <strong>Inquiry Hub</strong> stays completely penalty-free before Mercer chooses his 3-lane reply.
+    </p>
+    <p class="tech-only">
+      Embed slot <code>[data-sg2-conversation-slot="idd-5200"]</code> mirrors <code>SG2_PortraitDialogue</code>: Left <code>IDC 5201</code> + Right <code>IDC 5205</code> <code>1:1</code> portraits over <code>IDC 5208</code> <code>16:9</code> scene backdrop, <code>IDC 5206</code>/<code>5207</code> active-speaker dimmers, sequential single-line <code>IDC 5203</code> stepping (<code>playSoundUI</code>/<code>stopSound</code>), <code>IDC 5204</code> specialist bar, <code>IDC 5210..5215</code> choices, and cross-zone 3D walk handoffs when <code>nextNode.zoneId !== currentNode.zoneId</code>.
+    </p>
+
+    <ConversationEmbed />
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">Branching Narrative Rules · ADR-0003 &amp; ADR-0011</span>
+        <h2>Core RPG Mechanics &amp; Consequence Hygiene</h2>
+      </div>
+      <span class="badge estate">4 Core Guarantees</span>
+    </div>
+
+    <div class="grid-12">
+      {rpgMechanics.map((item) => (
+        <div class={`card ${item.accentClass} col-6`}>
+          <div class="card-header">
+            <h3>{item.title}</h3>
+            <span class={`badge ${item.badgeClass}`}>{item.badge}</span>
+          </div>
+          <p class="plain-only">{item.plain}</p>
+          <p class="tech-only">{item.tech}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">Action-RPG Gunplay &amp; Postures · B-007</span>
+        <h2>Five Tactical Pillars &amp; Mid-Battle Surrenders</h2>
+      </div>
+      <span class="badge active">fn_combatFeel.sqf</span>
+    </div>
+
+    <div class="campaign-banner">
+      <img
+        class="campaign-banner-img"
+        src={quarryBannerSrc}
+        alt="SG-2 crouching behind carved Abydos sandstone blocks exchanging fire with Jaffa under transport rings"
+      />
+      <div class="campaign-banner-caption">
+        <span class="plain-only">ABYDOS QUARRY FIREFIGHT: SNAPPY 1990s ACTION-ADVENTURE SQUAD PACING, COVER &amp; YIELDED INTERROGATIONS</span>
+        <span class="tech-only">B-007 COMBAT FEEL: fn_combatFeel.sqf + fn_engagementPosture.sqf (First Contact / Covert / Hostile / Yielded State)</span>
+        <span class="badge valid">5 TACTICAL PILLARS</span>
+      </div>
+    </div>
+
+    <div class="grid-12">
+      {tacticalPillars.map((p) => (
+        <div class="card accent-top col-4">
+          <div class="card-header">
+            <h3>{p.num}. {p.name}</h3>
+            <span class="badge estate">Pillar {p.num}</span>
+          </div>
+          <p class="plain-only">{p.plain}</p>
+          <p class="tech-only">{p.tech}</p>
+        </div>
+      ))}
+
+      <div class="card crimson-top col-4">
+        <div class="card-header">
+          <h3>Engagement Postures &amp; Yielded State</h3>
+          <span class="badge urgent">Dynamic ROE</span>
+        </div>
+        <p class="plain-only">
+          Zones open in <strong>First Contact</strong> (weapons lowered for parley), <strong>Covert</strong> (unalerted patrols), or <strong>Hostile</strong>. Triggering a <strong>Garrison Alert</strong> summons Jaffa waves, while breaking an enemy leader triggers <strong>Yielded State</strong> so SG-2 can interrogate, spare, or execute them.
+        </p>
+        <p class="tech-only">
+          <code>fn_engagementPosture.sqf</code> manages <code>setCaptive</code> faction states, <strong>Garrison Alert</strong> Ring/Glider reinforcement spawns, and non-lethal <strong>Yielded State</strong> halts enabling mid-combat <code>IDD 5200</code> interrogations.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">Cheyenne Mountain &amp; Off-World Blueprint · ADR-0002 / ADR-0011</span>
+        <h2>40-Crew 3D SGC Hub, Gate Transit &amp; Episodic Pacing</h2>
+      </div>
+      <span class="badge valid">Zero Loading Screens</span>
+    </div>
+
+    <div class="grid-12">
+      <div class="card accent-top col-6">
+        <div class="card-header">
+          <h3>40-Crew 3D SGC Hub &amp; Seamless Gate Transit</h3>
+          <span class="badge estate">ADR-0002 · B-005</span>
+        </div>
+        <p class="plain-only">
+          Every Episode begins and ends inside a walkable Cheyenne Mountain base bustling with 40 ambient technicians, security guards, and medical staff. Walk down the Briefing Room stairs into the Gate Room, step into the shimmering event horizon onto an alien world with zero loading screens, and return by dialing Earth on the DHD and transmitting your <strong>GDO</strong> Iris code under fire.
+        </p>
+        <p class="tech-only">
+          Places the isolated <code>HHD_SGC_FULL</code> 3D composition at off-map coordinates populated by <code>fn_sgcAmbientCrew.sqf</code> (40-crew ambient loop across <code>zone_sgc_elevator</code>, <code>armory</code>, <code>controlroom</code>, <code>malpbay</code>, <code>infirmary</code>, <code>briefing</code>, and <code>gateroom</code>). Coordinate <strong>Gate Transit</strong> handles outbound deployment and <strong>GDO</strong> Iris return commits.
+        </p>
+      </div>
+
+      <div class="card brass-top col-6">
+        <div class="card-header">
+          <h3>Three Runtime Tiers &amp; 3+3 POI Density</h3>
+          <span class="badge active">75-90m Standard</span>
+        </div>
+        <p class="plain-only">
+          <strong>Episode 0</strong> runs a brisk <strong>15-20 minute</strong> non-combat base Prologue. Full off-world Expeditions run <strong>75-90 minutes</strong> around <strong>3 Compulsory Major POIs + up to 3 Optional Tactical Side POIs</strong> (where every side objective directly changes patrol numbers, stealth routes, or intel rather than filler chores), alongside tighter <strong>45-60 minute</strong> focused compound drops.
+        </p>
+        <p class="tech-only">
+          <code>ADR-0011</code> enforces three runtime tiers: <code>15-20m</code> Prologue (<code>5 Reactive Lanes + 2 Distinct Hubs</code>, 0 flags), <code>75-90m</code> standard expeditions (<code>3+3 POIs</code> with zero filler fetch quests), and <code>45-60m</code> tighter-scope compound missions.
+        </p>
+      </div>
+    </div>
+
+    <div class="callout warning">
+      <div class="callout-title">Adjacent-Episode Anti-Clone Rule (5 Rotating Structural Archetypes)</div>
+      <p class="plain-only">
+        Back-to-back Episodes are strictly forbidden from repeating the same mission structure, opening Gate arrival mood, or closing climax. Every release rotates cleanly across five distinct episodic blueprints:
+      </p>
+      <p class="tech-only">
+        <code>SEASON-1-BIBLE.md</code> enforces the <strong>Adjacent-Episode Anti-Clone Rule</strong> across all 10 off-world Episodes: consecutive releases never share the same Structural Archetype, opening Gate <strong>Engagement Posture</strong>, or ending beat.
+      </p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Structural Archetype</th>
+            <th>Target Runtime Tier</th>
+            <th>Pacing &amp; Tactical Blueprint</th>
+          </tr>
+        </thead>
+        <tbody>
+          {archetypes.map((arch) => (
+            <tr>
+              <td><strong>{arch.name}</strong></td>
+              <td><span class="badge estate">{arch.runtime}</span></td>
+              <td>{arch.flow}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,310 @@
+---
+import { resolveVaultAsset } from "../lib/vault";
+
+const sceneBg = resolveVaultAsset("backdrop_scene_sgc_observation_finale");
+const infirmaryBg = resolveVaultAsset("backdrop_portrait_sgc_infirmary_a");
+const fraiserPortrait = resolveVaultAsset("portrait_fraiser");
+const mercerPortrait = resolveVaultAsset("portrait_mercer");
+---
+
+<div class="idd5200-frame" data-sg2-conversation-slot="idd-5200" id="sg2-idd5200-embed">
+  <div class="idd5200-topbar">
+    <div class="idd5200-topbar-meta">
+      <span class="badge active">WIP EMBED SLOT · READY FOR ARMA3-SG2-MOD PREVIEW WIDGET</span>
+      <span>IDD 5200 · ZONE_SGC_INFIRMARY</span>
+      <span class="tech-only" id="idd5200-node-id">NODE: EP00_INFIRMARY_FRAISER (LINE 1/2)</span>
+    </div>
+    <div class="idd5200-toolbar">
+      <button type="button" class="idd5200-btn" id="idd5200-swap-gaze-btn">Swap Gaze Dimmer</button>
+      <button type="button" class="idd5200-btn" id="idd5200-reset-btn">Reset Scene</button>
+    </div>
+  </div>
+
+  <div class="idd5200-scene-plate">
+    {sceneBg.hydrated && (
+      <img
+        class="idd5200-scene-bg"
+        src={sceneBg.src}
+        alt="Darkened IDC 5208 SGC scene backdrop behind the dual-pane portrait overlay"
+      />
+    )}
+
+    <div class="idd5200-dual-panes">
+      <div class="idd5200-pane is-active-speaker" id="idd5200-pane-left">
+        {infirmaryBg.hydrated && (
+          <img
+            class="idd5200-pane-backdrop"
+            src={infirmaryBg.src}
+            alt="SGC Infirmary portrait backdrop (unflipped)"
+          />
+        )}
+        {fraiserPortrait.hydrated ? (
+          <img
+            class="idd5200-pane-img"
+            src={fraiserPortrait.src}
+            alt="Dr. Janet Fraiser neutral-lit 1:1 cutout in Left Pane IDC 5201"
+          />
+        ) : (
+          <div class="vault-placeholder vault-placeholder-portrait">
+            <span class="vault-placeholder-title">DR. JANET FRAISER</span>
+            <span class="vault-placeholder-meta">IDC 5201 · VP_FRAISER</span>
+          </div>
+        )}
+        <div class="idd5200-dimmer" id="idd5200-dimmer-left"></div>
+        <span class="idd5200-pane-tag">IDC 5201 · DR. FRAISER (LEFT)</span>
+      </div>
+
+      <div class="idd5200-pane" id="idd5200-pane-right">
+        {infirmaryBg.hydrated && (
+          <img
+            class="idd5200-pane-backdrop is-flipped"
+            src={infirmaryBg.src}
+            alt="SGC Infirmary portrait backdrop mirrored horizontally for 180-degree eyeline continuity"
+          />
+        )}
+        {mercerPortrait.hydrated ? (
+          <img
+            class="idd5200-pane-img"
+            src={mercerPortrait.src}
+            alt="Major Cal Mercer neutral-lit 1:1 cutout in Right Pane IDC 5205"
+          />
+        ) : (
+          <div class="vault-placeholder vault-placeholder-portrait">
+            <span class="vault-placeholder-title">MAJ. CAL MERCER</span>
+            <span class="vault-placeholder-meta">IDC 5205 · VP_MERCER</span>
+          </div>
+        )}
+        <div class="idd5200-dimmer is-dimmed" id="idd5200-dimmer-right"></div>
+        <span class="idd5200-pane-tag">IDC 5205 · MERCER (RIGHT · backdropFlip: true)</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="idd5200-subtitle-bar">
+    <div class="idd5200-speaker-header">
+      <span id="idd5200-speaker-label">DR. JANET FRAISER · VP_FRAISER</span>
+      <span id="idd5200-gaze-status">IDC 5206: ACTIVE | IDC 5207: DIMMED</span>
+    </div>
+
+    <div class="idd5200-line-text" id="idd5200-line-text">
+      "All four two-week physicals are stamped green, Major. Shut that exam door before you step out of my clinic."
+    </div>
+
+    <div class="idd5200-telemetry-strip" id="idd5200-telemetry">
+      <span class="plain-only" id="idd5200-telemetry-plain">
+        SEQUENTIAL PLAYBACK (IDC 5203): Multi-line beats step line-by-line before choices unlock. Notice Mercer's Infirmary backdrop is flipped (180-degree eyeline) while his SGC patch stays un-mirrored.
+      </span>
+      <span class="tech-only" id="idd5200-telemetry-tech">
+        IDC 5204 TELEMETRY: Sequential lines[0..n-1] via playSoundUI/stopSound | backdropFlip: true on backdrop layer only | Inquiry Hub emits 0 World State Flags.
+      </span>
+    </div>
+
+    <div class="idd5200-choices-stack" id="idd5200-choices"></div>
+  </div>
+</div>
+
+<script is:inline>
+  (function() {
+    document.addEventListener('DOMContentLoaded', function() {
+      var paneLeft = document.getElementById('idd5200-pane-left');
+      var paneRight = document.getElementById('idd5200-pane-right');
+      var dimmerLeft = document.getElementById('idd5200-dimmer-left');
+      var dimmerRight = document.getElementById('idd5200-dimmer-right');
+      var nodeIdEl = document.getElementById('idd5200-node-id');
+      var speakerLabel = document.getElementById('idd5200-speaker-label');
+      var gazeStatus = document.getElementById('idd5200-gaze-status');
+      var lineTextEl = document.getElementById('idd5200-line-text');
+      var telemetryPlain = document.getElementById('idd5200-telemetry-plain');
+      var telemetryTech = document.getElementById('idd5200-telemetry-tech');
+      var choicesEl = document.getElementById('idd5200-choices');
+      var swapGazeBtn = document.getElementById('idd5200-swap-gaze-btn');
+      var resetBtn = document.getElementById('idd5200-reset-btn');
+
+      var currentSpeakerSide = 'left';
+
+      var states = {
+        intro_1: {
+          side: 'left',
+          nodeLabel: 'NODE: EP00_INFIRMARY_FRAISER (LINE 1/2)',
+          speaker: 'DR. JANET FRAISER · VP_FRAISER',
+          line: '"All four two-week physicals are stamped green, Major. Shut that exam door before you step out of my clinic."',
+          plain: 'SEQUENTIAL STEPPING: Line 1 of 2 plays first; click Continue (IDC 5210) to advance before player choices appear.',
+          tech: 'IDC 5203 ACTIVE: ep00_l030 (vp_fraiser). Clicking Continue cuts playSoundUI via stopSound and advances to lines[1].',
+          choices: [
+            { lane: '[Continue]', text: 'Advance to line 2/2 (ep00_l031)', target: 'intro_2' }
+          ]
+        },
+        intro_2: {
+          side: 'left',
+          nodeLabel: 'NODE: EP00_INFIRMARY_FRAISER (LINE 2/2)',
+          speaker: 'DR. JANET FRAISER · VP_FRAISER',
+          line: '"General Hammond let you hand-pick an unorthodox roster. As Chief Medical Officer, I want straight answers on three files."',
+          plain: 'SCENE TRANSITION: Fraiser opens the 3-file Roster Clearance Inquiry Hub or lets Mercer defend his squad directly.',
+          tech: 'IDC 5203 ACTIVE: ep00_l031 -> choices[0] opens ep00_infirmary_hub (same zoneId: stays inside 2D IDD 5200).',
+          choices: [
+            { lane: '[Defend Roster]', text: 'Enter Mercer 3-lane Roster Defense (ep00_infirmary_defense)', target: 'defense' },
+            { lane: '[Inquiry Hub]', text: 'Inquiry Hub: Roster Clearance Files (Penalty-free lore & psych check)', target: 'hub' }
+          ]
+        },
+        hub: {
+          side: 'left',
+          nodeLabel: 'NODE: EP00_INFIRMARY_HUB (INQUIRY_HUB)',
+          speaker: 'DR. JANET FRAISER · VP_FRAISER',
+          line: '"Which SG-2 file should we pull first, Major, or are you ready to defend your selections?"',
+          plain: 'INQUIRY HUB (ZERO FLAGS): Explore all three teammates or skip ahead to Roster Defense anytime without penalty.',
+          tech: 'KIND: inquiry_hub (0 flags mutated). Looping edges return cleanly without replaying intro banter.',
+          choices: [
+            { lane: '[File 1: Hale]', text: 'Inspect Capt. Simon Hale\'s sensory thresholds', target: 'file_hale' },
+            { lane: '[File 2: Boone]', text: 'Inspect MCPO Mac Boone\'s bereavement and triggers', target: 'file_boone' },
+            { lane: '[File 3: Sterling]', text: 'Inspect Dr. Julian Sterling\'s field readiness', target: 'file_sterling' },
+            { lane: '[Proceed]', text: 'Defend SG-2\'s roster directly', target: 'defense' }
+          ]
+        },
+        file_hale: {
+          side: 'left',
+          nodeLabel: 'NODE: EP00_INFIRMARY_TOPIC_HALE',
+          speaker: 'DR. JANET FRAISER · VP_FRAISER',
+          line: '"Simon\'s symmetry compulsion makes him brilliant in a quiet lab, yet heavy crossfire spikes his sensory overload fast. Keep tasks tidy and give crisp verbal orders."',
+          plain: 'CLINICAL BRIEF: Explains Hale\'s symmetry OCD and sensory-overload arc before Episode 1 field pressure.',
+          tech: 'LOOP EDGE -> ep00_infirmary_hub. Zero World State Flags emitted in ep00 Prologue.',
+          choices: [
+            { lane: '[Back to Hub]', text: 'Return to Roster Clearance Files', target: 'hub' },
+            { lane: '[Defend Roster]', text: 'Skip ahead to Mercer 3-lane Roster Defense', target: 'defense' }
+          ]
+        },
+        file_boone: {
+          side: 'left',
+          nodeLabel: 'NODE: EP00_INFIRMARY_TOPIC_BOONE',
+          speaker: 'DR. JANET FRAISER · VP_FRAISER',
+          line: '"Mac has not slept a full night since his daughter passed, and tight holding pens trip his combat hyper-vigilance. Watch him when civilians are boxed in."',
+          plain: 'CLINICAL BRIEF: Establishes Mac Boone\'s bereavement insomnia and trauma triggers cleanly.',
+          tech: 'LOOP EDGE -> ep00_infirmary_hub. Establishes Season-wide trauma framing without spoilers.',
+          choices: [
+            { lane: '[Back to Hub]', text: 'Return to Roster Clearance Files', target: 'hub' },
+            { lane: '[Defend Roster]', text: 'Skip ahead to Mercer 3-lane Roster Defense', target: 'defense' }
+          ]
+        },
+        file_sterling: {
+          side: 'left',
+          nodeLabel: 'NODE: EP00_INFIRMARY_TOPIC_STERLING',
+          speaker: 'DR. JANET FRAISER · VP_FRAISER',
+          line: '"Jules passed his physical on grit and coffee, Major, not muscle mass. Keep your linguist behind cover if shooting starts."',
+          plain: 'CLINICAL BRIEF: Highlights Sterling\'s civilian academic conditioning before Abydos deployment.',
+          tech: 'LOOP EDGE -> ep00_infirmary_hub. Reinforces canonical 4-person Earth roster illusion.',
+          choices: [
+            { lane: '[Back to Hub]', text: 'Return to Roster Clearance Files', target: 'hub' },
+            { lane: '[Defend Roster]', text: 'Skip ahead to Mercer 3-lane Roster Defense', target: 'defense' }
+          ]
+        },
+        defense: {
+          side: 'right',
+          nodeLabel: 'NODE: EP00_INFIRMARY_DEFENSE (PLAYER_LANES)',
+          speaker: 'MAJ. CAL MERCER · VP_MERCER (RIGHT PANE ACTIVE)',
+          line: '"Every file on your desk has sharp edges, Janet. You still stamped them green. Why push back now?"',
+          plain: '3-LANE ROLEPLAY: Mercer takes the floor (Right Pane lights up, Left Pane dims). Each choice draws a distinct voiced Fraiser reaction.',
+          tech: 'PLAYER_LANES (ADR-0011): backdropId=backdrop_portrait_sgc_infirmary_a, backdropFlip=true. Zero silent choice convergence.',
+          choices: [
+            { lane: '[Sardonic]', text: '"Relax, Doc. Nobody ever accused the Air Force of building squads out of choirboys."', target: 'react_sardonic' },
+            { lane: '[Diplomatic]', text: '"I picked brains and grit over brass checklists. I will watch every redline you flagged."', target: 'react_diplomatic' },
+            { lane: '[Pragmatic]', text: '"Give me their exact clinical thresholds, and I will keep all three inside safe limits."', target: 'react_pragmatic' },
+            { lane: '[Inquiry Hub]', text: 'Re-open Roster Clearance Files', target: 'hub' }
+          ]
+        },
+        react_sardonic: {
+          side: 'left',
+          nodeLabel: 'NODE: EP00_INFIRMARY_REACT_SARDONIC',
+          speaker: 'DR. JANET FRAISER · VP_FRAISER',
+          line: '"Spare me the pilot bravado, Major. Bring all three back walking upright, or I will ground you myself."',
+          plain: 'VOICED REACTION (SARDONIC): Fraiser shuts down Mercer\'s swagger. Next edge crosses zoneId -> closes 2D dialog for 3D walk to Briefing Room.',
+          tech: 'ZONE BOUNDARY HANDOFF: nextNode.zoneId (zone_sgc_briefing) !== currentNode.zoneId -> closeDialog 0 + set 3D HUD waypoint.',
+          choices: [
+            { lane: '[Zone Walk ->]', text: 'Walk to Level 27 Briefing Room (or Replay Scene)', target: 'intro_1' }
+          ]
+        },
+        react_diplomatic: {
+          side: 'left',
+          nodeLabel: 'NODE: EP00_INFIRMARY_REACT_DIPLOMATIC',
+          speaker: 'DR. JANET FRAISER · VP_FRAISER',
+          line: '"Fair enough, Cal. Just remember my clinic fixes almost everything except an empty Gate Room ramp. Watch them."',
+          plain: 'VOICED REACTION (DIPLOMATIC): Fraiser softens into candid mutual trust before SG-2 heads upstairs.',
+          tech: 'ZONE BOUNDARY HANDOFF: nextNode.zoneId (zone_sgc_briefing) !== currentNode.zoneId -> closeDialog 0 + set 3D HUD waypoint.',
+          choices: [
+            { lane: '[Zone Walk ->]', text: 'Walk to Level 27 Briefing Room (or Replay Scene)', target: 'intro_1' }
+          ]
+        },
+        react_pragmatic: {
+          side: 'left',
+          nodeLabel: 'NODE: EP00_INFIRMARY_REACT_PRAGMATIC',
+          speaker: 'DR. JANET FRAISER · VP_FRAISER',
+          line: '"Clinical thresholds are logged in your packet. Stick to them, Major, because those three will follow your lead."',
+          plain: 'VOICED REACTION (PRAGMATIC): Crisp command-medical alignment before the 8-Leader Briefing Room seminar.',
+          tech: 'ZONE BOUNDARY HANDOFF: nextNode.zoneId (zone_sgc_briefing) !== currentNode.zoneId -> closeDialog 0 + set 3D HUD waypoint.',
+          choices: [
+            { lane: '[Zone Walk ->]', text: 'Walk to Level 27 Briefing Room (or Replay Scene)', target: 'intro_1' }
+          ]
+        }
+      };
+
+      function applyGaze(side) {
+        currentSpeakerSide = side;
+        var leftActive = side === 'left';
+        if (paneLeft) paneLeft.classList.toggle('is-active-speaker', leftActive);
+        if (paneRight) paneRight.classList.toggle('is-active-speaker', !leftActive);
+        if (dimmerLeft) dimmerLeft.classList.toggle('is-dimmed', !leftActive);
+        if (dimmerRight) dimmerRight.classList.toggle('is-dimmed', leftActive);
+        if (gazeStatus) {
+          gazeStatus.textContent = leftActive
+            ? 'IDC 5206: ACTIVE | IDC 5207: DIMMED'
+            : 'IDC 5206: DIMMED | IDC 5207: ACTIVE';
+        }
+      }
+
+      function renderState(key) {
+        var st = states[key] || states.intro_1;
+        applyGaze(st.side);
+        if (nodeIdEl) nodeIdEl.textContent = st.nodeLabel;
+        if (speakerLabel) speakerLabel.textContent = st.speaker;
+        if (lineTextEl) lineTextEl.textContent = st.line;
+        if (telemetryPlain) telemetryPlain.textContent = st.plain;
+        if (telemetryTech) telemetryTech.textContent = st.tech;
+
+        if (choicesEl) {
+          choicesEl.innerHTML = '';
+          st.choices.forEach(function(ch) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'idd5200-choice-btn';
+
+            var laneSpan = document.createElement('span');
+            laneSpan.className = 'idd5200-choice-lane';
+            laneSpan.textContent = ch.lane;
+
+            var textSpan = document.createElement('span');
+            textSpan.textContent = ch.text;
+
+            btn.appendChild(laneSpan);
+            btn.appendChild(textSpan);
+            btn.addEventListener('click', function() {
+              renderState(ch.target);
+            });
+            choicesEl.appendChild(btn);
+          });
+        }
+      }
+
+      if (swapGazeBtn) {
+        swapGazeBtn.addEventListener('click', function() {
+          applyGaze(currentSpeakerSide === 'left' ? 'right' : 'left');
+        });
+      }
+
+      if (resetBtn) {
+        resetBtn.addEventListener('click', function() {
+          renderState('intro_1');
+        });
+      }
+
+      renderState('intro_1');
+    });
+  })();
+</script>

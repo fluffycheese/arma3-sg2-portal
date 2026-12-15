@@ -1,28 +1,108 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { buildOfflineSvgDataUri, resolveVaultAsset } from "../lib/vault";
+import OpeningCreditsPlayer from "../components/OpeningCreditsPlayer.astro";
+import { resolveVaultAsset } from "../lib/vault";
 
-const heroAsset = resolveVaultAsset("backdrop_hero_gate_room");
-const mercerAsset = resolveVaultAsset("portrait_mercer");
-const taliaAsset = resolveVaultAsset("portrait_talia");
-const haleAsset = resolveVaultAsset("portrait_hale");
-const booneAsset = resolveVaultAsset("portrait_boone");
+const heroAsset = resolveVaultAsset("backdrop_scene_sgc_gate_hero_sterling");
 
-const mercerPortraitSrc = mercerAsset.hydrated
-  ? mercerAsset.src
-  : buildOfflineSvgDataUri("MAJ. CAL MERCER", "VP_MERCER · SG2-01");
-const taliaPortraitSrc = taliaAsset.hydrated
-  ? taliaAsset.src
-  : buildOfflineSvgDataUri("TALIA OF ABYDOS", "VP_TALIA · SG2-04");
-const halePortraitSrc = haleAsset.hydrated
-  ? haleAsset.src
-  : buildOfflineSvgDataUri("CAPT. SIMON HALE", "VP_HALE · SG2-03");
-const boonePortraitSrc = booneAsset.hydrated
-  ? booneAsset.src
-  : buildOfflineSvgDataUri("MCPO MAC BOONE", "VP_BOONE · SG2-02");
+const progressColumns = [
+  {
+    statusClass: "locked",
+    badgeText: "Locked / Shipped",
+    heading: "Locked Foundations",
+    items: [
+      {
+        repo: "arma3-sg2-story",
+        title: "Canon Domain & 11 ADRs",
+        plain: "Unified 36-term ubiquitous language glossary and 11 architectural decisions locking scope, pacing, and narrative continuity.",
+        tech: "CONTEXT.md (36 terms) + docs/adr/0001..0011 synced byte-for-byte across all three repositories."
+      },
+      {
+        repo: "arma3-sg2-story",
+        title: "4-Bible Direction & 10/10 Voices",
+        plain: "All 7 series regulars and 3 Act 1 recurring guests cast with locked voice auditions, visual design sheets, and the 60s theme.",
+        tech: "CHARACTER-BIBLE, VOICE-BIBLE (10/10 ElevenLabs + R2 .wav refs), ART-BIBLE (Wave 1-3 PNGs), and MUSIC-BIBLE (theme_sg2_opening.mp3)."
+      },
+      {
+        repo: "arma3-sg2-story",
+        title: "EP00 Prologue Manifest & Audio",
+        plain: "Non-combat Cheyenne Mountain morning rounds, Fraiser review, 8-leader briefing seminar, and Observation Window cold-open locked.",
+        tech: "ep00-manifest.json exported: 40 Dialogue Graph nodes, 58/58 studio .wav voice lines, and 0 orphan flags."
+      },
+      {
+        repo: "arma3-sg2-portal",
+        title: "Opening Credits 1080p Master",
+        plain: "Clean textless 60-second 1997-style Stargate opening sequence synced frame-for-frame to the orchestral theme above.",
+        tech: "B-006 intro_s01_sterling.mp4 (38.36 MiB) pinned in 61-entry portal-asset-lock.json and Worker R2 Range-streamed."
+      }
+    ]
+  },
+  {
+    statusClass: "wip",
+    badgeText: "In Progress",
+    heading: "Active Build Slices",
+    items: [
+      {
+        repo: "arma3-sg2-mod",
+        title: "Dual-Pane IDD 5200 & Browser Preview",
+        plain: "Eye-to-eye 2D character conversation window with active-speaker dimming and sequential voice playback under review.",
+        tech: "portrait_dialogue.hpp (IDD 5200), fn_portraitDialogue.sqf, and src/preview/dialogue-preview-server.ts embed integration."
+      },
+      {
+        repo: "arma3-sg2-mod",
+        title: "40-Crew SGC Hub & Combat Feel",
+        plain: "Walkable Cheyenne Mountain base crewed by 40 ambient staff plus crisp, forgiving action-adventure gunplay and Mass Effect squad orders.",
+        tech: "fn_sgcAmbientCrew.sqf (B-005 prefab), fn_combatFeel.sqf (B-007 Stratis sandbox), and fn_engagementPosture.sqf awaiting Eden sign-off."
+      },
+      {
+        repo: "arma3-sg2-mod",
+        title: "Workshop Catalog Eden Verification",
+        plain: "Vetting 22 Steam Workshop mods for stability and disk hygiene so players never juggle bloated packs or broken saves.",
+        tech: "docs/mod-catalog.json: 9 Verified (including CBA_A3, Stargate ARMA Beta, Great Dunes) and 13 Scouted candidates."
+      },
+      {
+        repo: "arma3-sg2-story",
+        title: "EP01: The Cartouche Quarry Graph",
+        plain: "Writing and voicing the 75-90 minute Abydos Premiere featuring First Prime Bak'en, Talia's oath, and overland Field Banter.",
+        tech: "Stage 1/2a storyboard-to-Dialogue-Graph build covering 3+3 POIs, playable DHD vignette, and Pel'kesh binary dilemma."
+      }
+    ]
+  },
+  {
+    statusClass: "planned",
+    badgeText: "Planned Next",
+    heading: "Upcoming Milestones",
+    items: [
+      {
+        repo: "arma3-sg2-mod",
+        title: "EP01 Abydos Thin Spatial Map & B-006",
+        plain: "Placing the Abydos dunes, Nagada quarters, and torch-lit quarry ruins in Arma 3 with smart indoor lighting and AI hibernation.",
+        tech: "src/episodes/ep01/mission.sqm entity parity + generalized interior/exterior hibernation manager (B-006)."
+      },
+      {
+        repo: "arma3-sg2-mod",
+        title: "In-Game RscTitles Credits & Trailer",
+        plain: "Rendering dynamic per-Episode TV credits live inside Arma 3 alongside an action-cut gameplay launch trailer.",
+        tech: "B-012 dynamic RscTitles overlay + B-014 Splendid Camera 1080p60 launch trailer swap via R2 assetLock."
+      },
+      {
+        repo: "arma3-sg2-portal",
+        title: "Live IDD 5200 Widget Embed",
+        plain: "Plugging the full interactive browser conversation player directly into the Gameplay page for hands-on Act 1 critique.",
+        tech: "Drop-in replacement inside [data-sg2-conversation-slot=\"idd-5200\"] hydrated from Worker /vault-media/*."
+      },
+      {
+        repo: "arma3-sg2-story",
+        title: "Monthly EP02..EP10 & Watch-Along",
+        plain: "Rolling out monthly Episodes paired with a spoiler-free Stargate SG-1 Season 1 watch-along cadence.",
+        tech: "Strict Adjacent-Episode Anti-Clone rotation across 5 Structural Archetypes and Verified Episode Add-On Modpacks."
+      }
+    ]
+  }
+];
 ---
 
-<BaseLayout title="Stargate SG-2 · Concept & Architecture Overview">
+<BaseLayout title="Stargate SG-2 · Creative, Gameplay & Technical Progress Portal">
   <section class="section">
     <div class="hero-showcase">
       <div class="hero-visual">
@@ -30,23 +110,26 @@ const boonePortraitSrc = booneAsset.hydrated
           <img
             class="hero-img"
             src={heroAsset.src}
-            alt="Four-person SG-2 squad standing on the Cheyenne Mountain Gate Room ramp facing an active cyan Stargate wormhole"
+            alt="SG-2 standing atop the SGC Gate Room embarkation ramp facing an active cyan Stargate Event Horizon"
           />
         ) : (
           <div class="vault-placeholder vault-placeholder-banner">
-            <span class="vault-placeholder-title">SGC MEDIA ASSET VAULT // BACKDROP_HERO_GATE_ROOM</span>
+            <span class="vault-placeholder-title">SGC MEDIA ASSET VAULT // BACKDROP_SCENE_SGC_GATE_HERO_STERLING</span>
             <span class="vault-placeholder-meta">
-              OFFLINE PLACEHOLDER · {heroAsset.r2Key || "backdrops/hero_gate_room.png"} · RUN NPM RUN ASSETS:SYNC TO HYDRATE
+              OFFLINE PLACEHOLDER · {heroAsset.r2Key} · RUN NPM RUN ASSETS:SYNC TO HYDRATE
             </span>
           </div>
         )}
         <div class="hero-overlay"></div>
       </div>
       <div class="hero-content">
-        <span class="eyebrow">Arma 3 Episodic Tactical RPG · Concept Blueprint</span>
+        <span class="eyebrow">Arma 3 Episodic Tactical RPG · Season 1 Progress Portal</span>
         <h1>Stargate SG-2: Planet-of-the-Week Tactics Meets Branching RPG</h1>
-        <p class="lede">
-          An episodic campaign mod set parallel to <em>Stargate SG-1</em> Season 1, blending 4-person squad gunplay on Arma 3 with <em>Fallout 1/2</em>-style 2D Portrait Dialogue and <em>Mass Effect</em>-style persistent choices across an Ep 0 SGC Hub teaser and 10-episode "No Man Left Behind" rescue arc.
+        <p class="lede plain-only">
+          An unindexed progress showcase for friends, writers, and Arma 3 playtesters. Set parallel to <em>Stargate SG-1</em> Season 1, SG-2 pairs four-person squad tactics with <em>Fallout 1/2</em>-style dual-pane 2D <strong>Portrait Dialogue</strong>, real-time <strong>Field Banter</strong>, and persistent choices across an <strong>SGC Hub</strong> Prologue and 10 self-contained Episodes.
+        </p>
+        <p class="lede tech-only">
+          Static Astro + Cloudflare Workers portal (<code>src/worker.ts</code> + <code>MEDIA_VAULT</code> R2) presenting our three-repo Arma 3 pipeline: upstream TypeScript <strong>Dialogue Graphs</strong> (<code>arma3-sg2-story</code>), SQF/HPP + <code>IDD 5200</code> mission compilation (<code>arma3-sg2-mod</code>), and Act 1 spoiler-firewalled review builds.
         </p>
       </div>
     </div>
@@ -57,39 +140,39 @@ const boonePortraitSrc = booneAsset.hydrated
         <span class="mod-telemetry-val">ARMA 3 + CBA_A3</span>
       </div>
       <div class="mod-telemetry-item">
-        <span class="mod-telemetry-label">Dialogue UI</span>
-        <span class="mod-telemetry-val">2D FALLOUT CRT</span>
+        <span class="mod-telemetry-label">Dialogue Runtime</span>
+        <span class="mod-telemetry-val">DUAL-PANE IDD 5200</span>
       </div>
       <div class="mod-telemetry-item">
-        <span class="mod-telemetry-label">Media &amp; Audio</span>
-        <span class="mod-telemetry-val">R2 VAULT + TTS</span>
+        <span class="mod-telemetry-label">Cast &amp; Media</span>
+        <span class="mod-telemetry-val">10/10 VOICES · R2 VAULT</span>
       </div>
       <div class="mod-telemetry-item">
-        <span class="mod-telemetry-label">Season 1 Canon</span>
-        <span class="mod-telemetry-val">4 -&gt; 2 HA'TAK SHIPS</span>
+        <span class="mod-telemetry-label">Firewall Scope</span>
+        <span class="mod-telemetry-val">ACT 1 SAFE (EP00-EP02)</span>
       </div>
     </div>
 
     <div class="kpi-row">
       <div class="kpi">
-        <span class="kpi-label">Episode Scope</span>
-        <span class="kpi-value">30-45m</span>
-        <span class="kpi-note">Self-contained off-world missions built around one Stargate AO per release.</span>
+        <span class="kpi-label">Season 1 Structure</span>
+        <span class="kpi-value">Ep 0 + 10</span>
+        <span class="kpi-note">15-20m SGC Hub Prologue plus 10 monthly Episodes (~75-90m POIs &amp; ~45-60m compound drops).</span>
       </div>
       <div class="kpi brass">
-        <span class="kpi-label">Season 1 Arc</span>
-        <span class="kpi-value">Ep 0 + 10</span>
-        <span class="kpi-note">Ep 0 SGC Hub teaser plus 10 Episodes chasing Lord Khnum to save Jules and cut Apophis's fleet in half.</span>
+        <span class="kpi-label">Locked Voice Cast</span>
+        <span class="kpi-value">10 / 10</span>
+        <span class="kpi-note">7 Tier 1 regulars + 3 Act 1 guests locked in ElevenLabs &amp; R2, plus 58/58 EP00 studio .wav lines.</span>
       </div>
       <div class="kpi">
-        <span class="kpi-label">Squad Ensemble</span>
-        <span class="kpi-value">4-Person</span>
-        <span class="kpi-note">Canonical 4-person SGC deployment whose survival shapes dialogue branches.</span>
+        <span class="kpi-label">Visual Asset Vault</span>
+        <span class="kpi-value">50+</span>
+        <span class="kpi-note">Neutral-lit 1:1 cutouts, 2:3 sheets across 3 kits (Temperate, Desert, Arctic) &amp; 16:9 vistas.</span>
       </div>
       <div class="kpi brass">
-        <span class="kpi-label">Repositories</span>
-        <span class="kpi-value">3 Repos</span>
-        <span class="kpi-note">Writers' room, TypeScript-to-SQF mod compiler, and this review portal.</span>
+        <span class="kpi-label">Approved Catalog</span>
+        <span class="kpi-value">22 Mods</span>
+        <span class="kpi-note">Vetted Workshop registry splitting persistent Season Core from disposable Episode Add-On packs.</span>
       </div>
     </div>
   </section>
@@ -97,391 +180,155 @@ const boonePortraitSrc = booneAsset.hydrated
   <section class="section">
     <div class="section-header">
       <div>
-        <span class="eyebrow">Live CRT Mechanics Prototype</span>
-        <h2>Interactive 2D Portrait Dialogue Simulator</h2>
+        <span class="eyebrow">Opening Title Sequence · B-006 / B-012 / ADR-0010</span>
+        <h2>Season 1 Opening Credits Theatre &amp; Orchestral Theme</h2>
       </div>
-      <span class="badge valid">Episode 1 Vault Bottleneck</span>
+      <span class="badge valid">1080p R2 Stream · Act 1 Safe</span>
     </div>
 
     <p class="plain-only">
-      Test how SG-2 conversations react to battlefield trauma. Toggle <strong>Talia of Abydos</strong> or <strong>Capt. Simon Hale</strong> between conscious and downed states below to watch <strong>Specialist Interjections</strong> unlock or lock out, forcing the louder <strong>Brute-Force Fallback</strong>.
+      Press play below to watch the 60-second <strong>Season 1 Opening Credits</strong> master (`intro_s01_sterling.mp4`) scored to our original 1997-style acoustic orchestral theme (`theme_sg2_opening.mp3`). Use the toggle in the top bar to preview our live 1997 TV credits overlay showing <strong>Season Core</strong> and <strong>Episode Add-On</strong> mod credits without baking text into the video file.
     </p>
     <p class="tech-only">
-      Interactive mockup of our compiled Arma 3 <code>RscPicture</code> / <code>RscStructuredText</code> <strong>Portrait Dialogue</strong> dialog (<a href="/architecture/">ADR-0001</a>). Toggling specialist availability flips live node predicates in the <strong>Dialogue Graph</strong> while demonstrating mandatory <strong>Brute-Force Fallback</strong> guarantees, R2 <strong>Media Asset Vault</strong> portraits, and staged <code>missionNamespace</code> mutations.
+      Demonstrates our hybrid R2 delivery split (<a href="/architecture/">ADR-0008</a>, <a href="/architecture/">ADR-0009</a>, <a href="/architecture/">ADR-0010</a>): static images mirror into <code>public/vault/</code> while the <code>38.36 MiB</code> MP4 master and <code>1.44 MB</code> MP3 score stream over HTTP <code>206 Range</code> via <code>src/worker.ts</code> (<code>/vault-media/*</code>), with <code>B-012</code> HTML/CSS cues keyed to <code>currentTime</code>.
     </p>
 
-    <div
-      class="dialogue-sim"
-      id="sg2-dialogue-sim"
-      data-portrait-mercer={mercerPortraitSrc}
-      data-portrait-talia={taliaPortraitSrc}
-      data-portrait-hale={halePortraitSrc}
-      data-portrait-boone={boonePortraitSrc}
-    >
-      <div class="dialogue-sim-toolbar">
-        <span class="eyebrow">Squad Readiness Telemetry (Toggle State)</span>
-        <div class="dialogue-sim-toggles">
-          <button
-            type="button"
-            class="sim-toggle-btn"
-            id="toggle-talia-btn"
-            data-specialist="talia"
-            data-state="conscious"
-          >
-            TALIA OF ABYDOS: CONSCIOUS &amp; NEARBY
-          </button>
-          <button
-            type="button"
-            class="sim-toggle-btn"
-            id="toggle-hale-btn"
-            data-specialist="hale"
-            data-state="conscious"
-          >
-            CAPT. SIMON HALE: CONSCIOUS &amp; NEARBY
-          </button>
-        </div>
+    <OpeningCreditsPlayer />
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">Live Development Tracker</span>
+        <h2>Progress &amp; Milestone Board Across Repositories</h2>
       </div>
-
-      <div class="dialogue-sim-monitor">
-        <div class="dialogue-sim-portrait-col">
-          <div class="dialogue-sim-portrait-box">
-            <img
-              class="dialogue-sim-portrait-img"
-              id="sim-portrait-img"
-              src={mercerPortraitSrc}
-              alt="Active Portrait Dialogue character"
-            />
-          </div>
-          <div class="dialogue-sim-speaker-tag" id="sim-speaker-tag">
-            MAJ. CAL MERCER · SG2-01
-          </div>
-        </div>
-
-        <div class="dialogue-sim-main-col">
-          <div class="dialogue-sim-node-meta">
-            <span>NODE: EP1_ABYDOS_VAULT_LOCK</span>
-            <span id="sim-voice-meta">VP_MERCER · STAGED STATE READY</span>
-          </div>
-
-          <div class="dialogue-sim-npc-line" id="sim-active-line">
-            Khnum's inner vault slab seals off the Phase Resonator behind a glowing Naquadah crystal lock. Distant Jaffa horns echo down the quarry shaft. How does SG-2 crack the vault?
-          </div>
-
-          <div class="dialogue-sim-interjection-box">
-            <span class="plain-only" id="sim-status-plain">
-              BOTH SPECIALISTS CONSCIOUS: Talia's glyph translation and Hale's silent harmonic bypass are active.
-            </span>
-            <span class="tech-only" id="sim-status-tech">
-              GRAPH PREDICATES ACTIVE: specialist:"talia" = TRUE | specialist:"hale" = TRUE | fallback:C4_BREACH = ALWAYS_TRUE.
-            </span>
-          </div>
-
-          <div class="dialogue-sim-choices">
-            <button type="button" class="dialogue-choice-btn" id="choice-talia">
-              <span class="dialogue-choice-tag">[INTERJECTION: TALIA]</span>
-              <span>Translate the Pre-Ra warning glyphs etched beside the crystal frame.</span>
-            </button>
-
-            <button type="button" class="dialogue-choice-btn" id="choice-hale">
-              <span class="dialogue-choice-tag">[INTERJECTION: HALE]</span>
-              <span>Align a base-8 harmonic bypass across the Naquadah lattice (Silent Entry).</span>
-            </button>
-
-            <button type="button" class="dialogue-choice-btn" id="choice-fallback">
-              <span class="dialogue-choice-tag">[BRUTE-FORCE FALLBACK]</span>
-              <span>Pack shaped C4 around the lock and blow the vault door open.</span>
-            </button>
-
-            <button type="button" class="dialogue-choice-btn" id="choice-mercer">
-              <span class="dialogue-choice-tag">[SARDONIC / MERCER]</span>
-              <span>"So the gold-plated space god left the keys under the doormat. In English, Hale?"</span>
-            </button>
-          </div>
-
-          <div class="dialogue-sim-outcome">
-            <span class="plain-only" id="sim-outcome-plain">
-              Select a dialogue response above or incapacitate a specialist to preview how SG-2 adapts without soft-locking.
-            </span>
-            <span class="tech-only" id="sim-outcome-tech">
-              Awaiting node selection. Lines synthesize via provider-agnostic Voice Profiles (sha256 cache key + optional audioEffect) or resolve an optional curatedAudioSha256 R2 Media Asset Vault override into .ogg.
-            </span>
-          </div>
-        </div>
+      <div class="dossier-tab-row" role="group" aria-label="Filter progress board by repository">
+        <button type="button" class="dossier-tab-btn active" data-repo-filter="all">All Repos</button>
+        <button type="button" class="dossier-tab-btn" data-repo-filter="arma3-sg2-story">Story</button>
+        <button type="button" class="dossier-tab-btn" data-repo-filter="arma3-sg2-mod">Arma 3 Mod</button>
+        <button type="button" class="dossier-tab-btn" data-repo-filter="arma3-sg2-portal">Portal</button>
       </div>
+    </div>
+
+    <div class="progress-grid" id="sg2-progress-board">
+      {progressColumns.map((col) => (
+        <div class="progress-col">
+          <div class="card-header">
+            <h3>{col.heading}</h3>
+            <span class={`status-pill ${col.statusClass}`}>{col.badgeText}</span>
+          </div>
+          <ul class="progress-list">
+            {col.items.map((item) => (
+              <li class="progress-item" data-repo-item={item.repo}>
+                <div class="card-header">
+                  <strong>{item.title}</strong>
+                  <span class="badge">{item.repo}</span>
+                </div>
+                <p class="plain-only">{item.plain}</p>
+                <p class="tech-only">{item.tech}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </div>
   </section>
 
   <section class="section">
     <div class="section-header">
       <div>
-        <span class="eyebrow">Core Premise</span>
-        <h2>Why Stargate SG-1 + Arma 3 Works</h2>
+        <span class="eyebrow">Trusted-Friends Review Guide</span>
+        <h2>4 Feedback Questions for Early Reviewers</h2>
       </div>
-      <span class="badge valid">Scope Solved</span>
+      <span class="badge active">Feedback Requested</span>
     </div>
 
-    <div class="plain-summary">
-      <div class="plain-summary-title">Escaping the "Open World Trap"</div>
-      <p>
-        Most first-time RPG mods burn out trying to model an entire open-world continent before writing a single quest. Stargate's television format solves scope naturally: every Episode deploys a canonical four-person team from Cheyenne Mountain's <strong>SGC Hub</strong>, steps through the Stargate to a contained alien world, resolves a local crisis through conversation or combat, and fights back through the DHD under fire.
-      </p>
-    </div>
+    <p class="plain-only">
+      Everything on this portal is locked behind an <strong>Act 1 Spoiler Firewall</strong> so you can explore Episode 0, Episode 1, and Episode 2's opening premise without spoiling mid- or late-Season surprises. As you browse, we would love your honest take on four areas:
+    </p>
+    <p class="tech-only">
+      Review priorities aligned with our current vertical slice (<code>ep00</code> compiler parity, <code>IDD 5200</code> UX, R2 media pipelines, and <code>ep01</code> prep) while keeping Act 2/3 manifests held upstream in <code>arma3-sg2-story</code>:
+    </p>
 
-    <div class="grid-12">
-      <div class="card accent-top col-4">
+    <div class="feedback-grid">
+      <div class="feedback-card">
         <div class="card-header">
-          <h3>Canon Finale Crossover</h3>
-          <span class="badge estate">4 Ships -&gt; 2 Ships</span>
+          <h3>1. Tone &amp; Opening Credits</h3>
+          <span class="badge estate">Home · Video &amp; Score</span>
         </div>
         <p class="plain-only">
-          Chasing <strong>Lord Khnum</strong> across Season 1 to rescue your abducted Earth linguist does not collide with TV canon: it secretly supports it. Destroying Khnum's two Ha'tak motherships before they reach Earth leaves Apophis with only two ships in <em>Within the Serpent's Grasp</em>.
+          Does the 60-second orchestral opening theme and title sequence hit the grounded 1997 military sci-fi mood without slipping into modern trailer clichés? How do the timed "Starring" modpack credits feel overlaid onto the video?
         </p>
         <p class="tech-only">
-          Anchored in the <strong>Canon Timeline Ledger</strong> right after <em>The Enemy Within</em>. Destroying Khnum's 2 dockyard Ha'tak vessels on P9X-777 in Episode 10 cleanly reconciles SG-2's victory with SG-1's Season 1 TV Finale while freeing player choices to decide <strong>Jules Sterling's</strong> survival.
+          Evaluate <code>B-012</code> safe-zone legibility across <code>02.00s-35.50s</code>, <code>37.50s-51.00s</code> flanks, and <code>55.85s-59.60s</code> title hold ahead of Arma 3 <code>RscTitles</code> wiring.
         </p>
       </div>
 
-      <div class="card brass-top col-4">
+      <div class="feedback-card">
         <div class="card-header">
-          <h3>2D Portrait Dialogue</h3>
-          <span class="badge active">Fallout 1/2 Style</span>
+          <h3>2. Visuals &amp; Cast Voices</h3>
+          <span class="badge active">Characters &amp; Craft</span>
         </div>
         <p class="plain-only">
-          When talking to general officers at Cheyenne Mountain or alien elders off-world, the screen frames classic 2D character portraits, expressive dialogue text, and voice-acted lines instead of stiff 3D close-ups.
+          Inspect the 2-layer cutouts, flippable zone backdrops, full-body Desert/Arctic kits, and `.wav` auditions. Do Mercer, Jules, Talia, Hale, Boone, Hammond, Fraiser, Kasuf, and Bak'en sound and look immediately distinct?
         </p>
         <p class="tech-only">
-          Custom Arma UI controls (<code>RscPicture</code> / <code>RscStructuredText</code>) render static <code>.paa</code> portraits hydrated from the R2 <strong>Media Asset Vault</strong> and branching choice lists, completely bypassing Arma's uncanny 3D facial rigging and <code>.lip</code> pipelines (<a href="/architecture/">ADR-0001</a>, <a href="/architecture/">ADR-0008</a>).
+          Check <code>~195-210 WPM</code> studio pacing, two-register Stargate pronunciation, neutral cutout edges over flipped zone plates, and <code>7</code> Armory Kit consistency.
         </p>
       </div>
 
-      <div class="card accent-top col-4">
+      <div class="feedback-card">
         <div class="card-header">
-          <h3>Tech vs. Allies Dilemma</h3>
-          <span class="badge valid">No XP Grind</span>
+          <h3>3. Gameplay Pacing &amp; IDD 5200</h3>
+          <span class="badge valid">Gameplay &amp; RPG</span>
         </div>
         <p class="plain-only">
-          There are no immersion-breaking "Level 5 Colonel" stat bars. Progression comes from hard choices: strip alien tech for SGC Armory upgrades or leave it behind to earn off-world allies for the Finale rescue.
+          Test the dual-pane conversation layout, penalty-free lore inquiry hubs, and 75-90 minute 3+3 POI blueprint. Does stepping between 2D conversation and Arma 3 squad firefights feel snappy rather than bogged down in menus?
         </p>
         <p class="tech-only">
-          Every <strong>Alien Artifact</strong> resolves into either an <strong>SGC Research Unlock</strong> (Armory gear bound strictly to the <strong>Season Core Modpack</strong>) or an <strong>Off-World Alliance</strong> flag committed at <strong>Episode Debrief</strong>.
+          Critique <code>IDD 5200</code> gaze dimming (<code>IDC 5206/5207</code>), sequential stepping, <strong>Field Banter</strong> separation, and <code>fn_combatFeel.sqf</code> accessibility targets.
         </p>
       </div>
-    </div>
-  </section>
 
-  <section class="section">
-    <div class="section-header">
-      <div>
-        <span class="eyebrow">Ecosystem Structure</span>
-        <h2>Three-Repository Architecture</h2>
-      </div>
-      <span class="badge estate">ADR-0005</span>
-    </div>
-
-    <div class="grid-12">
-      <div class="card col-4">
+      <div class="feedback-card">
         <div class="card-header">
-          <h3>1. arma3-sg2-story</h3>
-          <span class="badge estate">Upstream Writers' Room</span>
+          <h3>4. Canon Hook &amp; Watch-Along</h3>
+          <span class="badge estate">Episodes &amp; Watch-Along</span>
         </div>
         <p class="plain-only">
-          Pure creative workspace containing the Season 1 outline, Character &amp; <strong>Voice Bible</strong> specs, Stargate canon timeline checks, and branching conversation scripts. Playable in text before opening Arma.
+          Does launching SG-2 two weeks after <em>The Enemy Within</em>, swapping Sterling for Talia in Episode 1, and intertwining 3 canon crossovers with a spoiler-free <em>SG-1</em> Season 1 watch-along make you want to play each monthly drop?
         </p>
         <p class="tech-only">
-          Owns <code>CHARACTER-BIBLE.md</code>, <code>VOICE-BIBLE.md</code>, <code>SEASON-1-BIBLE.md</code>, TypeScript <strong>Dialogue Graphs</strong>, and <code>LORE-VALIDATOR</code> gates. Reads <code>../arma3-sg2-mod/docs/mod-catalog.json</code> read-only during scouting and exports <code>epXX-manifest.json</code>.
+          Verify Act 1 spoiler hygiene across <code>ep00</code>..<code>ep02</code> trailhead, redacted <code>EP03..EP10</code> scope rotation, and 22-episode <em>SG-1</em> watch-along interval pacing.
         </p>
       </div>
-
-      <div class="card col-4">
-        <div class="card-header">
-          <h3>2. arma3-sg2-mod</h3>
-          <span class="badge active">Technical Compiler</span>
-        </div>
-        <p class="plain-only">
-          Turns approved story scripts into playable Arma 3 missions, vets Workshop dependencies through the <strong>Approved Mod Catalog</strong>, synthesizes provider-agnostic character voices or curated R2 studio audio, and wires the 3D SGC base and alien maps.
-        </p>
-        <p class="tech-only">
-          Consumes <code>../arma3-sg2-story</code> read-only and owns the authoritative <strong>Approved Mod Catalog</strong> (<code>docs/mod-catalog.json</code>). Compiles <strong>Episode Manifests</strong> into disposable <code>.sqf</code>/<code>.hpp</code> scripts and SHA-256 cached TTS / <code>curatedAudioSha256</code> <code>.ogg</code> audio against <strong>Thin Spatial Maps</strong> (<code>mission.sqm</code>).
-        </p>
-      </div>
-
-      <div class="card col-4">
-        <div class="card-header">
-          <h3>3. arma3-sg2-portal</h3>
-          <span class="badge valid">This Review Site</span>
-        </div>
-        <p class="plain-only">
-          Static review portal deployed on Cloudflare Workers Static Assets with R2 <strong>Media Asset Vault</strong> artwork so friends, writers, and Arma 3 players can read the pitch, critique character arcs, and preview Episode concepts before full production.
-        </p>
-        <p class="tech-only">
-          Static Astro site on Cloudflare Workers Static Assets themed per <code>STYLE_GUIDE.md</code>, mirroring <code>CONTEXT.md</code> and <code>docs/adr/*.md</code> byte-for-byte with R2 <strong>Media Asset Vault</strong> hydration (<code>portal-asset-lock.json</code>) and dual-mode <code>.plain-only</code> / <code>.tech-only</code> parity.
-        </p>
-      </div>
-    </div>
-
-    <div class="callout warning">
-      <div class="callout-title">Feedback Requested From Early Reviewers</div>
-      <p>
-        Before we lock in Episode 1 dialogue and build the first Arma 3 Eden map, please review <a href="/characters/">SG-2 Characters</a> and <a href="/episodes/">Season 1 &amp; Episodes</a>. Does the Episode 1 abduction of <strong>Dr. Julian "Jules" Sterling</strong>, <strong>Talia's</strong> oath to join SG-2, and the 4-mothership to 2-mothership tie-in with <em>Within the Serpent's Grasp</em> hit the right <em>SG-1</em> tone?
-      </p>
     </div>
 
     <div class="btn-row">
-      <a class="btn" href="/characters/">Inspect SG-2 Character Dossiers &rarr;</a>
-      <a class="btn outline" href="/episodes/">Read Ep 0-10 &amp; Season 1 &rarr;</a>
-      <a class="btn outline" href="/architecture/">Inspect Technical ADRs &rarr;</a>
+      <a class="btn" href="/characters/">Inspect Characters &amp; Voice Auditions &rarr;</a>
+      <a class="btn outline" href="/gameplay/">Test Dual-Pane IDD 5200 &amp; Gameplay &rarr;</a>
+      <a class="btn outline" href="/episodes/">Read Act 1 &amp; SG-1 Watch-Along &rarr;</a>
+      <a class="btn outline" href="/architecture/">Inspect 11 ADRs &amp; Pipeline &rarr;</a>
     </div>
   </section>
 
   <script is:inline>
     (function() {
       document.addEventListener('DOMContentLoaded', function() {
-        var state = { talia: true, hale: true };
-
-        var simRoot = document.getElementById('sg2-dialogue-sim');
-        var portraits = {
-          mercer: simRoot ? (simRoot.getAttribute('data-portrait-mercer') || '') : '',
-          talia: simRoot ? (simRoot.getAttribute('data-portrait-talia') || '') : '',
-          hale: simRoot ? (simRoot.getAttribute('data-portrait-hale') || '') : '',
-          boone: simRoot ? (simRoot.getAttribute('data-portrait-boone') || '') : ''
-        };
-
-        var toggleTalia = document.getElementById('toggle-talia-btn');
-        var toggleHale = document.getElementById('toggle-hale-btn');
-        var choiceTalia = document.getElementById('choice-talia');
-        var choiceHale = document.getElementById('choice-hale');
-        var choiceFallback = document.getElementById('choice-fallback');
-        var choiceMercer = document.getElementById('choice-mercer');
-
-        var portraitImg = document.getElementById('sim-portrait-img');
-        var speakerTag = document.getElementById('sim-speaker-tag');
-        var voiceMeta = document.getElementById('sim-voice-meta');
-        var activeLine = document.getElementById('sim-active-line');
-        var statusPlain = document.getElementById('sim-status-plain');
-        var statusTech = document.getElementById('sim-status-tech');
-        var outcomePlain = document.getElementById('sim-outcome-plain');
-        var outcomeTech = document.getElementById('sim-outcome-tech');
-
-        function syncAvailability() {
-          if (toggleTalia) {
-            toggleTalia.setAttribute('data-state', state.talia ? 'conscious' : 'incapacitated');
-            toggleTalia.textContent = state.talia
-              ? 'TALIA OF ABYDOS: CONSCIOUS & NEARBY'
-              : 'TALIA OF ABYDOS: INCAPACITATED';
-          }
-          if (toggleHale) {
-            toggleHale.setAttribute('data-state', state.hale ? 'conscious' : 'incapacitated');
-            toggleHale.textContent = state.hale
-              ? 'CAPT. SIMON HALE: CONSCIOUS & NEARBY'
-              : 'CAPT. SIMON HALE: INCAPACITATED';
-          }
-          if (choiceTalia) choiceTalia.disabled = !state.talia;
-          if (choiceHale) choiceHale.disabled = !state.hale;
-
-          if (statusPlain && statusTech) {
-            if (state.talia && state.hale) {
-              statusPlain.textContent =
-                'BOTH SPECIALISTS CONSCIOUS: Talia glyph translation and Hale silent harmonic bypass are unlocked.';
-              statusTech.textContent =
-                'GRAPH PREDICATES: specialist:"talia"=TRUE | specialist:"hale"=TRUE | fallback:C4_BREACH=READY.';
-            } else if (!state.talia && !state.hale) {
-              statusPlain.textContent =
-                'SPECIALISTS INCAPACITATED: Both interjections locked out. Brute-Force Fallback (C4 Breach) prevents mission soft-lock.';
-              statusTech.textContent =
-                'GRAPH PREDICATES: specialist:"talia"=FALSE | specialist:"hale"=FALSE -> BRUTE-FORCE FALLBACK ACTIVE.';
-            } else if (!state.hale) {
-              statusPlain.textContent =
-                'HALE INCAPACITATED: Silent vault bypass unavailable. Use Talia for intel or breach via C4 Brute-Force Fallback.';
-              statusTech.textContent =
-                'GRAPH PREDICATES: specialist:"talia"=TRUE | specialist:"hale"=FALSE -> FALLBACK REQUIRED FOR VAULT ENTRY.';
-            } else {
-              statusPlain.textContent =
-                'TALIA INCAPACITATED: Glyph warning translation skipped. Hale can still execute silent vault bypass.';
-              statusTech.textContent =
-                'GRAPH PREDICATES: specialist:"talia"=FALSE | specialist:"hale"=TRUE | fallback:C4_BREACH=READY.';
-            }
-          }
-        }
-
-        function setScene(opts) {
-          if (portraitImg) {
-            portraitImg.setAttribute('src', opts.img);
-            portraitImg.setAttribute('alt', opts.speaker);
-          }
-          if (speakerTag) speakerTag.textContent = opts.speaker;
-          if (voiceMeta) voiceMeta.textContent = opts.meta;
-          if (activeLine) activeLine.textContent = opts.line;
-          if (outcomePlain) outcomePlain.textContent = opts.plain;
-          if (outcomeTech) outcomeTech.textContent = opts.tech;
-        }
-
-        if (toggleTalia) {
-          toggleTalia.addEventListener('click', function() {
-            state.talia = !state.talia;
-            syncAvailability();
-          });
-        }
-
-        if (toggleHale) {
-          toggleHale.addEventListener('click', function() {
-            state.hale = !state.hale;
-            syncAvailability();
-          });
-        }
-
-        if (choiceTalia) {
-          choiceTalia.addEventListener('click', function() {
-            setScene({
-              img: portraits.talia,
-              speaker: 'TALIA OF ABYDOS · SG2-04',
-              meta: 'VP_TALIA · SPECIALIST INTERJECTION',
-              line: '"Major, this cartouche is not Khnum\'s seal. It bears Dr. Sterling\'s personal USAF cipher scratched beneath the third glyph: P3X-412, and a warning of false ring coordinates."',
-              plain: 'OUTCOME: Talia decodes Jules Sterling\'s hidden breadcrumb before the lock is touched, updating Episode 2 coordinates.',
-              tech: 'MUTATION: missionNamespace stages flag_ep1_sterling_cipher=true; portrait swaps to portrait_talia.paa; audio resolves vp_talia TTS cache or curatedAudioSha256 R2 vault override.'
+        var filterButtons = document.querySelectorAll('[data-repo-filter]');
+        var items = document.querySelectorAll('[data-repo-item]');
+        filterButtons.forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            var target = btn.getAttribute('data-repo-filter');
+            filterButtons.forEach(function(b) {
+              b.classList.toggle('active', b === btn);
+            });
+            items.forEach(function(el) {
+              var repo = el.getAttribute('data-repo-item');
+              el.classList.toggle('is-hidden', target !== 'all' && repo !== target);
             });
           });
-        }
-
-        if (choiceHale) {
-          choiceHale.addEventListener('click', function() {
-            setScene({
-              img: portraits.hale,
-              speaker: 'CAPT. SIMON HALE · SG2-03',
-              meta: 'VP_HALE · SILENT CRYSTAL BYPASS',
-              line: '"Base-8 Goa\'uld phase lattice, off by twelve Hertz on the third harmonic. Honestly, their lack of symmetry is insulting. Give me fourteen seconds... silent release complete."',
-              plain: 'OUTCOME: Vault opens with zero gunfire or Garrison Alert, preserving stealth while SG-2 decides whether to seize or leave the Phase Resonator.',
-              tech: 'MUTATION: missionNamespace stages flag_ep1_silent_vault=true; suppresses garrison_alert wave spawner in mission.sqm; vp_hale Voice Profile plays .ogg.'
-            });
-          });
-        }
-
-        if (choiceFallback) {
-          choiceFallback.addEventListener('click', function() {
-            setScene({
-              img: portraits.boone,
-              speaker: 'MCPO MARCUS "MAC" BOONE · SG2-02',
-              meta: 'VP_BOONE · BRUTE-FORCE FALLBACK',
-              line: '"Charges set. Plug your ears and watch the shaft behind us. The moment this Naquadah slab blows, every Jaffa patrol in the quarry is going to come ringing down our necks."',
-              plain: 'OUTCOME: Vault blows open cleanly so the mission never soft-locks, but triggers a Garrison Alert with Jaffa ring reinforcements.',
-              tech: 'FALLBACK EXECUTED: missionNamespace stages flag_ep1_garrison_alert=true and triggers opfor ring reinforcement script on quarry AO.'
-            });
-          });
-        }
-
-        if (choiceMercer) {
-          choiceMercer.addEventListener('click', function() {
-            setScene({
-              img: portraits.mercer,
-              speaker: 'MAJ. CAL MERCER · SG2-01',
-              meta: 'VP_MERCER · SARDONIC LANE',
-              line: '"So the gold-plated space god left the keys under the doormat. In English, Hale: do I need to stand back or are we actually opening this thing before sunset?"',
-              plain: 'TONE BRANCH: Mercer\'s dry 1990s sarcasm triggers literalist deadpan responses from Hale and Talia while keeping team morale grounded.',
-              tech: 'LANE TELEMETRY: Dialogue Graph records tone="sardonic"; provider-agnostic Voice Profile sha256(voiceProfile + lineText + toneInstruction) or optional curatedAudioSha256 R2 override resolves .ogg.'
-            });
-          });
-        }
-
-        syncAvailability();
+        });
       });
     })();
   </script>
