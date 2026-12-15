@@ -118,27 +118,27 @@ const archetypes = [
     <span class="eyebrow">IDD 5200 Portrait Dialogue · Field Banter · Combat Feel · ADR-0011</span>
     <h1>Interactive RPG Dialogue, Squad Combat &amp; SGC Hub Flow</h1>
     <p class="lede plain-only">
-      Test our live <strong>Dual-Pane Portrait Dialogue</strong> layout from Episode 0's Infirmary review, explore how non-blocking <strong>Field Banter</strong> keeps firefights moving, and see how Arma 3's tactical gunplay pairs with classic <em>Fallout 1/2</em> and <em>Mass Effect</em> RPG reactivity.
+      Play the live, fully voice-acted <strong>EP00: Prologue - The Second Chance</strong> <strong>Dual-Pane Portrait Dialogue</strong> slice below, explore how non-blocking <strong>Field Banter</strong> keeps firefights moving, and see how Arma 3's tactical gunplay pairs with classic <em>Fallout 1/2</em> and <em>Mass Effect</em> RPG reactivity.
     </p>
     <p class="lede tech-only">
-      Runtime specification for Gaze-Aware Dual-Pane <code>IDD 5200</code> (<code>SG2_PortraitDialogue</code>), <code>ADR-0011</code> Dialogue Graph rules, <code>fn_combatFeel.sqf</code> (<code>B-007</code>) tactical postures, the 40-crew 3D <strong>SGC Hub</strong> (<code>ADR-0002</code>), and <code>3+3 POI</code> episodic pacing.
+      Runtime specification and live browser simulator for Gaze-Aware Dual-Pane <code>IDD 5200</code> (<code>SG2_PortraitDialogue</code>), <code>ADR-0011</code> Dialogue Graph rules, <code>fn_combatFeel.sqf</code> (<code>B-007</code>) tactical postures, the 40-crew 3D <strong>SGC Hub</strong> (<code>ADR-0002</code>), and <code>3+3 POI</code> episodic pacing.
     </p>
   </section>
 
   <section class="section">
     <div class="section-header">
       <div>
-        <span class="eyebrow">Interactive Preview · EP00 Infirmary Review</span>
+        <span class="eyebrow">Live Embedded Slice · EP00: Prologue - The Second Chance</span>
         <h2>Gaze-Aware Dual-Pane Portrait Dialogue (IDD 5200)</h2>
       </div>
-      <span class="badge valid">IDC 5201 + 5205 · Live Demo</span>
+      <span class="badge valid">40 Nodes · 58 Studio Lines · Live Audio</span>
     </div>
 
     <p class="plain-only">
-      Step through Dr. Janet Fraiser's Episode 0 Infirmary check-in below. Notice how the active speaker stays brightly lit while the listening partner dims subtly, how the two <code>1:1</code> portraits face across the room eye-to-eye, and how exploring the 3-file <strong>Inquiry Hub</strong> stays completely penalty-free before Mercer chooses his 3-lane reply.
+      Click <strong>Start Voiced EP00 Prologue</strong> below to play all 6 Cheyenne Mountain stations from General Hammond's PA intercom summons through the Armory, Control Room, MALP Bay, Infirmary <strong>Inquiry Hub</strong>, and 8-leader Briefing Room seminar, finishing with the Observation Window Event Horizon cold-open into the Season 1 Opening Credits.
     </p>
     <p class="tech-only">
-      Embed slot <code>[data-sg2-conversation-slot="idd-5200"]</code> mirrors <code>SG2_PortraitDialogue</code>: Left <code>IDC 5201</code> + Right <code>IDC 5205</code> <code>1:1</code> portraits over <code>IDC 5208</code> <code>16:9</code> scene backdrop, <code>IDC 5206</code>/<code>5207</code> active-speaker dimmers, sequential single-line <code>IDC 5203</code> stepping (<code>playSoundUI</code>/<code>stopSound</code>), <code>IDC 5204</code> specialist bar, <code>IDC 5210..5215</code> choices, and cross-zone 3D walk handoffs when <code>nextNode.zoneId !== currentNode.zoneId</code>.
+      Live <code>[data-sg2-conversation-slot="idd-5200"]</code> simulator backed by <code>src/lib/ep00-dialogue.ts</code> and <code>src/data/ep00-dialogue-bundle.json</code> (40 nodes, 58 R2-streamed <code>/vault-media/voice/ep00/*.wav</code> lines): Left <code>IDC 5201</code> + Right <code>IDC 5205</code> eye-line panes, <code>IDC 5206</code>/<code>5207</code> dimmers, real-time Web Audio <code>sgc_intercom</code> DSP, skippable <code>inquiry_hub</code> loops, cross-zone 3D walk cards, and <code>IDC 5208</code> zoom into <code>intro_s01_sterling.mp4</code>.
     </p>
 
     <ConversationEmbed />

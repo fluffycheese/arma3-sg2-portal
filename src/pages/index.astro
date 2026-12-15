@@ -33,7 +33,13 @@ const progressColumns = [
         repo: "arma3-sg2-portal",
         title: "Opening Credits 1080p Master",
         plain: "Clean textless 60-second 1997-style Stargate opening sequence synced frame-for-frame to the orchestral theme above.",
-        tech: "B-006 intro_s01_sterling.mp4 (38.36 MiB) pinned in 61-entry portal-asset-lock.json and Worker R2 Range-streamed."
+        tech: "B-006 intro_s01_sterling.mp4 (38.36 MiB) pinned in 124-entry portal-asset-lock.json and Worker R2 Range-streamed."
+      },
+      {
+        repo: "arma3-sg2-portal",
+        title: "Live Voiced EP00 IDD 5200 Simulator",
+        plain: "Playable browser simulator for all 6 Cheyenne Mountain stations, 58 studio voice lines, and the Event Horizon cold-open live now on /gameplay/.",
+        tech: "src/components/ConversationEmbed.astro + src/lib/ep00-dialogue.ts (40 nodes, 58 /vault-media/voice/ep00/*.wav streams, Web Audio sgc_intercom DSP)."
       }
     ]
   },
@@ -44,9 +50,9 @@ const progressColumns = [
     items: [
       {
         repo: "arma3-sg2-mod",
-        title: "Dual-Pane IDD 5200 & Browser Preview",
-        plain: "Eye-to-eye 2D character conversation window with active-speaker dimming and sequential voice playback under review.",
-        tech: "portrait_dialogue.hpp (IDD 5200), fn_portraitDialogue.sqf, and src/preview/dialogue-preview-server.ts embed integration."
+        title: "Dual-Pane IDD 5200 & EP00 In-Game SQF",
+        plain: "Browser simulator is live on /gameplay/ with all 58 EP00 voice lines while in-engine Arma 3 SQF/HPP polish continues.",
+        tech: "portrait_dialogue.hpp (IDD 5200) and fn_portraitDialogue.sqf aligning in-engine playSoundUI parity with the live /gameplay/ EP00 simulator."
       },
       {
         repo: "arma3-sg2-mod",
@@ -87,9 +93,9 @@ const progressColumns = [
       },
       {
         repo: "arma3-sg2-portal",
-        title: "Live IDD 5200 Widget Embed",
-        plain: "Plugging the full interactive browser conversation player directly into the Gameplay page for hands-on Act 1 critique.",
-        tech: "Drop-in replacement inside [data-sg2-conversation-slot=\"idd-5200\"] hydrated from Worker /vault-media/*."
+        title: "EP01 Interactive IDD 5200 Slice",
+        plain: "Expanding the live /gameplay/ conversation simulator to preview Episode 1's Abydos opening once ep01 voice curation wraps.",
+        tech: "Spoiler-firewalled ep01 preview slice inside [data-sg2-conversation-slot=\"idd-5200\"] hydrated from Worker /vault-media/*."
       },
       {
         repo: "arma3-sg2-story",
@@ -280,13 +286,13 @@ const progressColumns = [
       <div class="feedback-card">
         <div class="card-header">
           <h3>3. Gameplay Pacing &amp; IDD 5200</h3>
-          <span class="badge valid">Gameplay &amp; RPG</span>
+          <span class="badge valid">Live EP00 Simulator</span>
         </div>
         <p class="plain-only">
-          Test the dual-pane conversation layout, penalty-free lore inquiry hubs, and 75-90 minute 3+3 POI blueprint. Does stepping between 2D conversation and Arma 3 squad firefights feel snappy rather than bogged down in menus?
+          Play the voiced 40-node / 58-line <strong>EP00</strong> simulator live right now on <code>/gameplay/</code>, explore the penalty-free Infirmary and Briefing Room inquiry hubs, and tell us if stepping between 2D conversation and 3D base walks feels snappy.
         </p>
         <p class="tech-only">
-          Critique <code>IDD 5200</code> gaze dimming (<code>IDC 5206/5207</code>), sequential stepping, <strong>Field Banter</strong> separation, and <code>fn_combatFeel.sqf</code> accessibility targets.
+          Critique the live <code>EP00</code> <code>IDD 5200</code> simulator on <code>/gameplay/</code> (<code>IDC 5206/5207</code> gaze dimming, Web Audio <code>sgc_intercom</code> DSP, quiet <code>inquiry_hub</code> returns, and <code>IDC 5208</code> cold-open transition) alongside <code>fn_combatFeel.sqf</code> targets.
         </p>
       </div>
 
@@ -305,8 +311,8 @@ const progressColumns = [
     </div>
 
     <div class="btn-row">
-      <a class="btn" href="/characters/">Inspect Characters &amp; Voice Auditions &rarr;</a>
-      <a class="btn outline" href="/gameplay/">Test Dual-Pane IDD 5200 &amp; Gameplay &rarr;</a>
+      <a class="btn" href="/gameplay/#sg2-idd5200-embed">Launch Voiced EP00 Simulator &rarr;</a>
+      <a class="btn outline" href="/characters/">Inspect Characters &amp; Voice Auditions &rarr;</a>
       <a class="btn outline" href="/episodes/">Read Act 1 &amp; SG-1 Watch-Along &rarr;</a>
       <a class="btn outline" href="/architecture/">Inspect 11 ADRs &amp; Pipeline &rarr;</a>
     </div>
