@@ -1,6 +1,6 @@
 # Stargate SG-2 Mod Portal Visual Style Guide (`STYLE_GUIDE.md`)
 
-This document is the authoritative visual specification for `arma3-sg2-portal` (`https://sg2.fluffycheese.co.uk`). It establishes a bespoke **SGC Tactical Bunker & Event Horizon Sci-Fi** design system inspired by *Arma 3 Contact / SOG Prairie Fire* tactical briefings, Cheyenne Mountain Level 28 CRT terminals, and *Fallout 1/2* 2D Portrait Dialogue monitors.
+This document is the authoritative visual specification for `arma3-sg2-portal` (`https://sg2.fluffycheese.co.uk`). It establishes a bespoke **SGC Tactical Bunker & Event Horizon Sci-Fi** design system inspired by *Arma 3 Contact / SOG Prairie Fire* tactical briefings, Cheyenne Mountain Level 28 CRT terminals, and *Fallout 1/2* 2D **Portrait Dialogue** monitors.
 
 ---
 
@@ -37,33 +37,31 @@ This document is the authoritative visual specification for `arma3-sg2-portal` (
 ## 3. Typography
 
 - **Headings & Tactical HUD Labels:** `'Rajdhani', system-ui, sans-serif` (weights `500`, `600`, `700`; uppercase tracking on eyebrows, KPI labels, and telemetry bars).
-- **Body & Dossier Copy:** `'Jost', system-ui, sans-serif` (clean, legible long-form pitch and Character Bible reading).
-- **Technical Identifiers & Telemetry:** `'JetBrains Mono', ui-monospace, monospace` (Voice Profiles `vp_*`, World State Flags `flag_*`, SQF/HPP tokens, SHA-256 cache formulas).
+- **Body & Dossier Copy:** `'Jost', system-ui, sans-serif` (clean, legible long-form **Creative & Design** reading).
+- **Technical Identifiers & Telemetry:** `'JetBrains Mono', ui-monospace, monospace` (Voice Profiles `vp_*`, Visual Profiles `vis_*`, World State Flags `flag_*`, SQF/HPP `IDD`/`IDC` tokens, SHA-256 cache formulas).
 
 ---
 
-## 4. Layout Geometry, Anti-Snowflake CSS & Dual-Mode Rules
+## 4. Layout Geometry, Anti-Snowflake CSS & Dual-Mode Primitives
 
-1. **Zero Rounded Corners (`border-radius: 0`):** Every card, button, badge, portrait frame, toggle, input, and table cell strictly enforces `border-radius: 0`.
-2. **Canonical CSS Primitives Only:** All classes used in `src/pages/*.astro` and `src/layouts/BaseLayout.astro` must be defined in `src/styles/global.css` (`.hero-showcase`, `.mod-telemetry-bar`, `.kpi-row`, `.grid-12`, `.card`, `.portrait-img-wrap`, `.campaign-banner`, `.dialogue-sim`, `.badge`, `.callout`, `.table-wrap`, `.btn`). Page-scoped `<style>` blocks inside `src/pages/*.astro` are forbidden.
-3. **Dual-Mode Audience Parity:** Every page maintains balanced **Story & Player Pitch** (`.plain-only`) and **Technical & Mod Architecture** (`.tech-only`) views controlled by `html[data-view-mode]`.
-4. **Zero Em-Dashes:** Never use Unicode U+2014 or HTML em-dash entities anywhere in copy, titles, CSS comments, or code.
+1. **Zero Rounded Corners (`border-radius: 0`):** Every card, button, badge, portrait frame, toggle, media player, input, and table cell strictly enforces `border-radius: 0`.
+2. **Canonical CSS Primitives & Shared Components Only:** All classes used in `src/pages/*.astro`, `src/layouts/BaseLayout.astro`, and `src/components/*.astro` must be defined in `src/styles/global.css` (`.hero-showcase`, `.mod-telemetry-bar`, `.kpi-row`, `.grid-12`, `.card`, `.portrait-img-wrap`, `.campaign-banner`, `.dialogue-sim`, `.badge`, `.callout`, `.table-wrap`, `.btn`, plus shared components such as `<ConversationEmbed />`). Page-scoped and component-scoped `<style>` blocks are forbidden.
+3. **Dual-Mode Audience Parity (`Creative & Design` vs. `Engine & Pipeline`):** Every page maintains balanced **Creative & Design** (`.plain-only`) and **Engine & Pipeline** (`.tech-only`) views controlled by `html[data-view-mode]`.
+4. **Showcase Visual & Media Primitives (`ADR-0009`..`ADR-0011`, `B-012`, `IDD 5200`):**
+   - **`16:9` Opening Credits Player & Toggleable `B-012` HTML/CSS Overlay:** Renders the clean textless `intro_s01_sterling.mp4` sequence in a `16:9` bunker bezel with synchronized HTML/CSS 1997 TV credits cues (`"Starring"` **Season Core Modpack**, `"Guest Starring"` **Episode Add-On Modpack**, lower-ramp `STARGATE SG-2` + Episode title) that reviewers can toggle on or off without baking text into video binaries.
+   - **2-Layer Neutral-Lit `1:1` Cutouts + Flippable Zone Backdrops (`backdropFlip`):** Composites neutral-lit transparent `1:1` PNG character cutouts (`portraits/portrait_*.png`) over swappable `1:1` zone backdrops (`backdrops/portrait/*.png`) with optional CSS horizontal mirroring (`backdropFlip`) on the backdrop layer only (never flipping asymmetrical character uniforms).
+   - **`2:3` Full-Body Standing Sheets + Wardrobe Kit Chips:** Presents `2:3` transparent standing reference sheets (`character_refs/fullbody_*.png`) paired with interactive wardrobe kit selector chips reflecting the **7 Armory Kits** (`On-Base Blue`, `Temperate Dark Flat Green`, etc.).
+   - **`.wav` Audition Player:** Compact tactical bunker audio transport streaming locked R2 `voice_audio` and `music_track` previews via `/vault-media/*` with timecode readouts and zero rounded controls.
+   - **Gaze-Aware Dual-Pane `IDD 5200` `<ConversationEmbed />` Frame:** Mirrors the Arma 3 `SG2_PortraitDialogue` dialog (`IDD 5200`) with `IDC 5201` (Left `1:1` Portrait) and `IDC 5205` (Right `1:1` Portrait) framed side-by-side over the scene plate (`IDC 5208`), paired with `IDC 5206` / `IDC 5207` active-speaker gaze dimmers, single-line `IDC 5203` sequential stepping, and `IDC 5210..5215` branching choices (`sardonic`, `diplomatic`, `pragmatic`, `inquiry_hub`) beneath.
+5. **Zero Em-Dashes:** Never use Unicode U+2014 or HTML em-dash entities anywhere in copy, titles, CSS comments, or code.
 
 ---
 
-## 5. R2 Media Asset Vault Showcase Pack (`portal-asset-lock.json` -> `public/vault/`)
+## 5. Hybrid R2 Media Asset Vault Tiers (`portal-asset-lock.json`)
 
-Zero binary images are committed to Git (per [`ADR-0008`](docs/adr/0008-external-media-asset-vault-and-hybrid-voice-overrides.md)). All 10 showcase assets are SHA-256 pinned in [`portal-asset-lock.json`](portal-asset-lock.json), hydrated on demand from the Cloudflare R2 **Media Asset Vault** (`sg2-media-vault`) via `npm run assets:sync` into gitignored `public/vault/{backdrops,portraits}/*`, and backed by an offline tactical placeholder fallback when building without R2 credentials:
+Zero binary media files are committed to Git (per [`ADR-0008`](docs/adr/0008-external-media-asset-vault-and-hybrid-voice-overrides.md)). [`portal-asset-lock.json`](portal-asset-lock.json) pins **`61` spoiler-safe assets** from the Cloudflare R2 **Media Asset Vault** (`sg2-media-vault`) under the Act 1 Spoiler Firewall (excluding `intro_s01_talia`, `sgc_gate_hero_talia`, `vp_khnum_ref`, `khnum_shipyard`, and `ep04..ep10` scene vistas), split across two delivery tiers:
 
-| Lock Key / R2 Key (`public/vault/...`) | Aspect | Placement |
-| :--- | :--- | :--- |
-| `backdrops/hero_gate_room.png` | 16:9 | Primary SGC Gate Room hero showcase on `/` (`src/pages/index.astro`) |
-| `backdrops/ep01_abydos_quarry.png` | 16:9 | Episode 1 "The Cartouche Quarry" walkthrough banner (`/episodes/`) |
-| `backdrops/khnum_shipyard.png` | 16:9 | Lord Khnum & P9X-777 4-to-2 Mothership Finale banner (`/episodes/`) |
-| `portraits/portrait_mercer.jpg` | 1:1 | Cal Mercer Character Dossier (`/characters/`) & Dialogue Simulator (`/`) |
-| `portraits/portrait_sterling.jpg` | 1:1 | Dr. Julian "Jules" Sterling Character Dossier (`/characters/`) |
-| `portraits/portrait_talia.jpg` | 1:1 | Talia of Abydos Character Dossier (`/characters/`) & Dialogue Simulator (`/`) |
-| `portraits/portrait_hale.jpg` | 1:1 | Capt. Simon Hale Character Dossier (`/characters/`) & Dialogue Simulator (`/`) |
-| `portraits/portrait_boone.jpg` | 1:1 | Master Chief Mac Boone Character Dossier (`/characters/`) & Dialogue Simulator (`/`) |
-| `portraits/portrait_hammond.jpg` | 1:1 | Maj. Gen. George S. Hammond SGC Hub Dossier (`/characters/`) |
-| `portraits/portrait_fraiser.jpg` | 1:1 | Dr. Janet Fraiser SGC Hub Dossier (`/characters/`) |
+| Tier & R2 Prefix | Entry Count & Format | Delivery Path | Portal Placement |
+| :--- | :--- | :--- | :--- |
+| **Static Images `< 24 MiB`** (`portraits/`, `character_refs/`, `backdrops/portrait/`, `backdrops/scenes/`, `backdrops/intro/`) | PNG cutouts (`1:1` portraits, `2:3` full-body), `1:1` SGC zone backdrops, `16:9` Act 1 scene & intro stills | Hydrated via `npm run assets:sync` into gitignored `public/vault/*` (with offline tactical placeholders when `.env` is absent) | Hero stills (`/`), 2-layer character dossiers & `2:3` kit previews (`/characters/`), `<ConversationEmbed />` panes (`/gameplay/`), Act 1 trailhead banners (`/episodes/`) |
+| **Worker-Streamed Media** (`video/`, `music/`, `voice/ep00/`, `voice/auditions/`) | `video_clip` (`intro_s01_sterling.mp4`, `38.36 MiB`), `music_track` (`theme_sg2_opening.mp3`), `voice_audio` (`.wav` auditions & `ep00` lines) | Served from R2 binding `MEDIA_VAULT` by [`src/worker.ts`](src/worker.ts) at `/vault-media/*` with HTTP `206 Range` seeking & `X-Robots-Tag: noindex` | `16:9` Opening Credits player + `B-012` overlay (`/`), `.wav` audition player (`/characters/`), voiced `ep00` **Portrait Dialogue** & **Field Banter** demos (`/gameplay/`) |
