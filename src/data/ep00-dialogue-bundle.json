@@ -1,0 +1,1786 @@
+{
+  "episodeId": "ep00",
+  "manifest": {
+    "schemaVersion": "1.0.0",
+    "episodeId": "ep00",
+    "title": "Prologue: The Second Chance",
+    "canonAnchor": "Roughly two to three weeks after Stargate SG-1 Season 1 Episode 3 (The Enemy Within); Kawalsky lost, four-person SG team directive active.",
+    "destination": "SGC Hub (Cheyenne Mountain)",
+    "protagonistUnitId": "sg2_mercer",
+    "modVerificationStatus": "core_only",
+    "workshopDependencies": {
+      "seasonCore": [
+        "cba_a3",
+        "stargate_workshop_core"
+      ],
+      "episodeAddon": []
+    },
+    "commitTrigger": "prologue_cold_open",
+    "voiceProfiles": {
+      "vp_mercer": {
+        "id": "vp_mercer",
+        "characterName": "Major Callum \"Cal\" Mercer",
+        "unitId": "sg2_mercer",
+        "role": "SG-2 Commanding Officer (USAF Special Tactics / CSAR)",
+        "castingTier": "regular",
+        "cultureVoiceId": "culture_sgc_usaf",
+        "ageRange": "38-44",
+        "gender": "male",
+        "timbre": "measured dry baritone",
+        "accent": "Mid-Atlantic / Western American",
+        "cadence": "alert dry deadpan",
+        "deliveryTraits": [
+          "dry understatement",
+          "calm tactical poise",
+          "anti-bureaucratic irony"
+        ],
+        "actorPrompt": "Affect: Late-30s American special-operations commander with a clear, dry mid-baritone, quick-witted understated wry humor, and zero narrator polish. Accent: Everyday Mid-Atlantic to Western American English with natural relaxed vowels. Cadence: Alert, brisk everyday conversational tempo (~195-210 WPM) with crisp natural flow, zero sluggishness, and a natural pitch drop at sentence ends. Diction: Casual contractions like don't, let's, and I'd with natural conversational phrasing and zero announcer stiffness. Studio: Dry close-mic recording on a pristine high-fidelity studio condenser microphone with crystal-clear full-range clarity, zero hiss, no room echo, radio static, or background music; speak casually like a real person in the room, never like a polished voice-over announcer.",
+        "openaiVoice": "cedar",
+        "elevenlabsVoiceId": "nNStecqvSG4ppEeXtuVl",
+        "persona": "Measured dry mid-baritone, Mid-Atlantic/Western American cadence, alert conversational deadpan inflection, calm under tactical pressure.",
+        "defaultTone": "Dry, grounded CSAR commander with deadpan understatement."
+      },
+      "vp_hammond": {
+        "id": "vp_hammond",
+        "characterName": "Major General George S. Hammond",
+        "unitId": "npc_hammond",
+        "role": "Stargate Command (SGC) Commander",
+        "castingTier": "regular",
+        "cultureVoiceId": "culture_sgc_usaf",
+        "ageRange": "58-64",
+        "gender": "male",
+        "timbre": "gentle soft-spoken older baritone",
+        "accent": "refined East Texas American",
+        "cadence": "calm unpretentious desk warmth",
+        "deliveryTraits": [
+          "polite institutional authority",
+          "measured diplomatic poise",
+          "exacting expectations"
+        ],
+        "actorPrompt": "Affect: Kind, soft-spoken 60-year-old civilian-sounding grandfatherly administrator talking quietly across a wooden office desk with understated human warmth, calm fatherly care, and zero machismo, zero bravado, and zero theatrical booming. Accent: Gentle, polite everyday East Texas vowel warmth with natural conversational ease, never a heavy drawl or gruff military bark. Cadence: Alert, natural everyday office conversation (~195-210 WPM) with relaxed breathing and unforced sincerity. Diction: Plainspoken conversational English, natural contractions, soft clean consonants, and zero gravelly rasp or announcer projection. Studio: Dry close-mic recording on a pristine high-fidelity studio condenser microphone with crystal-clear full-range clarity, zero hiss, no room echo, radio static, or background music; speak casually like a real person in the room, never like a polished voice-over announcer.",
+        "openaiVoice": "ash",
+        "elevenlabsVoiceId": "quJbpUH5igRtUztttjLt",
+        "persona": "Authoritative Texas command baritone, steady diplomatic gravity, crisp operational authority.",
+        "defaultTone": "Firm, fatherly yet exacting Air Force general."
+      },
+      "vp_sterling": {
+        "id": "vp_sterling",
+        "characterName": "Dr. Julian \"Jules\" Sterling",
+        "unitId": "sg2_sterling",
+        "role": "Civilian Near-Eastern Philologist (Original SG-2 Slot 4)",
+        "castingTier": "regular",
+        "cultureVoiceId": "culture_sgc_civilian_academic",
+        "ageRange": "35-42",
+        "gender": "male",
+        "timbre": "warm boyish light tenor",
+        "accent": "Northeast American academic",
+        "cadence": "fast eager conversational bounce",
+        "deliveryTraits": [
+          "precise scholarly diction",
+          "exasperated sighs at military slang",
+          "quiet resolve under pressure"
+        ],
+        "actorPrompt": "Affect: Excited, coffee-fueled 36-year-old field archaeologist and ancient-languages geek talking fast to a friend in a cluttered basement lab with warm boyish light-tenor energy, genuine human enthusiasm, and zero museum-narrator stiffness or pompous stage formality. Accent: Everyday educated Northeast American English with natural relaxed vowels and zero stuffy aristocratic affectation. Cadence: Fast, lively, spontaneous conversational tempo (~200-215 WPM) that tumbles eagerly into discoveries with natural quick breaths. Diction: Casual everyday contractions like don't, I've, that's, and isn't with warm human spontaneity and zero elocution-coach over-enunciation. Studio: Dry close-mic recording on a pristine high-fidelity studio condenser microphone with crystal-clear full-range clarity, zero hiss, no room echo, radio static, or background music; speak casually like a real person in the room, never like a polished voice-over announcer.",
+        "openaiVoice": "fable",
+        "elevenlabsVoiceId": "RBMgyiY9qGVegc31DuA0",
+        "persona": "Warm boyish Northeast American academic light tenor, fast eager conversational bounce, natural contractions, and genuine archaeological enthusiasm.",
+        "defaultTone": "Brisk, spontaneous, coffee-fueled archaeologist enthusiasm."
+      },
+      "vp_hale": {
+        "id": "vp_hale",
+        "characterName": "Captain Simon Hale",
+        "unitId": "sg2_hale",
+        "role": "Combat Engineer & Applied Naquadah Physicist",
+        "castingTier": "regular",
+        "cultureVoiceId": "culture_sgc_usaf",
+        "ageRange": "27-32",
+        "gender": "male",
+        "timbre": "crisp rapid tenor",
+        "accent": "flat analytical American",
+        "cadence": "clipped, hyper-precise",
+        "deliveryTraits": [
+          "exact numerical enunciation",
+          "literal interpretation of metaphors",
+          "audible irritation at asymmetry"
+        ],
+        "actorPrompt": "Affect: Late-20s applied physicist and electronics lab engineer with a bright, crisp tenor, dry literal detachment, and mild impatience toward sloppy measurements. Accent: Clean, flat everyday mid-continent American English with zero regional drawl and zero military bravado. Cadence: Fast, alert lab-bench tempo (~200-215 WPM) with quick matter-of-fact delivery and clipped transitions. Diction: Precise rapid numbers, crisp word endings, casual contractions, and blunt literal phrasing like a sleep-deprived grad-lab perfectionist. Studio: Dry close-mic recording on a pristine high-fidelity studio condenser microphone with crystal-clear full-range clarity, zero hiss, no room echo, radio static, or background music; speak casually like a real person in the room, never like a polished voice-over announcer.",
+        "openaiVoice": "echo",
+        "elevenlabsVoiceId": "3v71teRjgz8cDEajHEs7",
+        "persona": "Crisp, slightly rapid tenor, flatly analytical cadence, clipped precision on numbers and measurements, audible irritation at asymmetrical layouts.",
+        "defaultTone": "Rapid, exact, hyper-analytical lab engineer."
+      },
+      "vp_boone": {
+        "id": "vp_boone",
+        "characterName": "Master Chief Marcus \"Mac\" Boone",
+        "unitId": "sg2_boone",
+        "role": "Heavy Tactical & Recon Specialist (Retired DEVGRU)",
+        "castingTier": "regular",
+        "cultureVoiceId": "culture_sgc_usaf",
+        "ageRange": "46-52",
+        "gender": "male",
+        "timbre": "solid low-mid baritone with subtle lived-in texture",
+        "accent": "weathered American NCO",
+        "cadence": "alert economical tactical cadence",
+        "deliveryTraits": [
+          "dry gallows humor",
+          "quiet hyper-vigilant intensity",
+          "protective NCO edge"
+        ],
+        "actorPrompt": "Affect: Late-40s career Navy special-warfare senior NCO with a solid, grounded low-mid baritone, subtle lived-in texture (never exaggerated gravel or throat rasp), watchful protective edge, and dry gallows humor. Accent: Weathered coastal working-class American English. Cadence: Alert, brisk, no-nonsense tactical tempo (~195-210 WPM) with steady composure and zero movie-trailer booming. Diction: Clipped economical NCO phrasing, blunt brevity, and clean natural articulation without shouting. Studio: Dry close-mic recording on a pristine high-fidelity studio condenser microphone with crystal-clear full-range clarity, zero hiss, no room echo, radio static, or background music; speak casually like a real person in the room, never like a polished voice-over announcer.",
+        "openaiVoice": "onyx",
+        "elevenlabsVoiceId": "BHRX6SmS1WQBX9ZBq2Gp",
+        "persona": "Solid, grounded low-mid baritone with subtle lived-in texture, brisk tactical composure, and dry gallows humor that tightens during PTSD trigger moments.",
+        "defaultTone": "Grounded senior NCO composure with clipped brevity and dry gallows humor."
+      },
+      "vp_fraiser": {
+        "id": "vp_fraiser",
+        "characterName": "Dr. Janet Fraiser",
+        "unitId": "npc_fraiser",
+        "role": "SGC Chief Medical Officer",
+        "castingTier": "regular",
+        "cultureVoiceId": "culture_sgc_civilian_academic",
+        "ageRange": "32-38",
+        "gender": "female",
+        "timbre": "clear grounded alto",
+        "accent": "neutral North American",
+        "cadence": "direct, warm clinical poise",
+        "deliveryTraits": [
+          "bedside warmth",
+          "decisive medical authority",
+          "unflinching candor"
+        ],
+        "actorPrompt": "Affect: Mid-30s chief physician and emergency trauma doctor with a warm, grounded clear alto, real bedside empathy, and brisk no-nonsense protective authority, zero broadcast narrator stiffness. Accent: Everyday educated North American English with natural relaxed vowels. Cadence: Alert, brisk clinic conversational pace (~195-210 WPM) with direct unhedged turns and crisp natural rhythm. Diction: Plainspoken medical candor, natural everyday contractions, and warm human brevity without gravelly edge or theatrical drama. Studio: Dry close-mic recording on a pristine high-fidelity studio condenser microphone with crystal-clear full-range clarity, zero hiss, no room echo, radio static, or background music; speak casually like a real person in the room, never like a polished voice-over announcer.",
+        "openaiVoice": "nova",
+        "elevenlabsVoiceId": "jlqgXVX8dzOYS1eqG0KG",
+        "persona": "Clear, grounded clinical alto with warm authority, direct bedside candor, unshakeable medical resolve.",
+        "defaultTone": "Warm, decisive clinical candor."
+      }
+    },
+    "spatialEntities": {
+      "units": [
+        "sg2_mercer",
+        "sg2_boone",
+        "sg2_sterling",
+        "sg2_hale",
+        "npc_fraiser",
+        "npc_hammond"
+      ],
+      "zones": [
+        "zone_sgc_elevator",
+        "zone_sgc_armory",
+        "zone_sgc_controlroom",
+        "zone_sgc_malpbay",
+        "zone_sgc_infirmary",
+        "zone_sgc_briefing"
+      ],
+      "triggers": [
+        "trig_ep00_observation_finale"
+      ]
+    },
+    "worldStateFlags": {},
+    "recapSelector": {
+      "episodeId": "ep00",
+      "title": "Prologue: The Second Chance (SGC Hub)",
+      "summary": "Episode 0 is a consequence-free Cheyenne Mountain Prologue introducing SG-2 and the Stargate baseline prior to SG-2's first deployment in Episode 1.",
+      "questions": []
+    },
+    "dialogueGraph": {
+      "entryNodeId": "ep00_elevator_summons",
+      "nodes": {
+        "ep00_elevator_summons": {
+          "id": "ep00_elevator_summons",
+          "sceneId": "scene_0_elevator",
+          "zoneId": "zone_sgc_elevator",
+          "kind": "narrative",
+          "speaker": "vp_hammond",
+          "portraitId": "portrait_hammond",
+          "backdropId": "backdrop_portrait_sgc_controlroom_idle",
+          "lines": [
+            {
+              "id": "ep00_l001",
+              "voiceProfile": "vp_hammond",
+              "speakerName": "Maj. Gen. Hammond",
+              "text": "Major Mercer, all-SG-leaders orientation convenes on Level 27 at 0800 hours. Wrap up SG-2's morning rounds before reporting.",
+              "toneInstruction": "Crisp, resonant command authority delivering a clean morning schedule directive.",
+              "ttsCacheKey": "e56409d8b99357407ce3316b0abc3396b6ddf6190af3e46f5c5c398490c1d623",
+              "audioEffect": "sgc_intercom",
+              "backdropId": "backdrop_portrait_sgc_controlroom_idle",
+              "curatedAudioSha256": "e40b0878f51894fe90dd0385e3b4d02b52f03a047d37b4d2bb2625f6eac217da"
+            },
+            {
+              "id": "ep00_l002",
+              "voiceProfile": "vp_hammond",
+              "speakerName": "Maj. Gen. Hammond",
+              "text": "Check your specialists in the Armory, Control Room, and MALP Bay, then clear your medical folders with Dr. Fraiser.",
+              "toneInstruction": "Measured, purposeful command instruction wrapping up a concise morning dispatch.",
+              "ttsCacheKey": "a11c75707eac2089bb9fa714bc1fdd39aabca00087d43d7b9e20eee6948ceb75",
+              "audioEffect": "sgc_intercom",
+              "backdropId": "backdrop_portrait_sgc_controlroom_idle",
+              "curatedAudioSha256": "d9fa1a37590782ae3c9ad8020b9a2dcd4d52452bcc6ffe5d0087f53cf80df1cd"
+            }
+          ],
+          "choices": [
+            {
+              "id": "ep00_c_elevator_opener",
+              "label": "Step off the Level 28 elevator toward the Armory corridor",
+              "nextNodeId": "ep00_armory_boone"
+            }
+          ]
+        },
+        "ep00_armory_boone": {
+          "id": "ep00_armory_boone",
+          "sceneId": "scene_1a_armory",
+          "zoneId": "zone_sgc_armory",
+          "kind": "narrative",
+          "speaker": "vp_boone",
+          "portraitId": "portrait_boone",
+          "backdropId": "backdrop_portrait_sgc_armory_a",
+          "lines": [
+            {
+              "id": "ep00_l004",
+              "voiceProfile": "vp_boone",
+              "speakerName": "Master Chief Mac Boone",
+              "text": "Two weeks on the sub-level range, and that Chulak scale vest finally cracked under steel-core armor-piercing rounds.",
+              "toneInstruction": "Brisk, weathered senior NCO report inspecting captured armor.",
+              "ttsCacheKey": "5a11703aac91d5feb4befcd682395dfa881ee523e282bc266fc199fa2e739f54",
+              "curatedAudioSha256": "526d3f0798a0225e975370a015072473f1aaa2743bde1af9820b0e62c3045215"
+            },
+            {
+              "id": "ep00_l005",
+              "voiceProfile": "vp_boone",
+              "speakerName": "Master Chief Mac Boone",
+              "text": "Teal'c spent an hour walking me through their flanking habits. Those Ma'tok staffs hit hard, never fast.",
+              "toneInstruction": "Alert, matter-of-fact tactical assessment.",
+              "ttsCacheKey": "a0c18a828e96b54b74752117c6626a639218c3655c0563fda96e091abca04798",
+              "curatedAudioSha256": "d4c23d40dc02e2e92cae2f1f3988d789bea17ed7fda6df0e5861ac018f980b24"
+            },
+            {
+              "id": "ep00_l006",
+              "voiceProfile": "vp_boone",
+              "speakerName": "Master Chief Mac Boone",
+              "text": "By the way, your new Smithsonian linguist strapped Kevlar over Harris tweed with three gold fountain pens.",
+              "toneInstruction": "Dry NCO gallows humor, shaking his head at the armory rack.",
+              "ttsCacheKey": "68771f4f4296683592fe9cde2a4c09ccf8307471ffb24f05fceaeafce87b24d0",
+              "curatedAudioSha256": "f419c061c0a714cddeddeeb422a041544d8955a1ce4db42f40cc438f41b0045d"
+            }
+          ],
+          "choices": [
+            {
+              "id": "ep00_c_armory_reply",
+              "label": "Answer Boone's warning about Dr. Sterling",
+              "nextNodeId": "ep00_armory_mercer_lanes"
+            }
+          ]
+        },
+        "ep00_armory_mercer_lanes": {
+          "id": "ep00_armory_mercer_lanes",
+          "sceneId": "scene_1a_armory",
+          "zoneId": "zone_sgc_armory",
+          "kind": "player_lanes",
+          "speaker": "vp_mercer",
+          "portraitId": "portrait_mercer",
+          "backdropId": "backdrop_portrait_sgc_armory_a",
+          "backdropFlip": true,
+          "lines": [
+            {
+              "id": "ep00_l007",
+              "voiceProfile": "vp_mercer",
+              "speakerName": "Maj. Cal Mercer",
+              "text": "Nobody told Dr. Sterling this unit runs tactical vests instead of faculty blazers? Let's hope he shoots straight.",
+              "toneInstruction": "Dry, amused understatement leaning against the locker frame.",
+              "ttsCacheKey": "f43921a651d48770fa4dc329942039cfc6828895098dbb488c692ba2370c6951",
+              "curatedAudioSha256": "8f30f66fa7d48466e7321555aadb785274b6032d3b7e3e52056fcb0c55d1ebbc"
+            }
+          ],
+          "choices": [
+            {
+              "id": "ep00_c_armory_sardonic",
+              "label": "Sardonic: \"Tell me those pens are at least tactical ballistics grade, Mac.\"",
+              "lane": "sardonic",
+              "nextNodeId": "ep00_armory_react_sardonic"
+            },
+            {
+              "id": "ep00_c_armory_diplomatic",
+              "label": "Diplomatic: \"The professor knows ancient empires better than we do, Mac. Keep him upright.\"",
+              "lane": "diplomatic",
+              "nextNodeId": "ep00_armory_react_diplomatic"
+            },
+            {
+              "id": "ep00_c_armory_pragmatic",
+              "label": "Pragmatic: \"Good work on the range data. Strip his excess kit before we step off.\"",
+              "lane": "pragmatic",
+              "nextNodeId": "ep00_armory_react_pragmatic"
+            }
+          ]
+        },
+        "ep00_armory_react_sardonic": {
+          "id": "ep00_armory_react_sardonic",
+          "sceneId": "scene_1a_armory",
+          "zoneId": "zone_sgc_armory",
+          "kind": "narrative",
+          "speaker": "vp_boone",
+          "portraitId": "portrait_boone",
+          "backdropId": "backdrop_portrait_sgc_armory_a",
+          "lines": [
+            {
+              "id": "ep00_l063",
+              "voiceProfile": "vp_boone",
+              "speakerName": "Master Chief Mac Boone",
+              "text": "Gold nibs won't stop a plasma bolt, Major, though I did tape two spare magazines inside his map satchel.",
+              "toneInstruction": "Dry NCO gallows humor sliding a spare magazine onto the bench.",
+              "ttsCacheKey": "8b8a5b5bd7b3f4b5108fad58ad547755ca445586485c19f806ab90f0c8a1e2ae",
+              "curatedAudioSha256": "6a961f9d3bb253415cca4c2f7152e87319635e72d0a2736b56096937205efbc6"
+            }
+          ],
+          "choices": [
+            {
+              "id": "ep00_c_armory_exit_sardonic",
+              "label": "Head to the Control Room to check on Dr. Sterling",
+              "nextNodeId": "ep00_controlroom_sterling"
+            }
+          ]
+        },
+        "ep00_armory_react_diplomatic": {
+          "id": "ep00_armory_react_diplomatic",
+          "sceneId": "scene_1a_armory",
+          "zoneId": "zone_sgc_armory",
+          "kind": "narrative",
+          "speaker": "vp_boone",
+          "portraitId": "portrait_boone",
+          "backdropId": "backdrop_portrait_sgc_armory_a",
+          "lines": [
+            {
+              "id": "ep00_l064",
+              "voiceProfile": "vp_boone",
+              "speakerName": "Master Chief Mac Boone",
+              "text": "He stays two paces off my left shoulder until our carbines clear the ridge. Nobody drops a scholar on my watch.",
+              "toneInstruction": "Steady, protective NCO resolve locking down the rifle rack.",
+              "ttsCacheKey": "87e7e5b9f4c612c38e4a2c332d5b4f3278025013a79e87b871b96d2024a29292",
+              "curatedAudioSha256": "de4fa0fc629b8bc2be93aaa0231039abc444da9b0c549f961cb5efae79d8f92d"
+            }
+          ],
+          "choices": [
+            {
+              "id": "ep00_c_armory_exit_diplomatic",
+              "label": "Head to the Control Room to check on Dr. Sterling",
+              "nextNodeId": "ep00_controlroom_sterling"
+            }
+          ]
+        },
+        "ep00_armory_react_pragmatic": {
+          "id": "ep00_armory_react_pragmatic",
+          "sceneId": "scene_1a_armory",
+          "zoneId": "zone_sgc_armory",
+          "kind": "narrative",
+          "speaker": "vp_boone",
+          "portraitId": "portrait_boone",
+          "backdropId": "backdrop_portrait_sgc_armory_a",
+          "lines": [
+            {
+              "id": "ep00_l065",
+              "voiceProfile": "vp_boone",
+              "speakerName": "Master Chief Mac Boone",
+              "text": "Already pulled the brass paperweight out of his pack, Major. Wait until you see him try keeping up in tweed.",
+              "toneInstruction": "Brisk, practical NCO brevity closing the armory checklist.",
+              "ttsCacheKey": "237de1c57c9e67e1fda4679a53080a058f34643e456e623c8fca91d4170e8805",
+              "curatedAudioSha256": "dc336962d5242856484306fb762da94fb228425503978732a95b4f6abd07a1e3"
+            }
+          ],
+          "choices": [
+            {
+              "id": "ep00_c_armory_exit_pragmatic",
+              "label": "Head to the Control Room to check on Dr. Sterling",
+              "nextNodeId": "ep00_controlroom_sterling"
+            }
+          ]
+        },
+        "ep00_controlroom_sterling": {
+          "id": "ep00_controlroom_sterling",
+          "sceneId": "scene_1b_controlroom",
+          "zoneId": "zone_sgc_controlroom",
+          "kind": "narrative",
+          "speaker": "vp_sterling",
+          "portraitId": "portrait_sterling",
+          "backdropId": "backdrop_portrait_sgc_controlroom_idle",
+          "lines": [
+            {
+              "id": "ep00_l013",
+              "voiceProfile": "vp_sterling",
+              "speakerName": "Dr. Jules Sterling",
+              "text": "Thirty-nine constellation glyphs on that dormant ring, Major, and every stroke matches Dr. Jackson's Abydos Cartouche rubbings.",
+              "toneInstruction": "Animated scholarly fascination peering through the Control Room blast glass.",
+              "ttsCacheKey": "bbd2cf6b7fcde11a84f68899a37a6de7fb5422af95f1d699ab683c61e661e232",
+              "curatedAudioSha256": "508c4375ed5079507148a8a37c712d6ba040489c55e86cc6cfb98df2fb20c5f5"
+            },
+            {
+              "id": "ep00_l014",
+              "voiceProfile": "vp_sterling",
+              "speakerName": "Dr. Jules Sterling",
+              "text": "Sadly, Quartermaster Davis strapped Kevlar straight across my tweed pocket and bent my best Waterman gold nib.",
+              "toneInstruction": "Fussy, faintly indignant academic complaint.",
+              "ttsCacheKey": "c0fe454093775316913885d45b247a39dddf8408bb647134792a11a99f07de1e",
+              "curatedAudioSha256": "32a9cd02dca2492098507c8c92516dffd52fb2907674a5ec0ac0ea91c4bcf376"
+            },
+            {
+              "id": "ep00_l015",
+              "voiceProfile": "vp_sterling",
+              "speakerName": "Dr. Jules Sterling",
+              "text": "At least Captain Hale sat through my base-eight harmonics sketch over Tuesday lunch, even when my pudding went cold.",
+              "toneInstruction": "Warm, appreciative collegial aside.",
+              "ttsCacheKey": "d512da7d7afed401b0e68d6e3cdf5d6fb41e1c788b7606743a1471e157c6f138",
+              "curatedAudioSha256": "16c2850bafe0a7ca8735b8c49472e40cef52745aff06ae9f9ad06171ee0e5204"
+            }
+          ],
+          "choices": [
+            {
+              "id": "ep00_c_ctrl_reply",
+              "label": "Respond to Dr. Sterling beside the Control Room window",
+              "nextNodeId": "ep00_controlroom_mercer_lanes"
+            }
+          ]
+        },
+        "ep00_controlroom_mercer_lanes": {
+          "id": "ep00_controlroom_mercer_lanes",
+          "sceneId": "scene_1b_controlroom",
+          "zoneId": "zone_sgc_controlroom",
+          "kind": "player_lanes",
+          "speaker": "vp_mercer",
+          "portraitId": "portrait_mercer",
+          "backdropId": "backdrop_portrait_sgc_controlroom_idle",
+          "lines": [
+            {
+              "id": "ep00_l016",
+              "voiceProfile": "vp_mercer",
+              "speakerName": "Maj. Cal Mercer",
+              "text": "Promise me one thing, Doc. If you ever get turned around out there, leave breadcrumbs we can read.",
+              "toneInstruction": "Dry, playful command banter masking genuine CSAR instinct.",
+              "ttsCacheKey": "1ea5d6beffb09e771429a447224312130d5f4e3af8f27c522ac3f51a5e70545a",
+              "curatedAudioSha256": "f6deff001f81b6a303987dd2d25c9d6b5e5531ec83a474d4d6a5f79223d896e5"
+            }
+          ],
+          "choices": [
+            {
+              "id": "ep00_c_ctrl_sardonic",
+              "label": "Sardonic: \"Preferably not written in bent fountain pen on someone's priceless stone tablet, Jules.\"",
+              "lane": "sardonic",
+              "nextNodeId": "ep00_controlroom_react_sardonic"
+            },
+            {
+              "id": "ep00_c_ctrl_diplomatic",
+              "label": "Diplomatic: \"Glad you and Simon hit it off. Good brains keep teams alive out there.\"",
+              "lane": "diplomatic",
+              "nextNodeId": "ep00_controlroom_react_diplomatic"
+            },
+            {
+              "id": "ep00_c_ctrl_pragmatic",
+              "label": "Pragmatic: \"Memorize the Gate glyphs, stash a spare pen, and follow Boone's boots.\"",
+              "lane": "pragmatic",
+              "nextNodeId": "ep00_controlroom_react_pragmatic"
+            }
+          ]
+        },
+        "ep00_controlroom_react_sardonic": {
+          "id": "ep00_controlroom_react_sardonic",
+          "sceneId": "scene_1b_controlroom",
+          "zoneId": "zone_sgc_controlroom",
+          "kind": "narrative",
+          "speaker": "vp_sterling",
+          "portraitId": "portrait_sterling",
+          "backdropId": "backdrop_portrait_sgc_controlroom_idle",
+          "lines": [
+            {
+              "id": "ep00_l066",
+              "voiceProfile": "vp_sterling",
+              "speakerName": "Dr. Jules Sterling",
+              "text": "I wouldn't ruin an ancient stone tablet with ink, Major. That's why I packed archival graphite pencils inside my vest.",
+              "toneInstruction": "Quick, defensive-playful archaeologist banter with a boyish grin.",
+              "ttsCacheKey": "f94384a627fd5749b38d68e23d58e69bf3475ca9d896b03c564864ef39e50f77",
+              "curatedAudioSha256": "bf99b814e816600f6643ac22c5f94502e16a633f2eb18411d74256618900c409"
+            }
+          ],
+          "choices": [
+            {
+              "id": "ep00_c_ctrl_exit_sardonic",
+              "label": "Cross the Gate Room floor to the MALP Maintenance Bay",
+              "nextNodeId": "ep00_malpbay_hale"
+            }
+          ]
+        },
+        "ep00_controlroom_react_diplomatic": {
+          "id": "ep00_controlroom_react_diplomatic",
+          "sceneId": "scene_1b_controlroom",
+          "zoneId": "zone_sgc_controlroom",
+          "kind": "narrative",
+          "speaker": "vp_sterling",
+          "portraitId": "portrait_sterling",
+          "backdropId": "backdrop_portrait_sgc_controlroom_idle",
+          "lines": [
+            {
+              "id": "ep00_l067",
+              "voiceProfile": "vp_sterling",
+              "speakerName": "Dr. Jules Sterling",
+              "text": "Simon's brilliant once you get past the stern glare. Half the margin equations on that Cartouche only clicked because he checked my math.",
+              "toneInstruction": "Warm, enthusiastic collegial energy glancing toward the Gate floor.",
+              "ttsCacheKey": "f965ae1784ad436cb759929498433c1c9fd6004d8c0a3810d7f61189ad9a1d15",
+              "curatedAudioSha256": "22cdcb803070524495fc0103d3d2a901522c380762927610328fea315b9e8d3a"
+            }
+          ],
+          "choices": [
+            {
+              "id": "ep00_c_ctrl_exit_diplomatic",
+              "label": "Cross the Gate Room floor to the MALP Maintenance Bay",
+              "nextNodeId": "ep00_malpbay_hale"
+            }
+          ]
+        },
+        "ep00_controlroom_react_pragmatic": {
+          "id": "ep00_controlroom_react_pragmatic",
+          "sceneId": "scene_1b_controlroom",
+          "zoneId": "zone_sgc_controlroom",
+          "kind": "narrative",
+          "speaker": "vp_sterling",
+          "portraitId": "portrait_sterling",
+          "backdropId": "backdrop_portrait_sgc_controlroom_idle",
+          "lines": [
+            {
+              "id": "ep00_l068",
+              "voiceProfile": "vp_sterling",
+              "speakerName": "Dr. Jules Sterling",
+              "text": "I've already sketched all thirty-nine constellation symbols twice, Major, and my spare fountain pen is tucked right behind my radio.",
+              "toneInstruction": "Eager, fast-talking academic readiness tapping his vest pocket.",
+              "ttsCacheKey": "7ded28a852493a2f0b89745ba99cc306c2278998f1b2e4963ccac7a0e51d5ec6",
+              "curatedAudioSha256": "272f60e164359acdc5e1520d77cde8a048084ceed2da873c1e9f17e67e01ed3f"
+            }
+          ],
+          "choices": [
+            {
+              "id": "ep00_c_ctrl_exit_pragmatic",
+              "label": "Cross the Gate Room floor to the MALP Maintenance Bay",
+              "nextNodeId": "ep00_malpbay_hale"
+            }
+          ]
+        },
+        "ep00_malpbay_hale": {
+          "id": "ep00_malpbay_hale",
+          "sceneId": "scene_1c_malpbay",
+          "zoneId": "zone_sgc_malpbay",
+          "kind": "narrative",
+          "speaker": "vp_hale",
+          "portraitId": "portrait_hale",
+          "backdropId": "backdrop_portrait_sgc_malpbay",
+          "lines": [
+            {
+              "id": "ep00_l022",
+              "voiceProfile": "vp_hale",
+              "speakerName": "Capt. Simon Hale",
+              "text": "This MALP sensor housing carries a twelve-Hertz radial asymmetry. Whoever machined these mounts ignored basic radial balance.",
+              "toneInstruction": "Rapid, clipped analytical frustration adjusting diagnostic probes.",
+              "ttsCacheKey": "70f10b7f6f991e183d7b035a883f41fd60e36e196789f9a8fee03b6e37bfa806",
+              "curatedAudioSha256": "f95434b345a9ecd4b1cda9b0a11d702131f08caef8a35b14a98704d3a88cffb9"
+            },
+            {
+              "id": "ep00_l023",
+              "voiceProfile": "vp_hale",
+              "speakerName": "Capt. Simon Hale",
+              "text": "General Hammond wants us upstairs in two minutes. Technically one hundred and fourteen seconds accounting for elevator transit.",
+              "toneInstruction": "Flat, literal timing precision without glancing up from the oscilloscope.",
+              "ttsCacheKey": "e5c927cc4dd4649a6094f7737444f57b18b3c4bb7c64b44c73f7ecbb2adbcce5",
+              "curatedAudioSha256": "7938f896f8eb980f31d3f6d959030ea98593aebd60a755adcc973a6f1335c269"
+            }
+          ],
+          "choices": [
+            {
+              "id": "ep00_c_malp_reply",
+              "label": "Acknowledge Hale's exact countdown",
+              "nextNodeId": "ep00_malpbay_mercer_lanes"
+            }
+          ]
+        },
+        "ep00_malpbay_mercer_lanes": {
+          "id": "ep00_malpbay_mercer_lanes",
+          "sceneId": "scene_1c_malpbay",
+          "zoneId": "zone_sgc_malpbay",
+          "kind": "player_lanes",
+          "speaker": "vp_mercer",
+          "portraitId": "portrait_mercer",
+          "backdropId": "backdrop_portrait_sgc_malpbay",
+          "backdropFlip": true,
+          "lines": [
+            {
+              "id": "ep00_l024",
+              "voiceProfile": "vp_mercer",
+              "speakerName": "Maj. Cal Mercer",
+              "text": "One hundred and fourteen seconds. Nice knowing somebody on this squad runs a calibrated stopwatch inside his skull.",
+              "toneInstruction": "Dry, appreciative half-smirk.",
+              "ttsCacheKey": "02eeed30f1375035ea86bec199a130b61022fa0805984c65091207708f7d5130",
+              "curatedAudioSha256": "6a34b06c7a154ede723fa297f688cc8d65fbc2311b029749790d2a13bf0ff39d"
+            }
+          ],
+          "choices": [
+            {
+              "id": "ep00_c_malp_sardonic",
+              "label": "Sardonic: \"Tell the elevator operator, Simon. Just don't bring the rover into Dr. Fraiser's clinic.\"",
+              "lane": "sardonic",
+              "nextNodeId": "ep00_malpbay_react_sardonic"
+            },
+            {
+              "id": "ep00_c_malp_diplomatic",
+              "label": "Diplomatic: \"Precision is why I picked you, Captain. Keep calling those numbers straight.\"",
+              "lane": "diplomatic",
+              "nextNodeId": "ep00_malpbay_react_diplomatic"
+            },
+            {
+              "id": "ep00_c_malp_pragmatic",
+              "label": "Pragmatic: \"Button up that housing and sync all four GDO beacons before briefing.\"",
+              "lane": "pragmatic",
+              "nextNodeId": "ep00_malpbay_react_pragmatic"
+            }
+          ]
+        },
+        "ep00_malpbay_react_sardonic": {
+          "id": "ep00_malpbay_react_sardonic",
+          "sceneId": "scene_1c_malpbay",
+          "zoneId": "zone_sgc_malpbay",
+          "kind": "narrative",
+          "speaker": "vp_hale",
+          "portraitId": "portrait_hale",
+          "backdropId": "backdrop_portrait_sgc_malpbay",
+          "lines": [
+            {
+              "id": "ep00_l069",
+              "voiceProfile": "vp_hale",
+              "speakerName": "Capt. Simon Hale",
+              "text": "That six-wheeled chassis is forty-two inches wide, Major. Dr. Fraiser's clinic doorframe clears thirty-six inches, so I couldn't fit it inside anyway.",
+              "toneInstruction": "Flat, literal analytical clarification checking the rover track width without blinking.",
+              "ttsCacheKey": "f27728dcd880f660ef6d2c2bb26e409db45b71b362de876a7a72368e329c99d4",
+              "curatedAudioSha256": "c1efaff2547c2ef95c548f6173665642453d5b643622ee88dc296ca7ffe508a5"
+            }
+          ],
+          "choices": [
+            {
+              "id": "ep00_c_malp_exit_sardonic",
+              "label": "Report to Dr. Fraiser in the Infirmary",
+              "nextNodeId": "ep00_infirmary_fraiser"
+            }
+          ]
+        },
+        "ep00_malpbay_react_diplomatic": {
+          "id": "ep00_malpbay_react_diplomatic",
+          "sceneId": "scene_1c_malpbay",
+          "zoneId": "zone_sgc_malpbay",
+          "kind": "narrative",
+          "speaker": "vp_hale",
+          "portraitId": "portrait_hale",
+          "backdropId": "backdrop_portrait_sgc_malpbay",
+          "lines": [
+            {
+              "id": "ep00_l070",
+              "voiceProfile": "vp_hale",
+              "speakerName": "Capt. Simon Hale",
+              "text": "Sloppy math breaks hardware on alien terrain, Major. Jules respects clean numbers too, which makes this squad easier to tolerate.",
+              "toneInstruction": "Clipped, matter-of-fact candor with a brief nod of dry respect.",
+              "ttsCacheKey": "824351218de44100988024df68a56cd55d884c14a58dfb2d41cbcc994c537c3b",
+              "curatedAudioSha256": "4f59ede9ad31ac8aebd2f76ecc1dfa6bff99d35b1638812d0c23dfe3d9756bbc"
+            }
+          ],
+          "choices": [
+            {
+              "id": "ep00_c_malp_exit_diplomatic",
+              "label": "Report to Dr. Fraiser in the Infirmary",
+              "nextNodeId": "ep00_infirmary_fraiser"
+            }
+          ]
+        },
+        "ep00_malpbay_react_pragmatic": {
+          "id": "ep00_malpbay_react_pragmatic",
+          "sceneId": "scene_1c_malpbay",
+          "zoneId": "zone_sgc_malpbay",
+          "kind": "narrative",
+          "speaker": "vp_hale",
+          "portraitId": "portrait_hale",
+          "backdropId": "backdrop_portrait_sgc_malpbay",
+          "lines": [
+            {
+              "id": "ep00_l071",
+              "voiceProfile": "vp_hale",
+              "speakerName": "Capt. Simon Hale",
+              "text": "Mounting bolts are torqued to spec and all four GDO codes match the mainframe. I'll meet you upstairs in eighty-eight seconds.",
+              "toneInstruction": "Rapid, precise engineering sign-off snapping the diagnostic case shut.",
+              "ttsCacheKey": "1a4321336d8ea32d378291449e17e7ba57109bed2104e5227d8f2f48b532f973",
+              "curatedAudioSha256": "c671ea9d82948eb1ac8703bdcd8ac0e59793d58591efa976bd990120a7d03b2f"
+            }
+          ],
+          "choices": [
+            {
+              "id": "ep00_c_malp_exit_pragmatic",
+              "label": "Report to Dr. Fraiser in the Infirmary",
+              "nextNodeId": "ep00_infirmary_fraiser"
+            }
+          ]
+        },
+        "ep00_infirmary_fraiser": {
+          "id": "ep00_infirmary_fraiser",
+          "sceneId": "scene_2_infirmary",
+          "zoneId": "zone_sgc_infirmary",
+          "kind": "narrative",
+          "speaker": "vp_fraiser",
+          "portraitId": "portrait_fraiser",
+          "backdropId": "backdrop_portrait_sgc_infirmary_c",
+          "lines": [
+            {
+              "id": "ep00_l030",
+              "voiceProfile": "vp_fraiser",
+              "speakerName": "Dr. Janet Fraiser",
+              "text": "All four two-week physicals are stamped green, Major. Shut that exam door before you step out of my clinic.",
+              "toneInstruction": "Warm clinical poise shifting cleanly into closed-door candor.",
+              "ttsCacheKey": "503732c9ad3c5a2d138f0a74e5b600432e78eaba93777e65b62245b39776188a",
+              "curatedAudioSha256": "41df72450271a906f5cb008c43603ce9a0f748ac1ff865add5f1b5df1d73a375"
+            },
+            {
+              "id": "ep00_l031",
+              "voiceProfile": "vp_fraiser",
+              "speakerName": "Dr. Janet Fraiser",
+              "text": "General Hammond let you hand-pick an unorthodox roster. As Chief Medical Officer, I want straight answers on three files.",
+              "toneInstruction": "Firm, protective medical authority.",
+              "ttsCacheKey": "206c11776f5db4d346bb3270abeaa64a80f6285a9da7c5d81008941552c9ca6e",
+              "curatedAudioSha256": "6911be34e6f40aa000f09a15344120489ba5d08ebb673656c2eaf08f2826c978"
+            }
+          ],
+          "choices": [
+            {
+              "id": "ep00_c_inf_to_hub",
+              "label": "Review the SG-2 medical and psych folders with Dr. Fraiser",
+              "nextNodeId": "ep00_infirmary_hub"
+            }
+          ]
+        },
+        "ep00_infirmary_hub": {
+          "id": "ep00_infirmary_hub",
+          "sceneId": "scene_2_infirmary",
+          "zoneId": "zone_sgc_infirmary",
+          "kind": "inquiry_hub",
+          "speaker": "vp_fraiser",
+          "portraitId": "portrait_fraiser",
+          "backdropId": "backdrop_portrait_sgc_infirmary_c",
+          "lines": [
+            {
+              "id": "ep00_l032",
+              "voiceProfile": "vp_fraiser",
+              "speakerName": "Dr. Janet Fraiser",
+              "text": "Which SG-2 file should we pull first, Major, or are you ready to defend your selections?",
+              "toneInstruction": "Direct, unhedged clinical inquiry.",
+              "ttsCacheKey": "968b0c56f915411202954d55a0325899e4da81357c6dad2b1b7aab227f8a655c",
+              "curatedAudioSha256": "c25959f7ad92ae655cea3ae11cdbf471a7459d4f34fbd8b57ffc073c51a3bcb8"
+            }
+          ],
+          "choices": [
+            {
+              "id": "ep00_c_inf_topic_hale",
+              "label": "Inspect Capt. Simon Hale's sensory thresholds",
+              "nextNodeId": "ep00_infirmary_topic_hale"
+            },
+            {
+              "id": "ep00_c_inf_topic_boone",
+              "label": "Inspect Master Chief Mac Boone's bereavement and triggers",
+              "nextNodeId": "ep00_infirmary_topic_boone"
+            },
+            {
+              "id": "ep00_c_inf_topic_sterling",
+              "label": "Inspect Dr. Julian Sterling's field readiness",
+              "nextNodeId": "ep00_infirmary_topic_sterling"
+            },
+            {
+              "id": "ep00_c_inf_defend",
+              "label": "Defend SG-2's roster directly",
+              "nextNodeId": "ep00_infirmary_defense"
+            }
+          ]
+        },
+        "ep00_infirmary_topic_hale": {
+          "id": "ep00_infirmary_topic_hale",
+          "sceneId": "scene_2_infirmary",
+          "zoneId": "zone_sgc_infirmary",
+          "kind": "narrative",
+          "speaker": "vp_fraiser",
+          "portraitId": "portrait_fraiser",
+          "backdropId": "backdrop_portrait_sgc_infirmary_c",
+          "lines": [
+            {
+              "id": "ep00_l033",
+              "voiceProfile": "vp_fraiser",
+              "speakerName": "Dr. Janet Fraiser",
+              "text": "Simon's symmetry compulsion makes him brilliant in a quiet lab, yet heavy crossfire spikes his sensory overload fast.",
+              "toneInstruction": "Plainspoken medical candor.",
+              "ttsCacheKey": "43eb73cfb4fd0459006e9e28f4cc6871c99412da6dcdffc84aea580c00eef810",
+              "curatedAudioSha256": "da356da772b43ec26a35838f78871bffe27c81a47a438c096971ae221bbb68f7"
+            },
+            {
+              "id": "ep00_l034",
+              "voiceProfile": "vp_fraiser",
+              "speakerName": "Dr. Janet Fraiser",
+              "text": "He locks onto crooked gear if nobody breaks his spiral. Keep tasks tidy and give crisp verbal orders.",
+              "toneInstruction": "Practical operational guidance from the CMO.",
+              "ttsCacheKey": "b3a72001846843cb382e25ffebef76842a71b50379a787db062f260c8b1af60a",
+              "curatedAudioSha256": "615f6e03a69abb433db34035ef3200acb394a408437300e4c402957c3bb92de4"
+            }
+          ],
+          "choices": [
+            {
+              "id": "ep00_c_inf_back_1",
+              "label": "Return to Infirmary medical folders",
+              "nextNodeId": "ep00_infirmary_hub"
+            }
+          ]
+        },
+        "ep00_infirmary_topic_boone": {
+          "id": "ep00_infirmary_topic_boone",
+          "sceneId": "scene_2_infirmary",
+          "zoneId": "zone_sgc_infirmary",
+          "kind": "narrative",
+          "speaker": "vp_fraiser",
+          "portraitId": "portrait_fraiser",
+          "backdropId": "backdrop_portrait_sgc_infirmary_c",
+          "lines": [
+            {
+              "id": "ep00_l035",
+              "voiceProfile": "vp_fraiser",
+              "speakerName": "Dr. Janet Fraiser",
+              "text": "Mac lost his twelve-year-old daughter while unreachable on a DEVGRU mission. He carries chronic insomnia and deep survivor guilt.",
+              "toneInstruction": "Quiet, compassionate medical gravity without melodrama.",
+              "ttsCacheKey": "e63c2d4004779d0b0a24c8b10461ebc51071410e82f30e64d2892509394b3d10",
+              "pacingMode": "reflective",
+              "curatedAudioSha256": "c40a184f83a36a59507556813e53e438729b2418924b8e7a683a40ccfeba5dd9"
+            },
+            {
+              "id": "ep00_l036",
+              "voiceProfile": "vp_fraiser",
+              "speakerName": "Dr. Janet Fraiser",
+              "text": "Watch him around captive holding pens and endangered kids. Do not let him volunteer as anyone's human shield.",
+              "toneInstruction": "Firm, protective clinical boundary.",
+              "ttsCacheKey": "6ee14d359a74993c07dbf3e3dd5f0ebfd77db3fc4f5239b05fc662f91a176236",
+              "pacingMode": "reflective",
+              "curatedAudioSha256": "ed94e03fe5c671862f0a1cac96abf86877b5e04c66ed1bfb4f2b9a2620f37cb1"
+            }
+          ],
+          "choices": [
+            {
+              "id": "ep00_c_inf_back_2",
+              "label": "Return to Infirmary medical folders",
+              "nextNodeId": "ep00_infirmary_hub"
+            }
+          ]
+        },
+        "ep00_infirmary_topic_sterling": {
+          "id": "ep00_infirmary_topic_sterling",
+          "sceneId": "scene_2_infirmary",
+          "zoneId": "zone_sgc_infirmary",
+          "kind": "narrative",
+          "speaker": "vp_fraiser",
+          "portraitId": "portrait_fraiser",
+          "backdropId": "backdrop_portrait_sgc_infirmary_c",
+          "lines": [
+            {
+              "id": "ep00_l037",
+              "voiceProfile": "vp_fraiser",
+              "speakerName": "Dr. Janet Fraiser",
+              "text": "Julian cleared baseline labs, barely, yet he brings zero combat conditioning and still wears tweed beneath Kevlar armor.",
+              "toneInstruction": "Direct, mildly exasperated clinical assessment.",
+              "ttsCacheKey": "06aa97f2b31b4f45587454677d919a67069c08412c8ed1f7d7bf03eb5e21d2b7",
+              "curatedAudioSha256": "c5b31f8b2a10c13dfc3515720578a4f23f4f9364d2a245aff189823246d5a3fc"
+            },
+            {
+              "id": "ep00_l038",
+              "voiceProfile": "vp_fraiser",
+              "speakerName": "Dr. Janet Fraiser",
+              "text": "One panicked sprint over rough rock could drop a museum scholar before anyone even draws a sidearm.",
+              "toneInstruction": "Candid medical realism.",
+              "ttsCacheKey": "73130579b409056850701f638e3176626a95628734ed5e34bf2a06c8be34a76a",
+              "curatedAudioSha256": "c0a257bc2b51831f973d6e61f72618aed856073f6de9be6f850ce42b45a18509"
+            }
+          ],
+          "choices": [
+            {
+              "id": "ep00_c_inf_back_3",
+              "label": "Return to Infirmary medical folders",
+              "nextNodeId": "ep00_infirmary_hub"
+            }
+          ]
+        },
+        "ep00_infirmary_defense": {
+          "id": "ep00_infirmary_defense",
+          "sceneId": "scene_2_infirmary",
+          "zoneId": "zone_sgc_infirmary",
+          "kind": "player_lanes",
+          "speaker": "vp_mercer",
+          "portraitId": "portrait_mercer",
+          "backdropId": "backdrop_portrait_sgc_infirmary_a",
+          "backdropFlip": true,
+          "lines": [
+            {
+              "id": "ep00_l039",
+              "voiceProfile": "vp_mercer",
+              "speakerName": "Maj. Cal Mercer",
+              "text": "Every file on your desk has sharp edges, Janet. You still stamped them green. Why push back now?",
+              "toneInstruction": "Steady, respectful command pushback across the exam room.",
+              "ttsCacheKey": "3c5c436ac8f4c16e2e06cb2f48c3a5f2b00f47f4037ca741dd0ccbcdca0b4022",
+              "curatedAudioSha256": "e2fdb3462f69a28fdd6aa07814e4c4a9cc096585d9c8832a1309f1204342f4c4"
+            }
+          ],
+          "choices": [
+            {
+              "id": "ep00_c_inf_sardonic",
+              "label": "Sardonic: \"Relax, Doc. Nobody ever accused the Air Force of building squads out of choirboys.\"",
+              "lane": "sardonic",
+              "nextNodeId": "ep00_infirmary_react_sardonic"
+            },
+            {
+              "id": "ep00_c_inf_diplomatic",
+              "label": "Diplomatic: \"I picked brains and grit over brass checklists. I will watch every redline you flagged.\"",
+              "lane": "diplomatic",
+              "nextNodeId": "ep00_infirmary_react_diplomatic"
+            },
+            {
+              "id": "ep00_c_inf_pragmatic",
+              "label": "Pragmatic: \"Give me their exact clinical thresholds, and I will keep all three inside safe limits.\"",
+              "lane": "pragmatic",
+              "nextNodeId": "ep00_infirmary_react_pragmatic"
+            }
+          ]
+        },
+        "ep00_infirmary_react_sardonic": {
+          "id": "ep00_infirmary_react_sardonic",
+          "sceneId": "scene_2_infirmary",
+          "zoneId": "zone_sgc_infirmary",
+          "kind": "narrative",
+          "speaker": "vp_fraiser",
+          "portraitId": "portrait_fraiser",
+          "backdropId": "backdrop_portrait_sgc_infirmary_c",
+          "lines": [
+            {
+              "id": "ep00_l040",
+              "voiceProfile": "vp_fraiser",
+              "speakerName": "Dr. Janet Fraiser",
+              "text": "Spare me the pilot bravado, Major. Bring all three back walking upright, or I will ground you myself.",
+              "toneInstruction": "Crisp, unblinking CMO authority overriding swagger.",
+              "ttsCacheKey": "31ec4400e2a29dade14bf0a3b0e359c9061d4a9d48aaf603daf08a0be933a583",
+              "curatedAudioSha256": "d278f78065b43bd2061017cd85d38e606edae475613eb6a5517bff3123933406"
+            }
+          ],
+          "choices": [
+            {
+              "id": "ep00_c_inf_exit_sardonic",
+              "label": "Head upstairs to Level 27 Briefing Room for 0800 orientation",
+              "nextNodeId": "ep00_briefing_seminar_open"
+            }
+          ]
+        },
+        "ep00_infirmary_react_diplomatic": {
+          "id": "ep00_infirmary_react_diplomatic",
+          "sceneId": "scene_2_infirmary",
+          "zoneId": "zone_sgc_infirmary",
+          "kind": "narrative",
+          "speaker": "vp_fraiser",
+          "portraitId": "portrait_fraiser",
+          "backdropId": "backdrop_portrait_sgc_infirmary_c",
+          "lines": [
+            {
+              "id": "ep00_l041",
+              "voiceProfile": "vp_fraiser",
+              "speakerName": "Dr. Janet Fraiser",
+              "text": "Fair enough, Cal. Just remember my clinic fixes almost everything except an empty Gate Room ramp. Watch them.",
+              "toneInstruction": "Warm bedside sincerity laced with real concern.",
+              "ttsCacheKey": "26e008a9b0ba0ecf3ccea8f046eca3a722eef6af7274b32ca31e81364656eb7b",
+              "curatedAudioSha256": "b07cbf7c6a1e573a018e5c32a5501494ce4a1d4abebdade88762eb3deef62bf2"
+            }
+          ],
+          "choices": [
+            {
+              "id": "ep00_c_inf_exit_diplomatic",
+              "label": "Head upstairs to Level 27 Briefing Room for 0800 orientation",
+              "nextNodeId": "ep00_briefing_seminar_open"
+            }
+          ]
+        },
+        "ep00_infirmary_react_pragmatic": {
+          "id": "ep00_infirmary_react_pragmatic",
+          "sceneId": "scene_2_infirmary",
+          "zoneId": "zone_sgc_infirmary",
+          "kind": "narrative",
+          "speaker": "vp_fraiser",
+          "portraitId": "portrait_fraiser",
+          "backdropId": "backdrop_portrait_sgc_infirmary_c",
+          "lines": [
+            {
+              "id": "ep00_l042",
+              "voiceProfile": "vp_fraiser",
+              "speakerName": "Dr. Janet Fraiser",
+              "text": "Clinical thresholds are logged in your packet. Stick to them, Major, because those three will follow your lead.",
+              "toneInstruction": "Direct, practical medical sign-off.",
+              "ttsCacheKey": "5a679615e27aae76a35eb472544ec95a9651e21cde57a6724f80ae5e5067ba51",
+              "curatedAudioSha256": "f5feafbdc0441fa3f5e5396e4dfdd8ca0e450e9b83964ac923ba8691bf60246c"
+            }
+          ],
+          "choices": [
+            {
+              "id": "ep00_c_inf_exit_pragmatic",
+              "label": "Head upstairs to Level 27 Briefing Room for 0800 orientation",
+              "nextNodeId": "ep00_briefing_seminar_open"
+            }
+          ]
+        },
+        "ep00_briefing_seminar_open": {
+          "id": "ep00_briefing_seminar_open",
+          "sceneId": "scene_3_briefing",
+          "zoneId": "zone_sgc_briefing",
+          "kind": "narrative",
+          "speaker": "vp_hammond",
+          "portraitId": "portrait_hammond",
+          "backdropId": "backdrop_portrait_sgc_briefing_head",
+          "lines": [
+            {
+              "id": "ep00_l043",
+              "voiceProfile": "vp_hammond",
+              "speakerName": "Maj. Gen. Hammond",
+              "text": "Take your seats, commanders. Under the Presidential directive, nine four-person SG teams stand active on our roster today.",
+              "toneInstruction": "Measured institutional authority addressing the packed Briefing Room table.",
+              "ttsCacheKey": "5276b8a5b947cbd261323bb928aae05fc2be6f7ce2def388495428d6cc8e4aa3",
+              "curatedAudioSha256": "d613a11c9948988b0c81944d16ab238d2dca8284f0c788dc9d506016f2542b54"
+            },
+            {
+              "id": "ep00_l044",
+              "voiceProfile": "vp_hammond",
+              "speakerName": "Maj. Gen. Hammond",
+              "text": "SG-1 is off-world. Before I assign initial deployments, SG-2's specialists will brief our shared operational baseline.",
+              "toneInstruction": "Crisp, purposeful briefing cadence.",
+              "ttsCacheKey": "a7e5f70647790f710205ba7a7534343500fb105ace9a12063fb85610d87bb312",
+              "curatedAudioSha256": "386b93b6e52b8fd903e63339cbf8586c795fdc4c17fe926b0c74bbd24c94d843"
+            }
+          ],
+          "choices": [
+            {
+              "id": "ep00_c_brief_to_hub",
+              "label": "Open the 8-Commander Orientation Seminar topics",
+              "nextNodeId": "ep00_briefing_seminar_hub"
+            }
+          ]
+        },
+        "ep00_briefing_seminar_hub": {
+          "id": "ep00_briefing_seminar_hub",
+          "sceneId": "scene_3_briefing",
+          "zoneId": "zone_sgc_briefing",
+          "kind": "inquiry_hub",
+          "speaker": "vp_hammond",
+          "portraitId": "portrait_hammond",
+          "backdropId": "backdrop_portrait_sgc_briefing_head",
+          "lines": [
+            {
+              "id": "ep00_l045",
+              "voiceProfile": "vp_hammond",
+              "speakerName": "Maj. Gen. Hammond",
+              "text": "Select any topic around the table, commanders, or signal when your units are ready for deployment orders.",
+              "toneInstruction": "Firm, hospitable seminar moderation.",
+              "ttsCacheKey": "7d0b0370ec34a26603dfbfa595af00d14fa5ac10e6556bd32b2fbb5740b72d97",
+              "curatedAudioSha256": "e405255898950f145a1f07739186e7ac0948be3e969da9b14544b0502a77a7f8"
+            }
+          ],
+          "choices": [
+            {
+              "id": "ep00_c_brief_topic_physics",
+              "label": "Wormhole Physics & Telemetry (Capt. Simon Hale)",
+              "nextNodeId": "ep00_briefing_topic_physics"
+            },
+            {
+              "id": "ep00_c_brief_topic_jaffa",
+              "label": "Jaffa Weapons, Armor & Symbiotes (Master Chief Mac Boone)",
+              "nextNodeId": "ep00_briefing_topic_jaffa"
+            },
+            {
+              "id": "ep00_c_brief_topic_goauld",
+              "label": "The Goa'uld System Lords, Ra & The Cartouche (Dr. Julian Sterling)",
+              "nextNodeId": "ep00_briefing_topic_goauld"
+            },
+            {
+              "id": "ep00_c_brief_topic_kawalsky",
+              "label": "Major Kawalsky & Containment Protocol (Gen. George Hammond)",
+              "nextNodeId": "ep00_briefing_topic_kawalsky"
+            },
+            {
+              "id": "ep00_c_brief_to_orders",
+              "label": "Proceed to Deployment Orders",
+              "nextNodeId": "ep00_briefing_orders"
+            }
+          ]
+        },
+        "ep00_briefing_topic_physics": {
+          "id": "ep00_briefing_topic_physics",
+          "sceneId": "scene_3_briefing",
+          "zoneId": "zone_sgc_briefing",
+          "kind": "narrative",
+          "speaker": "vp_hale",
+          "portraitId": "portrait_hale",
+          "backdropId": "backdrop_portrait_sgc_briefing_podium",
+          "lines": [
+            {
+              "id": "ep00_l046",
+              "voiceProfile": "vp_hale",
+              "speakerName": "Capt. Simon Hale",
+              "text": "Matter transits one way only inside a thirty-eight-minute ceiling. Radio signals still cross both directions cleanly.",
+              "toneInstruction": "Rapid, exact briefing lecture.",
+              "ttsCacheKey": "a46847cbdede298356e532ff8fddf9368cee7bc8bee85e1209e2341087a7af51",
+              "curatedAudioSha256": "72a78bc2ab15d74dda44a5f4be14124d4ade3bbca93c7c2d3af2ac8de2681126"
+            },
+            {
+              "id": "ep00_l047",
+              "voiceProfile": "vp_hale",
+              "speakerName": "Capt. Simon Hale",
+              "text": "That ring is pure Naquadah. Wait for MALP clearance, then transmit your GDO code before approaching our Iris.",
+              "toneInstruction": "Clipped, matter-of-fact technical protocol.",
+              "ttsCacheKey": "fed591a3a60d7b4cc7e88a821dd2df1a752487f09129802083c49d1e6b772bfc",
+              "curatedAudioSha256": "0332b65fc69f6ebd9110c230d2f098ce9b11195279dfe6e770e14baf99a5df99"
+            }
+          ],
+          "choices": [
+            {
+              "id": "ep00_c_brief_back_1",
+              "label": "Return to Orientation Seminar topics",
+              "nextNodeId": "ep00_briefing_seminar_hub"
+            }
+          ]
+        },
+        "ep00_briefing_topic_jaffa": {
+          "id": "ep00_briefing_topic_jaffa",
+          "sceneId": "scene_3_briefing",
+          "zoneId": "zone_sgc_briefing",
+          "kind": "narrative",
+          "speaker": "vp_boone",
+          "portraitId": "portrait_boone",
+          "backdropId": "backdrop_portrait_sgc_briefing_podium",
+          "lines": [
+            {
+              "id": "ep00_l048",
+              "voiceProfile": "vp_boone",
+              "speakerName": "Master Chief Mac Boone",
+              "text": "Ma'tok staffs blast craters for terror, not aim, while Jaffa stun grenades blind whole rooms. Scale armor cracks under carbine bursts.",
+              "toneInstruction": "Brisk, no-nonsense tactical doctrine briefing.",
+              "ttsCacheKey": "13b02c652ed3fbfbcf18f8dfb922afe2b9655ad0544f6656a356f718a7d06e63",
+              "curatedAudioSha256": "d5e24e7b464a0e7c98121caddcc567d903ed8e38a2a0f4da1dab99c6dc4895a1"
+            },
+            {
+              "id": "ep00_l049",
+              "voiceProfile": "vp_boone",
+              "speakerName": "Master Chief Mac Boone",
+              "text": "Teal'c confirmed their pouches carry larval parasites granting strength. Doc, leave that tweed jacket behind during real firefights.",
+              "toneInstruction": "Economical NCO warning finishing with a dry glance toward Sterling.",
+              "ttsCacheKey": "c5bac67b2a36638647a00a8662048976a5bebbff8eda011ae33c9a68a894fdcb",
+              "curatedAudioSha256": "e79151d82dddd632c0f6d81910e352bfc95d8353eebe6b40fc9d13adcb403aef"
+            }
+          ],
+          "choices": [
+            {
+              "id": "ep00_c_brief_back_2",
+              "label": "Return to Orientation Seminar topics",
+              "nextNodeId": "ep00_briefing_seminar_hub"
+            }
+          ]
+        },
+        "ep00_briefing_topic_goauld": {
+          "id": "ep00_briefing_topic_goauld",
+          "sceneId": "scene_3_briefing",
+          "zoneId": "zone_sgc_briefing",
+          "kind": "narrative",
+          "speaker": "vp_sterling",
+          "portraitId": "portrait_sterling",
+          "backdropId": "backdrop_portrait_sgc_briefing_podium",
+          "lines": [
+            {
+              "id": "ep00_l050",
+              "voiceProfile": "vp_sterling",
+              "speakerName": "Dr. Jules Sterling",
+              "text": "System Lords are parasitic snakes ruling scattered human worlds as living gods. Ra fell above Abydos last year.",
+              "toneInstruction": "Crisp, articulate academic overview.",
+              "ttsCacheKey": "1e6b8dc36834ea041f19b13b16887d1082b36e84aad8980ca8a5c3133a71514e",
+              "curatedAudioSha256": "81d326f9ab232e158bdbebf6d4dbde88fe9ca7855c6ec9fe59d02aa1fcf6ff26"
+            },
+            {
+              "id": "ep00_l051",
+              "voiceProfile": "vp_sterling",
+              "speakerName": "Dr. Jules Sterling",
+              "text": "Our Cartouche holds hundreds of forgotten gate coordinates across Goa'uld space. Most peoples remember only ancient fear.",
+              "toneInstruction": "Earnest scholarly clarity.",
+              "ttsCacheKey": "ae2bce01c1ac19b0a8824822d7ed959d1ec29da8ec5143b5e24c4766848e76c4",
+              "curatedAudioSha256": "9b1deddcf1d691194351c50054f2b46745e4bdf81aa070b39b91ab58179eba31"
+            }
+          ],
+          "choices": [
+            {
+              "id": "ep00_c_brief_back_3",
+              "label": "Return to Orientation Seminar topics",
+              "nextNodeId": "ep00_briefing_seminar_hub"
+            }
+          ]
+        },
+        "ep00_briefing_topic_kawalsky": {
+          "id": "ep00_briefing_topic_kawalsky",
+          "sceneId": "scene_3_briefing",
+          "zoneId": "zone_sgc_briefing",
+          "kind": "narrative",
+          "speaker": "vp_hammond",
+          "portraitId": "portrait_hammond",
+          "backdropId": "backdrop_portrait_sgc_briefing_head",
+          "lines": [
+            {
+              "id": "ep00_l052",
+              "voiceProfile": "vp_hammond",
+              "speakerName": "Maj. Gen. Hammond",
+              "text": "Weeks ago, a hidden parasite rode Major Kawalsky home inside his skull and died on our surgical table.",
+              "toneInstruction": "Quiet, solemn command gravity honoring a fallen officer.",
+              "ttsCacheKey": "18b47e89019532da57b9b51e7761782c85acd03926224f516bc2d986a1737cab",
+              "pacingMode": "reflective",
+              "curatedAudioSha256": "97be7165e652c155cbf8e452a86d3325f55e4354af4db3de10420884fdce4799"
+            },
+            {
+              "id": "ep00_l053",
+              "voiceProfile": "vp_hammond",
+              "speakerName": "Maj. Gen. Hammond",
+              "text": "That is why our Iris stays sealed and Dr. Fraiser's quarantine orders hold absolute force across every team.",
+              "toneInstruction": "Firm, non-negotiable institutional rule.",
+              "ttsCacheKey": "a0fcbc6ed874003271650cdd248d636d8b0ca749d0765447ee02ed73ef59b86b",
+              "curatedAudioSha256": "e4b7ec1d6bc98ce73d1973669d345d98b45c045ec81cf58038cdf1bb105eaef8"
+            }
+          ],
+          "choices": [
+            {
+              "id": "ep00_c_brief_back_4",
+              "label": "Return to Orientation Seminar topics",
+              "nextNodeId": "ep00_briefing_seminar_hub"
+            }
+          ]
+        },
+        "ep00_briefing_orders": {
+          "id": "ep00_briefing_orders",
+          "sceneId": "scene_3_briefing",
+          "zoneId": "zone_sgc_briefing",
+          "kind": "narrative",
+          "speaker": "vp_hammond",
+          "portraitId": "portrait_hammond",
+          "backdropId": "backdrop_portrait_sgc_briefing_head",
+          "lines": [
+            {
+              "id": "ep00_l054",
+              "voiceProfile": "vp_hammond",
+              "speakerName": "Maj. Gen. Hammond",
+              "text": "SG-1's scouting reports list Abydos under friendly local stewardship. Routine off-world orientation begins there, and SG-2 deploys first.",
+              "toneInstruction": "Decisive, encouraging command dispatch.",
+              "ttsCacheKey": "d138b09e6b8804c3a3a5da1a0e583517c9b5c0f0f9bdd93d24a83f2ce212b6cb",
+              "curatedAudioSha256": "ccd805d1b2cef3b92314ccc321e54789d4348b6ef164af3418e48ade752809e5"
+            }
+          ],
+          "choices": [
+            {
+              "id": "ep00_c_orders_reply",
+              "label": "Accept SG-2's first deployment orders",
+              "nextNodeId": "ep00_briefing_orders_reply"
+            }
+          ]
+        },
+        "ep00_briefing_orders_reply": {
+          "id": "ep00_briefing_orders_reply",
+          "sceneId": "scene_3_briefing",
+          "zoneId": "zone_sgc_briefing",
+          "kind": "narrative",
+          "speaker": "vp_mercer",
+          "portraitId": "portrait_mercer",
+          "backdropId": "backdrop_portrait_sgc_briefing_window",
+          "lines": [
+            {
+              "id": "ep00_l055",
+              "voiceProfile": "vp_mercer",
+              "speakerName": "Maj. Cal Mercer",
+              "text": "Friendly desert, routine survey walk, and four rookies stepping through a star gate. Sounds almost simple, General.",
+              "toneInstruction": "Dry, understated confidence nodding toward his squad.",
+              "ttsCacheKey": "c38f3de1c0210a97f3dba190e9f435fb59236a20b690024f4ae22389f1888e74",
+              "curatedAudioSha256": "7c8f527780aa351d335287e7a55bbd9ef5d295645c65ec0b0a637577290cda40"
+            }
+          ],
+          "choices": [
+            {
+              "id": "ep00_c_orders_ack_to_private",
+              "label": "Remain seated as General Hammond clears the Briefing Room",
+              "nextNodeId": "ep00_briefing_private_hammond"
+            }
+          ]
+        },
+        "ep00_briefing_private_hammond": {
+          "id": "ep00_briefing_private_hammond",
+          "sceneId": "scene_4_observation_finale",
+          "zoneId": "zone_sgc_briefing",
+          "kind": "narrative",
+          "speaker": "vp_hammond",
+          "portraitId": "portrait_hammond",
+          "backdropId": "backdrop_portrait_sgc_briefing_head",
+          "lines": [
+            {
+              "id": "ep00_l056",
+              "voiceProfile": "vp_hammond",
+              "speakerName": "Maj. Gen. Hammond",
+              "text": "Team leaders, dismissed. Major Mercer, hold up a minute while the rest of SG-2 clears the stairwell.",
+              "toneInstruction": "Measured authority clearing the Briefing Room.",
+              "ttsCacheKey": "64058bb0bdaa9e44e52341fa648fbf357e6b84de671cb335d3d853f55e140099",
+              "curatedAudioSha256": "cced8a71947805308f4d170441c5cfb7e55fff4b27690761c13d196cc7796c3a"
+            },
+            {
+              "id": "ep00_l057",
+              "voiceProfile": "vp_hammond",
+              "speakerName": "Maj. Gen. Hammond",
+              "text": "After we lost Kawalsky, I disbanded his SG-2 and pulled your red-flagged Khafji file from base security.",
+              "toneInstruction": "Direct, candid private appraisal.",
+              "ttsCacheKey": "a95c05d581544e7b2fa0c8ed2761b1665a2afa8fc20e6685449a508a93cf8792",
+              "curatedAudioSha256": "fb54f12aef398c1f5b94557d7ffd5112603478b98f2d352e490f392389884ba4"
+            },
+            {
+              "id": "ep00_l058",
+              "voiceProfile": "vp_hammond",
+              "speakerName": "Maj. Gen. Hammond",
+              "text": "You flew back into a kill box for a local interpreter, Major. Washington demands obedience; I need judgment.",
+              "toneInstruction": "Quiet fatherly gravity emphasizing why Mercer was chosen.",
+              "ttsCacheKey": "8dfd402aeb76e3845423046cdc6dee99d26d5c76da22ba51b0213cdfc5942ac7",
+              "pacingMode": "reflective",
+              "curatedAudioSha256": "96c2818c600e79a2e4bc184a01c9b7c18f894371875d20dad37172ff98e365d7"
+            },
+            {
+              "id": "ep00_l059",
+              "voiceProfile": "vp_hammond",
+              "speakerName": "Maj. Gen. Hammond",
+              "text": "Pentagon oversight keeps a tight lens on this room, yet Fraiser signed your squad green. Don't waste it.",
+              "toneInstruction": "Exacting institutional candor.",
+              "ttsCacheKey": "5a139834588a9354b04bf813dfc5199fe4e6d228bea263d68db57a4fa62c988e",
+              "curatedAudioSha256": "1cbe582c3951e82c55f880a6ec77cb14c6dbbf3e4cf46bbd456429d1cc6a87c5"
+            }
+          ],
+          "choices": [
+            {
+              "id": "ep00_c_to_observation_window",
+              "label": "Step with General Hammond toward the Gate Room Observation Window",
+              "nextNodeId": "ep00_briefing_observation_window"
+            }
+          ]
+        },
+        "ep00_briefing_observation_window": {
+          "id": "ep00_briefing_observation_window",
+          "sceneId": "scene_4_observation_finale",
+          "zoneId": "zone_sgc_briefing",
+          "kind": "narrative",
+          "speaker": "vp_hammond",
+          "portraitId": "portrait_hammond",
+          "backdropId": "backdrop_portrait_sgc_briefing_window",
+          "lines": [
+            {
+              "id": "ep00_l060",
+              "voiceProfile": "vp_hammond",
+              "speakerName": "Maj. Gen. Hammond",
+              "text": "Scheduled probe check-in on the lower ramp. Step to the window, Major. That ring is your desk now.",
+              "toneInstruction": "Calm, proud command presence looking down into the Gate Room.",
+              "ttsCacheKey": "c1655c0ddd452a442e9edbd7d51db84804d29a555c09724c97685db79cd56318",
+              "curatedAudioSha256": "65a917d40779e726cdd3ee939df95de3abbf37097c8853c010f6ddc666e4fcfe"
+            }
+          ],
+          "choices": [
+            {
+              "id": "ep00_c_obs_reply",
+              "label": "Watch the Stargate spin up below the Observation Window",
+              "nextNodeId": "ep00_briefing_observation_quip"
+            }
+          ]
+        },
+        "ep00_briefing_observation_quip": {
+          "id": "ep00_briefing_observation_quip",
+          "sceneId": "scene_4_observation_finale",
+          "zoneId": "zone_sgc_briefing",
+          "kind": "player_lanes",
+          "speaker": "vp_mercer",
+          "portraitId": "portrait_mercer",
+          "backdropId": "backdrop_portrait_sgc_briefing_window",
+          "lines": [
+            {
+              "id": "ep00_l061",
+              "voiceProfile": "vp_mercer",
+              "speakerName": "Maj. Cal Mercer",
+              "text": "Klaxons howling, chevrons locking below. Funny how a sub-level desk suddenly feels light-years away.",
+              "toneInstruction": "Brisk, dry CSAR irony above the spinning Gate.",
+              "ttsCacheKey": "352cb1e5e8d4ffaed120944238f22befb75e1fd711568240f43a84cbfe54b439",
+              "pacingMode": "high_octane",
+              "curatedAudioSha256": "a17d820585b5f77a1670cb889c36fa56c91360742106a7c1272fdda25bdaf1db"
+            }
+          ],
+          "choices": [
+            {
+              "id": "ep00_c_obs_sardonic",
+              "label": "Sardonic: \"At least the view beats staring at Sub-Level 19 elevator doors, General.\"",
+              "lane": "sardonic",
+              "nextNodeId": "ep00_observation_react_sardonic"
+            },
+            {
+              "id": "ep00_c_obs_diplomatic",
+              "label": "Diplomatic: \"Thank you for the second chance, sir. I won't leave anyone behind out there.\"",
+              "lane": "diplomatic",
+              "nextNodeId": "ep00_observation_react_diplomatic"
+            },
+            {
+              "id": "ep00_c_obs_pragmatic",
+              "label": "Pragmatic: \"Four out, four back, General. SG-2 will be ready when that light turns blue.\"",
+              "lane": "pragmatic",
+              "nextNodeId": "ep00_observation_react_pragmatic"
+            }
+          ]
+        },
+        "ep00_observation_react_sardonic": {
+          "id": "ep00_observation_react_sardonic",
+          "sceneId": "scene_4_observation_finale",
+          "zoneId": "zone_sgc_briefing",
+          "kind": "narrative",
+          "speaker": "vp_hammond",
+          "portraitId": "portrait_hammond",
+          "backdropId": "backdrop_portrait_sgc_briefing_window",
+          "lines": [
+            {
+              "id": "ep00_l072",
+              "voiceProfile": "vp_hammond",
+              "speakerName": "Maj. Gen. Hammond",
+              "text": "I figured you'd had enough concrete hallways for one tour, Major. Just promise me you'll keep your humor when things get strange.",
+              "toneInstruction": "Gentle, soft-spoken East Texas warmth with an unforced quiet smile.",
+              "ttsCacheKey": "45e1bf206db4c7afc51d9185571ce035d198dc2892cf285c4b8dc328c412e728",
+              "curatedAudioSha256": "387440ab46a87f181c9aece7c099a0697c000b91277c4477f2aa89533ae7d963"
+            }
+          ],
+          "choices": [
+            {
+              "id": "ep00_c_obs_exit_sardonic",
+              "label": "Watch the final chevron lock into place",
+              "nextNodeId": "ep00_observation_finale_commit"
+            }
+          ]
+        },
+        "ep00_observation_react_diplomatic": {
+          "id": "ep00_observation_react_diplomatic",
+          "sceneId": "scene_4_observation_finale",
+          "zoneId": "zone_sgc_briefing",
+          "kind": "narrative",
+          "speaker": "vp_hammond",
+          "portraitId": "portrait_hammond",
+          "backdropId": "backdrop_portrait_sgc_briefing_window",
+          "lines": [
+            {
+              "id": "ep00_l073",
+              "voiceProfile": "vp_hammond",
+              "speakerName": "Maj. Gen. Hammond",
+              "text": "That creed is exactly why your name went on SG-2's orders, Cal. Bring every last one of your people home safe.",
+              "toneInstruction": "Warm, quiet grandfatherly sincerity looking out over the Gate Room.",
+              "ttsCacheKey": "8eac017603023c08f3fcfdb7fa8445f2341d1714c330835df5ecfc1f7b88512a",
+              "curatedAudioSha256": "ff249d2fd60cfece3bed65e71417c8e32ceab1679a0e30ca99ad2003ed75900c"
+            }
+          ],
+          "choices": [
+            {
+              "id": "ep00_c_obs_exit_diplomatic",
+              "label": "Watch the final chevron lock into place",
+              "nextNodeId": "ep00_observation_finale_commit"
+            }
+          ]
+        },
+        "ep00_observation_react_pragmatic": {
+          "id": "ep00_observation_react_pragmatic",
+          "sceneId": "scene_4_observation_finale",
+          "zoneId": "zone_sgc_briefing",
+          "kind": "narrative",
+          "speaker": "vp_hammond",
+          "portraitId": "portrait_hammond",
+          "backdropId": "backdrop_portrait_sgc_briefing_window",
+          "lines": [
+            {
+              "id": "ep00_l074",
+              "voiceProfile": "vp_hammond",
+              "speakerName": "Maj. Gen. Hammond",
+              "text": "Glad to hear it, Major. Grab a good night's sleep upstairs, because tomorrow morning that Gate opens for SG-2.",
+              "toneInstruction": "Calm, encouraging desk warmth as the chevrons lock below.",
+              "ttsCacheKey": "cde6c98316c03165b15f33cff05d340fadc2d5cb6ba358002a8e4afa26316ed5",
+              "curatedAudioSha256": "25f993452876f7d861871fad7260706e4775d33ed63276836489e110f50a4edd"
+            }
+          ],
+          "choices": [
+            {
+              "id": "ep00_c_obs_exit_pragmatic",
+              "label": "Watch the final chevron lock into place",
+              "nextNodeId": "ep00_observation_finale_commit"
+            }
+          ]
+        },
+        "ep00_observation_finale_commit": {
+          "id": "ep00_observation_finale_commit",
+          "sceneId": "scene_4_observation_finale",
+          "zoneId": "zone_sgc_briefing",
+          "triggerId": "trig_ep00_observation_finale",
+          "kind": "terminal",
+          "speaker": "vp_mercer",
+          "portraitId": "portrait_mercer",
+          "backdropId": "backdrop_scene_sgc_observation_finale",
+          "isTerminal": true,
+          "commitsSeasonDossier": true,
+          "lines": [
+            {
+              "id": "ep00_l062",
+              "voiceProfile": "vp_mercer",
+              "speakerName": "Maj. Cal Mercer",
+              "text": "Thirty-nine symbols on an ancient ring. Tomorrow morning, SG-2 finds out what waits on the far side.",
+              "toneInstruction": "Quiet, resolute command reflection as the blue Event Horizon blooms below.",
+              "ttsCacheKey": "8fb215531275f491b4b86033ae6b08e23cb02f8f44b98c6943cfe9d7c40d01eb",
+              "pacingMode": "reflective",
+              "curatedAudioSha256": "60db56e834c6de17ca102e472018239b3ece60cc836eb723849b2c86d8106a8f"
+            }
+          ],
+          "choices": []
+        }
+      }
+    }
+  },
+  "gazeMap": {
+    "portrait_boone": "right",
+    "portrait_fraiser": "right",
+    "portrait_hale": "right",
+    "portrait_hammond": "right",
+    "portrait_mercer": "left",
+    "portrait_sterling": "left",
+    "portrait_talia": "left"
+  },
+  "defaultListenerBackdrops": {
+    "zone_sgc_elevator": {
+      "portraitId": "portrait_mercer",
+      "backdropId": "backdrop_portrait_sgc_briefing_stairs",
+      "backdropFlip": false
+    },
+    "zone_sgc_armory": {
+      "portraitId": "portrait_mercer",
+      "backdropId": "backdrop_portrait_sgc_armory_a",
+      "backdropFlip": true
+    },
+    "zone_sgc_controlroom": {
+      "portraitId": "portrait_mercer",
+      "backdropId": "backdrop_portrait_sgc_controlroom_idle",
+      "backdropFlip": false
+    },
+    "zone_sgc_malpbay": {
+      "portraitId": "portrait_mercer",
+      "backdropId": "backdrop_portrait_sgc_malpbay",
+      "backdropFlip": true
+    },
+    "zone_sgc_infirmary": {
+      "portraitId": "portrait_mercer",
+      "backdropId": "backdrop_portrait_sgc_infirmary_a",
+      "backdropFlip": true
+    },
+    "zone_sgc_briefing": {
+      "portraitId": "portrait_mercer",
+      "backdropId": "backdrop_portrait_sgc_briefing_window",
+      "backdropFlip": false
+    }
+  },
+  "soundFiles": {
+    "ep00_l001": "/vault-media/voice/ep00/ep00_l001.wav",
+    "ep00_l002": "/vault-media/voice/ep00/ep00_l002.wav",
+    "ep00_l004": "/vault-media/voice/ep00/ep00_l004.wav",
+    "ep00_l005": "/vault-media/voice/ep00/ep00_l005.wav",
+    "ep00_l006": "/vault-media/voice/ep00/ep00_l006.wav",
+    "ep00_l007": "/vault-media/voice/ep00/ep00_l007.wav",
+    "ep00_l063": "/vault-media/voice/ep00/ep00_l063.wav",
+    "ep00_l064": "/vault-media/voice/ep00/ep00_l064.wav",
+    "ep00_l065": "/vault-media/voice/ep00/ep00_l065.wav",
+    "ep00_l013": "/vault-media/voice/ep00/ep00_l013.wav",
+    "ep00_l014": "/vault-media/voice/ep00/ep00_l014.wav",
+    "ep00_l015": "/vault-media/voice/ep00/ep00_l015.wav",
+    "ep00_l016": "/vault-media/voice/ep00/ep00_l016.wav",
+    "ep00_l066": "/vault-media/voice/ep00/ep00_l066.wav",
+    "ep00_l067": "/vault-media/voice/ep00/ep00_l067.wav",
+    "ep00_l068": "/vault-media/voice/ep00/ep00_l068.wav",
+    "ep00_l022": "/vault-media/voice/ep00/ep00_l022.wav",
+    "ep00_l023": "/vault-media/voice/ep00/ep00_l023.wav",
+    "ep00_l024": "/vault-media/voice/ep00/ep00_l024.wav",
+    "ep00_l069": "/vault-media/voice/ep00/ep00_l069.wav",
+    "ep00_l070": "/vault-media/voice/ep00/ep00_l070.wav",
+    "ep00_l071": "/vault-media/voice/ep00/ep00_l071.wav",
+    "ep00_l030": "/vault-media/voice/ep00/ep00_l030.wav",
+    "ep00_l031": "/vault-media/voice/ep00/ep00_l031.wav",
+    "ep00_l032": "/vault-media/voice/ep00/ep00_l032.wav",
+    "ep00_l033": "/vault-media/voice/ep00/ep00_l033.wav",
+    "ep00_l034": "/vault-media/voice/ep00/ep00_l034.wav",
+    "ep00_l035": "/vault-media/voice/ep00/ep00_l035.wav",
+    "ep00_l036": "/vault-media/voice/ep00/ep00_l036.wav",
+    "ep00_l037": "/vault-media/voice/ep00/ep00_l037.wav",
+    "ep00_l038": "/vault-media/voice/ep00/ep00_l038.wav",
+    "ep00_l039": "/vault-media/voice/ep00/ep00_l039.wav",
+    "ep00_l040": "/vault-media/voice/ep00/ep00_l040.wav",
+    "ep00_l041": "/vault-media/voice/ep00/ep00_l041.wav",
+    "ep00_l042": "/vault-media/voice/ep00/ep00_l042.wav",
+    "ep00_l043": "/vault-media/voice/ep00/ep00_l043.wav",
+    "ep00_l044": "/vault-media/voice/ep00/ep00_l044.wav",
+    "ep00_l045": "/vault-media/voice/ep00/ep00_l045.wav",
+    "ep00_l046": "/vault-media/voice/ep00/ep00_l046.wav",
+    "ep00_l047": "/vault-media/voice/ep00/ep00_l047.wav",
+    "ep00_l048": "/vault-media/voice/ep00/ep00_l048.wav",
+    "ep00_l049": "/vault-media/voice/ep00/ep00_l049.wav",
+    "ep00_l050": "/vault-media/voice/ep00/ep00_l050.wav",
+    "ep00_l051": "/vault-media/voice/ep00/ep00_l051.wav",
+    "ep00_l052": "/vault-media/voice/ep00/ep00_l052.wav",
+    "ep00_l053": "/vault-media/voice/ep00/ep00_l053.wav",
+    "ep00_l054": "/vault-media/voice/ep00/ep00_l054.wav",
+    "ep00_l055": "/vault-media/voice/ep00/ep00_l055.wav",
+    "ep00_l056": "/vault-media/voice/ep00/ep00_l056.wav",
+    "ep00_l057": "/vault-media/voice/ep00/ep00_l057.wav",
+    "ep00_l058": "/vault-media/voice/ep00/ep00_l058.wav",
+    "ep00_l059": "/vault-media/voice/ep00/ep00_l059.wav",
+    "ep00_l060": "/vault-media/voice/ep00/ep00_l060.wav",
+    "ep00_l061": "/vault-media/voice/ep00/ep00_l061.wav",
+    "ep00_l072": "/vault-media/voice/ep00/ep00_l072.wav",
+    "ep00_l073": "/vault-media/voice/ep00/ep00_l073.wav",
+    "ep00_l074": "/vault-media/voice/ep00/ep00_l074.wav",
+    "ep00_l062": "/vault-media/voice/ep00/ep00_l062.wav"
+  },
+  "soundHydrated": {
+    "ep00_l001": true,
+    "ep00_l002": true,
+    "ep00_l004": true,
+    "ep00_l005": true,
+    "ep00_l006": true,
+    "ep00_l007": true,
+    "ep00_l063": true,
+    "ep00_l064": true,
+    "ep00_l065": true,
+    "ep00_l013": true,
+    "ep00_l014": true,
+    "ep00_l015": true,
+    "ep00_l016": true,
+    "ep00_l066": true,
+    "ep00_l067": true,
+    "ep00_l068": true,
+    "ep00_l022": true,
+    "ep00_l023": true,
+    "ep00_l024": true,
+    "ep00_l069": true,
+    "ep00_l070": true,
+    "ep00_l071": true,
+    "ep00_l030": true,
+    "ep00_l031": true,
+    "ep00_l032": true,
+    "ep00_l033": true,
+    "ep00_l034": true,
+    "ep00_l035": true,
+    "ep00_l036": true,
+    "ep00_l037": true,
+    "ep00_l038": true,
+    "ep00_l039": true,
+    "ep00_l040": true,
+    "ep00_l041": true,
+    "ep00_l042": true,
+    "ep00_l043": true,
+    "ep00_l044": true,
+    "ep00_l045": true,
+    "ep00_l046": true,
+    "ep00_l047": true,
+    "ep00_l048": true,
+    "ep00_l049": true,
+    "ep00_l050": true,
+    "ep00_l051": true,
+    "ep00_l052": true,
+    "ep00_l053": true,
+    "ep00_l054": true,
+    "ep00_l055": true,
+    "ep00_l056": true,
+    "ep00_l057": true,
+    "ep00_l058": true,
+    "ep00_l059": true,
+    "ep00_l060": true,
+    "ep00_l061": true,
+    "ep00_l072": true,
+    "ep00_l073": true,
+    "ep00_l074": true,
+    "ep00_l062": true
+  },
+  "lineDurations": {
+    "ep00_l001": 9.41,
+    "ep00_l002": 6.59,
+    "ep00_l004": 6.16,
+    "ep00_l005": 6.24,
+    "ep00_l006": 5.68,
+    "ep00_l007": 6.24,
+    "ep00_l063": 5.6,
+    "ep00_l064": 7.28,
+    "ep00_l065": 5.36,
+    "ep00_l013": 8,
+    "ep00_l014": 6.24,
+    "ep00_l015": 6.48,
+    "ep00_l016": 5.04,
+    "ep00_l066": 6.8,
+    "ep00_l067": 6.16,
+    "ep00_l068": 6.8,
+    "ep00_l022": 6,
+    "ep00_l023": 5.36,
+    "ep00_l024": 6,
+    "ep00_l069": 7.12,
+    "ep00_l070": 6.32,
+    "ep00_l071": 6.32,
+    "ep00_l030": 5.6,
+    "ep00_l031": 8,
+    "ep00_l032": 5.12,
+    "ep00_l033": 7.44,
+    "ep00_l034": 7.76,
+    "ep00_l035": 8.4,
+    "ep00_l036": 7.84,
+    "ep00_l037": 7.68,
+    "ep00_l038": 5.92,
+    "ep00_l039": 5.44,
+    "ep00_l040": 5.92,
+    "ep00_l041": 7.52,
+    "ep00_l042": 6.72,
+    "ep00_l043": 7.81,
+    "ep00_l044": 8.08,
+    "ep00_l045": 4.54,
+    "ep00_l046": 5.36,
+    "ep00_l047": 6.4,
+    "ep00_l048": 9.12,
+    "ep00_l049": 8.24,
+    "ep00_l050": 7.6,
+    "ep00_l051": 8.32,
+    "ep00_l052": 8.05,
+    "ep00_l053": 6.36,
+    "ep00_l054": 10.26,
+    "ep00_l055": 6.16,
+    "ep00_l056": 5.63,
+    "ep00_l057": 6.55,
+    "ep00_l058": 8.62,
+    "ep00_l059": 6.92,
+    "ep00_l060": 6.96,
+    "ep00_l061": 6.08,
+    "ep00_l072": 6.61,
+    "ep00_l073": 6.78,
+    "ep00_l074": 6.61,
+    "ep00_l062": 6.48
+  },
+  "vaultUrls": {
+    "portrait_boone": "/vault/portraits/portrait_boone.png",
+    "portrait_fraiser": "/vault/portraits/portrait_fraiser.png",
+    "portrait_hale": "/vault/portraits/portrait_hale.png",
+    "portrait_hammond": "/vault/portraits/portrait_hammond.png",
+    "portrait_mercer": "/vault/portraits/portrait_mercer.png",
+    "portrait_sterling": "/vault/portraits/portrait_sterling.png",
+    "portrait_talia": "/vault/portraits/portrait_talia.png",
+    "backdrop_portrait_sgc_armory_a": "/vault/backdrops/portrait/sgc_armory_a.png",
+    "backdrop_portrait_sgc_briefing_head": "/vault/backdrops/portrait/sgc_briefing_head.png",
+    "backdrop_portrait_sgc_briefing_podium": "/vault/backdrops/portrait/sgc_briefing_podium.png",
+    "backdrop_portrait_sgc_briefing_stairs": "/vault/backdrops/portrait/sgc_briefing_stairs.png",
+    "backdrop_portrait_sgc_briefing_window": "/vault/backdrops/portrait/sgc_briefing_window.png",
+    "backdrop_portrait_sgc_controlroom_idle": "/vault/backdrops/portrait/sgc_controlroom_idle.png",
+    "backdrop_portrait_sgc_infirmary_a": "/vault/backdrops/portrait/sgc_infirmary_a.png",
+    "backdrop_portrait_sgc_infirmary_c": "/vault/backdrops/portrait/sgc_infirmary_c.png",
+    "backdrop_portrait_sgc_malpbay": "/vault/backdrops/portrait/sgc_malpbay.png",
+    "backdrop_scene_sgc_observation_finale": "/vault/backdrops/scenes/sgc_observation_finale.png",
+    "intro_s01_sterling": "/vault-media/video/intro_s01_sterling.mp4"
+  }
+}
