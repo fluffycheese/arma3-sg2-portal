@@ -17,9 +17,11 @@ const posterAsset = resolveVaultAsset("backdrop_scene_sgc_gate_hero_sterling");
       <button type="button" class="credits-btn active" id="credits-overlay-toggle" aria-pressed="true">
         Credits Overlay: ON
       </button>
-      <button type="button" class="credits-btn" data-cue-jump="4">0:04 Starring</button>
-      <button type="button" class="credits-btn" data-cue-jump="40">0:40 Guest</button>
-      <button type="button" class="credits-btn" data-cue-jump="56">0:56 Slam</button>
+      <button type="button" class="credits-btn" data-cue-jump="1.4">0:01 Starring</button>
+      <button type="button" class="credits-btn" data-cue-jump="15.5">0:15 Core Mods</button>
+      <button type="button" class="credits-btn" data-cue-jump="30.3">0:30 Guest Cast</button>
+      <button type="button" class="credits-btn" data-cue-jump="37.45">0:37 Guest Mods</button>
+      <button type="button" class="credits-btn" data-cue-jump="55.85">0:56 Title</button>
     </div>
   </div>
 
@@ -37,32 +39,14 @@ const posterAsset = resolveVaultAsset("backdrop_scene_sgc_gate_hero_sterling");
     </video>
 
     <div class="credits-hud-overlay" id="credits-hud-overlay" aria-live="polite">
-      <div class="credits-cue-card" id="credits-cue-starring">
-        <div class="credits-cue-band" id="credits-starring-band">STARRING // SEASON CORE MODPACK</div>
-        <div class="credits-cue-names" id="credits-starring-names">
-          MAJ. CAL MERCER · CAPT. SIMON HALE · MCPO MAC BOONE · DR. JULES STERLING
-        </div>
-        <div class="credits-cue-meta" id="credits-starring-meta">
-          @SG2_Core · CBA_A3 (450814997) · STARGATE ARMA BETA (1100647027)
-        </div>
-      </div>
-
-      <div class="credits-cue-flanks" id="credits-cue-guest">
-        <div class="credits-cue-flank">
-          <div class="credits-cue-band">GUEST STARRING</div>
-          <div class="credits-cue-names">FIRST PRIME BAK'EN · ELDER KASUF</div>
-          <div class="credits-cue-meta">MAJ. GEN. HAMMOND · DR. JANET FRAISER</div>
-        </div>
-        <div class="credits-cue-flank">
-          <div class="credits-cue-band">EPISODE ADD-ON MODPACK</div>
-          <div class="credits-cue-names">GREAT DUNES ABYDOS</div>
-          <div class="credits-cue-meta">WORKSHOP 2649072767 · DISPOSABLE PER-EPISODE PACK</div>
-        </div>
+      <div class="credits-tv-slot" id="credits-tv-slot">
+        <div class="credits-tv-role" id="credits-tv-role"></div>
+        <div class="credits-tv-lines" id="credits-tv-lines"></div>
       </div>
 
       <div class="credits-cue-title" id="credits-cue-title">
         <div class="credits-cue-title-main">STARGATE SG-2</div>
-        <div class="credits-cue-title-sub">EPISODE 01: THE CARTOUCHE QUARRY</div>
+        <div class="credits-cue-title-sub">Episode 1: The Cartouche Quarry</div>
       </div>
     </div>
 
@@ -111,45 +95,104 @@ const posterAsset = resolveVaultAsset("backdrop_scene_sgc_gate_hero_sterling");
       var phaseBadge = document.getElementById('credits-phase-badge');
       var fallbackEl = document.getElementById('credits-video-fallback');
 
-      var starringCard = document.getElementById('credits-cue-starring');
-      var starringBand = document.getElementById('credits-starring-band');
-      var starringNames = document.getElementById('credits-starring-names');
-      var starringMeta = document.getElementById('credits-starring-meta');
-      var guestFlanks = document.getElementById('credits-cue-guest');
+      var tvSlot = document.getElementById('credits-tv-slot');
+      var tvRole = document.getElementById('credits-tv-role');
+      var tvLines = document.getElementById('credits-tv-lines');
       var titleCard = document.getElementById('credits-cue-title');
 
       var overlayEnabled = true;
+      var activeCueIndex = -1;
+      var rafId = null;
+      var FADE_SEC = 0.38;
 
-      var starringBeats = [
+      var tvCues = [
+        { start: 1.40, end: 3.70, role: 'Starring', lines: ['Major Callum "Cal" Mercer'] },
+        { start: 3.70, end: 6.00, role: 'Starring', lines: ['Captain Simon Hale'] },
+        { start: 6.00, end: 8.30, role: 'Starring', lines: ['Master Chief Marcus "Mac" Boone'] },
+        { start: 8.30, end: 10.60, role: 'Starring', lines: ['Dr. Julian "Jules" Sterling'] },
+        { start: 10.60, end: 12.90, role: 'With', lines: ['Dr. Janet Fraiser'] },
+        { start: 12.90, end: 15.20, role: 'And', lines: ['Maj. Gen. George S. Hammond'] },
         {
-          start: 2.0,
-          end: 9.5,
-          band: 'STARRING // SG-2 EXPEDITION ROSTER',
-          names: 'MAJ. CAL MERCER · CAPT. SIMON HALE · MCPO MAC BOONE · DR. JULES STERLING',
-          meta: 'VERSION A ACT 1 LINEUP · FOUR-PERSON CANON SGC DEPLOYMENT'
+          start: 15.50,
+          end: 18.40,
+          role: 'Season Core Modpack',
+          stacked: true,
+          lines: ['SG-2 Core Runtime', 'CBA_A3', 'Stargate ARMA Beta']
         },
         {
-          start: 9.5,
-          end: 18.0,
-          band: 'STARRING // SEASON CORE MODPACK (@SG2_Core)',
-          names: 'CBA_A3 (450814997) · STARGATE ARMA BETA (1100647027)',
-          meta: 'PERSISTENT CORE ASSETS · MILKY WAY STARGATES, DHDS, IRIS & SGC HUB'
+          start: 18.40,
+          end: 21.30,
+          role: 'Season Core Modpack',
+          stacked: true,
+          lines: ['CUP Weapons', "Tryk's Multi-Play Uniforms Pack", 'TRYK Multiplay-Uniform Fix']
         },
         {
-          start: 18.0,
-          end: 26.5,
-          band: 'STARRING // SEASON CORE GEAR & IDENTITIES',
-          names: 'TRYK MULTI-PLAY + FIX · US EQUIPMENT · FEMALE BASE & HEADS · RDS CIVILIANS',
-          meta: 'HARD ARMORY SAFETY RULE · PERSISTENT ACROSS ALL EPISODES'
+          start: 21.30,
+          end: 24.20,
+          role: 'Season Core Modpack',
+          stacked: true,
+          lines: ['US Equipment Pack by Abb0tt', 'Female Base', 'MH Female Heads']
         },
         {
-          start: 26.5,
-          end: 35.5,
-          band: 'STARRING // ENGINE & VOICE DIRECTION',
-          names: 'IDD 5200 PORTRAIT DIALOGUE · FIELD BANTER · 10/10 LOCKED VOICES',
-          meta: 'TYPESCRIPT DIALOGUE GRAPH COMPILER -> THIN SPATIAL MAPS'
+          start: 24.20,
+          end: 27.10,
+          role: 'Season Core Modpack',
+          stacked: true,
+          lines: ['RDS Civilian Pack', 'Enhanced Movement', 'Enhanced Movement Rework']
+        },
+        {
+          start: 27.10,
+          end: 30.00,
+          role: 'Season Core Modpack',
+          stacked: true,
+          lines: ['Hide Among The Grass', 'LAMBS Suppression', 'DUI - Squad Radar']
+        },
+        { start: 30.30, end: 33.20, role: 'Guest Starring', lines: ['Elder Kasuf'] },
+        { start: 33.20, end: 36.10, role: 'Guest Starring', lines: ["First Prime Bak'en"] },
+        {
+          start: 37.45,
+          end: 40.20,
+          role: 'Guest Modpack',
+          stacked: true,
+          bustMargin: true,
+          lines: ['Great Dunes (Abydos Terrain)']
+        },
+        {
+          start: 40.20,
+          end: 42.95,
+          role: 'Guest Modpack',
+          stacked: true,
+          bustMargin: true,
+          lines: ['Abydonian Desert Robes & Civilians', 'Abydos Ruins & Quarry Props']
         }
       ];
+
+      function clamp01(val) {
+        return val < 0 ? 0 : (val > 1 ? 1 : val);
+      }
+
+      function renderCueContent(cue) {
+        if (tvRole) {
+          tvRole.textContent = cue ? cue.role : '';
+        }
+        if (tvLines) {
+          while (tvLines.firstChild) {
+            tvLines.removeChild(tvLines.firstChild);
+          }
+          tvLines.classList.toggle('is-stacked', Boolean(cue && cue.stacked));
+          if (cue) {
+            for (var i = 0; i < cue.lines.length; i++) {
+              var lineEl = document.createElement('div');
+              lineEl.className = 'credits-tv-line';
+              lineEl.textContent = cue.lines[i];
+              tvLines.appendChild(lineEl);
+            }
+          }
+        }
+        if (tvSlot) {
+          tvSlot.classList.toggle('is-bust-margin', Boolean(cue && cue.bustMargin));
+        }
+      }
 
       function updateCues(t) {
         if (timecodeEl) {
@@ -169,39 +212,66 @@ const posterAsset = resolveVaultAsset("backdrop_scene_sgc_gate_hero_sterling");
         }
 
         if (!overlayEnabled) {
-          if (starringCard) starringCard.classList.remove('active');
-          if (guestFlanks) guestFlanks.classList.remove('active');
-          if (titleCard) titleCard.classList.remove('active');
+          if (tvSlot) tvSlot.style.opacity = '0';
+          if (titleCard) titleCard.style.opacity = '0';
           return;
         }
 
-        var activeBeat = null;
-        for (var i = 0; i < starringBeats.length; i++) {
-          if (t >= starringBeats[i].start && t < starringBeats[i].end) {
-            activeBeat = starringBeats[i];
+        var nextCueIndex = -1;
+        for (var i = 0; i < tvCues.length; i++) {
+          if (t >= tvCues[i].start && t < tvCues[i].end) {
+            nextCueIndex = i;
             break;
           }
         }
 
-        if (starringCard) {
-          if (activeBeat) {
-            if (starringBand) starringBand.textContent = activeBeat.band;
-            if (starringNames) starringNames.textContent = activeBeat.names;
-            if (starringMeta) starringMeta.textContent = activeBeat.meta;
-            starringCard.classList.add('active');
+        if (nextCueIndex !== activeCueIndex) {
+          activeCueIndex = nextCueIndex;
+          renderCueContent(nextCueIndex >= 0 ? tvCues[nextCueIndex] : null);
+        }
+
+        if (tvSlot) {
+          if (nextCueIndex >= 0) {
+            var cue = tvCues[nextCueIndex];
+            var fadeIn = (t - cue.start) / FADE_SEC;
+            var fadeOut = (cue.end - t) / FADE_SEC;
+            var slotOpacity = clamp01(Math.min(fadeIn, fadeOut));
+            tvSlot.style.opacity = slotOpacity.toFixed(3);
           } else {
-            starringCard.classList.remove('active');
+            tvSlot.style.opacity = '0';
           }
         }
 
-        // Window 2: 37.50s - 51.00s (strictly clears before 51.25s solar-disc ignition)
-        if (guestFlanks) {
-          guestFlanks.classList.toggle('active', t >= 37.5 && t < 51.0);
-        }
-
-        // Window 3: 55.85s - 59.60s (lower embarkation ramp title slam)
         if (titleCard) {
-          titleCard.classList.toggle('active', t >= 55.85 && t <= 59.6);
+          if (t >= 55.85 && t <= 59.50) {
+            var titleFadeIn = (t - 55.85) / 0.35;
+            var titleFadeOut = t >= 58.40 ? (59.50 - t) / 1.10 : 1;
+            titleCard.style.opacity = clamp01(Math.min(titleFadeIn, titleFadeOut)).toFixed(3);
+          } else {
+            titleCard.style.opacity = '0';
+          }
+        }
+      }
+
+      function stopRaf() {
+        if (rafId !== null) {
+          window.cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+
+      function tickRaf() {
+        if (!video || video.paused || video.ended) {
+          rafId = null;
+          return;
+        }
+        updateCues(video.currentTime || 0);
+        rafId = window.requestAnimationFrame(tickRaf);
+      }
+
+      function startRaf() {
+        if (rafId === null) {
+          rafId = window.requestAnimationFrame(tickRaf);
         }
       }
 
@@ -220,11 +290,27 @@ const posterAsset = resolveVaultAsset("backdrop_scene_sgc_gate_hero_sterling");
         video.addEventListener('timeupdate', function() {
           updateCues(video.currentTime || 0);
         });
+        video.addEventListener('seeked', function() {
+          updateCues(video.currentTime || 0);
+        });
+        video.addEventListener('loadedmetadata', function() {
+          updateCues(video.currentTime || 0);
+        });
         video.addEventListener('play', function() {
           if (fallbackEl) fallbackEl.classList.remove('is-visible');
           if (audio && !audio.paused) audio.pause();
+          startRaf();
+        });
+        video.addEventListener('pause', function() {
+          stopRaf();
+          updateCues(video.currentTime || 0);
+        });
+        video.addEventListener('ended', function() {
+          stopRaf();
+          updateCues(video.currentTime || 0);
         });
         video.addEventListener('error', function() {
+          stopRaf();
           if (fallbackEl) fallbackEl.classList.add('is-visible');
         });
         updateCues(0);

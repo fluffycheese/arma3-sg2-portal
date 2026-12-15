@@ -193,10 +193,10 @@ const progressColumns = [
     </div>
 
     <p class="plain-only">
-      Press play below to watch the 60-second <strong>Season 1 Opening Credits</strong> master (`intro_s01_sterling.mp4`) scored to our original 1997-style acoustic orchestral theme (`theme_sg2_opening.mp3`). Use the toggle in the top bar to preview our live 1997 TV credits overlay showing <strong>Season Core</strong> and <strong>Episode Add-On</strong> mod credits without baking text into the video file.
+      Press play below to watch the 60-second <strong>Season 1 Opening Credits</strong> master (<code>intro_s01_sterling.mp4</code>) scored to our original 1997-style acoustic orchestral theme (<code>theme_sg2_opening.mp3</code>). Leave the overlay enabled to preview frameless 1997 TV broadcast credit timing: solo <strong>Starring</strong> character billing, all 14 <strong>Season Core Modpack</strong> mods stacked 3 rows per card, <strong>Guest Starring</strong> before the 36.75s bust, <strong>Guest Modpack</strong> in the lower-left black margin clearing before the 43.15s Pharaoh head zoom-out, and the frameless Gate Room title slam.
     </p>
     <p class="tech-only">
-      Demonstrates our hybrid R2 delivery split (<a href="/architecture/">ADR-0008</a>, <a href="/architecture/">ADR-0009</a>, <a href="/architecture/">ADR-0010</a>): static images mirror into <code>public/vault/</code> while the <code>38.36 MiB</code> MP4 master and <code>1.44 MB</code> MP3 score stream over HTTP <code>206 Range</code> via <code>src/worker.ts</code> (<code>/vault-media/*</code>), with <code>B-012</code> HTML/CSS cues keyed to <code>currentTime</code>.
+      Demonstrates our hybrid R2 delivery split (<a href="/architecture/">ADR-0008</a>, <a href="/architecture/">ADR-0009</a>, <a href="/architecture/">ADR-0010</a>): static images mirror into <code>public/vault/</code> while the <code>38.36 MiB</code> MP4 master and <code>1.44 MB</code> MP3 score stream over HTTP <code>206 Range</code> via <code>src/worker.ts</code> (<code>/vault-media/*</code>). The <code>B-012</code> overlay runs a <code>requestAnimationFrame</code> 15-cue optical-fade loop (solo <code>Starring</code> <code>01.40s-15.20s</code>, <code>14</code> stacked <code>Season Core Modpack</code> rows <code>15.50s-30.00s</code>, <code>Guest Starring</code> <code>30.30s-36.10s</code> before the <code>36.75s</code> bust, <code>Guest Modpack</code> <code>37.45s-42.95s</code> clearing before the <code>43.15s</code> zoom-out, and Gate Room title hold <code>55.85s-59.50s</code>).
     </p>
 
     <OpeningCreditsPlayer />
@@ -263,10 +263,10 @@ const progressColumns = [
           <span class="badge estate">Home · Video &amp; Score</span>
         </div>
         <p class="plain-only">
-          Does the 60-second orchestral opening theme and title sequence hit the grounded 1997 military sci-fi mood without slipping into modern trailer clichés? How do the timed "Starring" modpack credits feel overlaid onto the video?
+          Does the 60-second orchestral opening theme and title sequence hit the grounded 1997 military sci-fi mood without slipping into modern trailer clichés? How do the solo cast cards, stacked modpack credits, and frameless Gate Room title slam feel overlaid onto the video?
         </p>
         <p class="tech-only">
-          Evaluate <code>B-012</code> safe-zone legibility across <code>02.00s-35.50s</code>, <code>37.50s-51.00s</code> flanks, and <code>55.85s-59.60s</code> title hold ahead of Arma 3 <code>RscTitles</code> wiring.
+          Evaluate <code>B-012</code> safe-zone legibility across solo <code>Starring</code> (<code>01.40s-15.20s</code>), stacked <code>Season Core Modpack</code> (<code>15.50s-30.00s</code>), <code>Guest Starring</code> (<code>30.30s-36.10s</code>), lower-left <code>Guest Modpack</code> margin (<code>37.45s-42.95s</code> before the <code>43.15s</code> zoom-out), and the <code>55.85s-59.50s</code> Gate Room title slam ahead of Arma 3 <code>RscTitles</code> wiring.
         </p>
       </div>
 
