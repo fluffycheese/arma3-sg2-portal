@@ -1,6 +1,6 @@
 # Astro View, Dual-Mode & Visual Showcase Generator (`GENERATOR.md` - Stage 2)
 
-> **When to read this**: Whenever Stage 2 (`GENERATOR`) is invoked to build or update `.astro` pages (`src/pages/`), layouts (`src/layouts/`), components (`src/components/`), global CSS (`src/styles/global.css`), Worker/R2 media helpers (`src/worker.ts`, `src/lib/`), `portal-asset-lock.json`, `wrangler.toml`, `astro.config.mjs`, `scripts/*`, or static headers (`public/_headers`, `public/robots.txt`).
+> **When to read this**: Whenever Stage 2 (`GENERATOR`) is invoked to build or update `.astro` pages (`src/pages/`), layouts (`src/layouts/`), components (`src/components/`), global CSS (`src/styles/global.css`), Worker/R2 media helpers and dialogue bundles (`src/worker.ts`, `src/lib/*`, `src/data/*`), `portal-asset-lock.json`, `wrangler.toml`, `astro.config.mjs`, `scripts/*`, or static headers (`public/_headers`, `public/robots.txt`).
 
 ---
 
@@ -11,10 +11,10 @@
    - Read the specific Stage 1 / upstream reference file(s) being rendered (e.g. [`CONTEXT.md`](../../CONTEXT.md) for `glossary.astro`, [`docs/adr/*.md`](../adr/) for `architecture.astro`, `../arma3-sg2-story/docs/CHARACTER-BIBLE.md`, `VOICE-BIBLE.md`, `ART-BIBLE.md`, `ep00-manifest.json`, and `../arma3-sg2-story/docs/SEASON-1-BIBLE.md` for `index.astro`, `characters.astro`, `gameplay.astro`, and `episodes.astro`).
    - Execute directly without spawning sub-agents.
 2. **Files You Own (Stage 2 Scope)**:
-   - `src/pages/*.astro`, `src/layouts/*.astro`, `src/components/*.astro`, `src/styles/global.css`, `src/lib/*`, `src/worker.ts`, `astro.config.mjs`, `wrangler.toml`, `portal-asset-lock.json`, `scripts/sync-vault-assets.mjs`, `scripts/audit-gates.mjs`, `public/_headers`, and `public/robots.txt`.
+   - `src/pages/*.astro`, `src/layouts/*.astro`, `src/components/*.astro`, `src/styles/global.css`, `src/lib/*` (including `src/lib/ep00-dialogue.ts`), `src/data/ep00-dialogue-bundle.json`, `src/worker.ts`, `astro.config.mjs`, `wrangler.toml`, `portal-asset-lock.json`, `scripts/sync-vault-assets.mjs`, `scripts/audit-gates.mjs`, `public/_headers`, and `public/robots.txt`.
 3. **Files You Must NOT Touch**:
    - Never modify files in `../arma3-sg2-story` or `../arma3-sg2-mod`.
-   - Never commit binary media into Git or re-create `public/images/`. Static images `< 24 MiB` mirror from [`portal-asset-lock.json`](../../portal-asset-lock.json) (`61` spoiler-safe entries) into gitignored `public/vault/*` (with offline placeholder fallback), while `video_clip`, `music_track`, and `voice_audio` stream via [`src/worker.ts`](../../src/worker.ts) (`MEDIA_VAULT` R2 binding at `/vault-media/*` with HTTP `206 Range` and `X-Robots-Tag: noindex`).
+   - Never commit binary media into Git or re-create `public/images/`. `55` static PNG images `< 24 MiB` mirror from [`portal-asset-lock.json`](../../portal-asset-lock.json) (`124` spoiler-safe entries) into gitignored `public/vault/*` (with offline placeholder fallback), while `1` `video_clip`, `1` `music_track`, `9` cast audition WAVs, and `58` `ep00` dialogue WAVs stream via [`src/worker.ts`](../../src/worker.ts) (`MEDIA_VAULT` R2 binding at `/vault-media/*` with HTTP `206 Range` and `X-Robots-Tag: noindex`).
    - Do not modify `CONTEXT.md`, `docs/adr/*.md`, `STYLE_GUIDE.md`, `README.md`, or `HANDOFF.md` (owned by Stage 1 `DOCUMENTER`).
 
 ---
@@ -30,7 +30,7 @@ Every page in `src/pages/*.astro` supports instant switching via `data-view-mode
 2. **Internal 6-Route Pairing & Act 1 Spoiler Firewall**:
    - **`/` (`src/pages/index.astro`)**: SGC Gate Room hero + `16:9` Opening Credits player (`intro_s01_sterling.mp4`) with toggleable `B-012` HTML/CSS overlay, telemetry bar, Dual-Pane `IDD 5200` preview, and 3-repo ecosystem cards.
    - **`/characters/` (`src/pages/characters.astro`)**: Roster dossiers (**Mercer**, **Sterling**, **Talia**, **Hale**, **Boone**, **Hammond**, **Fraiser**, **Bak'en**), 2-layer neutral-lit `1:1` cutouts over flippable zone backdrops (`backdropFlip`), `2:3` standing sheets + wardrobe kit chips, `.wav` auditions, and **Voice/Art Bible** rules.
-   - **`/gameplay/` (`src/pages/gameplay.astro`)**: Interactive `<ConversationEmbed />` (`IDD 5200`: `IDC 5201` + `5205`, `5206/5207` dimmers, `5210..5215` choices), **Field Banter**, **Engagement Posture**, **Incapacitated** / **Brute-Force Fallback**, and `ep00` Prologue walkthrough.
+   - **`/gameplay/` (`src/pages/gameplay.astro`)**: Live embedded, fully voice-acted **`EP00: Prologue - The Second Chance`** Gaze-Aware Dual-Pane `IDD 5200` `<ConversationEmbed />` simulator (`40` nodes, `58` studio lines backed by `src/lib/ep00-dialogue.ts` + `src/data/ep00-dialogue-bundle.json`, `IDC 5201` + `5205`, `5206/5207` dimmers, `5210..5215` choices, Web Audio stereo + real-time `sgc_intercom` filter chain, cross-zone 3D SGC Hub walk cards, and `IDC 5208` Event Horizon zoom into `intro_s01_sterling.mp4`), **Field Banter**, **Engagement Posture**, **Incapacitated** / **Brute-Force Fallback**, and `ep00` Prologue walkthrough.
    - **`/episodes/` (`src/pages/episodes.astro`)**: Act 1 trailhead (`ep00`, `ep01`, `ep02` trailhead), vague Season covert arc + aggregate 3-crossover continuity tease, and **Approved Mod Catalog** / **Season Core Modpack** vs. **Episode Add-On Modpack**.
    - **`/architecture/` (`src/pages/architecture.astro`)**: All `11` ADRs (`ADR-0001`..`ADR-0011`), hybrid R2 Worker architecture, and cross-repo pipeline.
    - **`/glossary/` (`src/pages/glossary.astro`)**: All `36` canonical terms from [`CONTEXT.md`](../../CONTEXT.md) with both `plain` and `tech` definitions.
