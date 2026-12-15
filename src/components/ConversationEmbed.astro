@@ -1,101 +1,133 @@
 ---
-import { resolveVaultAsset } from "../lib/vault";
+import { getEp00DialogueBundle } from "../lib/ep00-dialogue";
 
-const sceneBg = resolveVaultAsset("backdrop_scene_sgc_observation_finale");
-const infirmaryBg = resolveVaultAsset("backdrop_portrait_sgc_infirmary_a");
-const fraiserPortrait = resolveVaultAsset("portrait_fraiser");
-const mercerPortrait = resolveVaultAsset("portrait_mercer");
+const bundle = getEp00DialogueBundle();
+const entryNode = bundle.manifest.dialogueGraph.nodes[bundle.manifest.dialogueGraph.entryNodeId];
+const initialLine = entryNode?.lines[0];
+const nodeCount = Object.keys(bundle.manifest.dialogueGraph.nodes).length;
+const lineCount = Object.values(bundle.manifest.dialogueGraph.nodes).reduce(
+  (acc, node) => acc + node.lines.length,
+  0,
+);
+const safeBundleJson = JSON.stringify(bundle).replace(/</g, "\\u003c");
 ---
 
 <div class="idd5200-frame" data-sg2-conversation-slot="idd-5200" id="sg2-idd5200-embed">
   <div class="idd5200-topbar">
     <div class="idd5200-topbar-meta">
-      <span class="badge active">WIP EMBED SLOT · READY FOR ARMA3-SG2-MOD PREVIEW WIDGET</span>
-      <span>IDD 5200 · ZONE_SGC_INFIRMARY</span>
-      <span class="tech-only" id="idd5200-node-id">NODE: EP00_INFIRMARY_FRAISER (LINE 1/2)</span>
+      <span class="badge valid">
+        LIVE VOICED PROLOGUE · EP00 ({nodeCount} NODES · {lineCount} LINES)
+      </span>
+      <span class="idd5200-pill" id="idd5200-audio-status">AUDIO: CLICK TO START</span>
+      <span class="idd5200-pill tech-only" id="idd5200-node-inspector">
+        {entryNode?.zoneId} · {entryNode?.id} ({entryNode?.kind})
+      </span>
     </div>
+
     <div class="idd5200-toolbar">
-      <button type="button" class="idd5200-btn" id="idd5200-swap-gaze-btn">Swap Gaze Dimmer</button>
-      <button type="button" class="idd5200-btn" id="idd5200-reset-btn">Reset Scene</button>
+      <select class="idd5200-select" id="idd5200-beat-select" aria-label="Jump to Beat or Node"></select>
+      <button type="button" class="idd5200-btn" id="idd5200-btn-replay">Replay Line</button>
+      <button
+        type="button"
+        class="idd5200-btn active"
+        id="idd5200-btn-autoadvance"
+        aria-pressed="true"
+      >
+        Auto-Advance: ON
+      </button>
+      <button type="button" class="idd5200-btn" id="idd5200-btn-mute" aria-pressed="false">
+        Mute: OFF
+      </button>
+      <label class="idd5200-vol-wrap" for="idd5200-volume-slider">
+        <span>Vol</span>
+        <input
+          type="range"
+          class="idd5200-vol-range"
+          id="idd5200-volume-slider"
+          min="0"
+          max="100"
+          value="100"
+        />
+        <span id="idd5200-volume-label">100%</span>
+      </label>
+      <button type="button" class="idd5200-btn" id="idd5200-btn-test-audio">Test Audio</button>
+      <button type="button" class="idd5200-btn" id="idd5200-btn-autoskip" aria-pressed="false">
+        Auto-Skip Walks: OFF
+      </button>
+      <button type="button" class="idd5200-btn" id="idd5200-btn-restart">Restart</button>
     </div>
   </div>
 
-  <div class="idd5200-scene-plate">
-    {sceneBg.hydrated && (
-      <img
-        class="idd5200-scene-bg"
-        src={sceneBg.src}
-        alt="Darkened IDC 5208 SGC scene backdrop behind the dual-pane portrait overlay"
-      />
-    )}
-
-    <div class="idd5200-dual-panes">
-      <div class="idd5200-pane is-active-speaker" id="idd5200-pane-left">
-        {infirmaryBg.hydrated && (
-          <img
-            class="idd5200-pane-backdrop"
-            src={infirmaryBg.src}
-            alt="SGC Infirmary portrait backdrop (unflipped)"
-          />
-        )}
-        {fraiserPortrait.hydrated ? (
-          <img
-            class="idd5200-pane-img"
-            src={fraiserPortrait.src}
-            alt="Dr. Janet Fraiser neutral-lit 1:1 cutout in Left Pane IDC 5201"
-          />
-        ) : (
-          <div class="vault-placeholder vault-placeholder-portrait">
-            <span class="vault-placeholder-title">DR. JANET FRAISER</span>
-            <span class="vault-placeholder-meta">IDC 5201 · VP_FRAISER</span>
-          </div>
-        )}
+  <div class="idd5200-stage" id="idd5200-stage">
+    <div class="idd5200-dual-grid">
+      <div class="idd5200-pane is-empty" id="idd5200-pane-left">
+        <img class="idd5200-pane-backdrop" id="idd5200-left-backdrop" alt="" />
+        <img class="idd5200-pane-img" id="idd5200-left-portrait" alt="" />
         <div class="idd5200-dimmer" id="idd5200-dimmer-left"></div>
-        <span class="idd5200-pane-tag">IDC 5201 · DR. FRAISER (LEFT)</span>
+        <div class="idd5200-pane-tag" id="idd5200-left-tag"></div>
       </div>
+      <div class="idd5200-pane is-empty" id="idd5200-pane-right">
+        <img class="idd5200-pane-backdrop" id="idd5200-right-backdrop" alt="" />
+        <img class="idd5200-pane-img" id="idd5200-right-portrait" alt="" />
+        <div class="idd5200-dimmer" id="idd5200-dimmer-right"></div>
+        <div class="idd5200-pane-tag" id="idd5200-right-tag"></div>
+      </div>
+    </div>
 
-      <div class="idd5200-pane" id="idd5200-pane-right">
-        {infirmaryBg.hydrated && (
-          <img
-            class="idd5200-pane-backdrop is-flipped"
-            src={infirmaryBg.src}
-            alt="SGC Infirmary portrait backdrop mirrored horizontally for 180-degree eyeline continuity"
-          />
-        )}
-        {mercerPortrait.hydrated ? (
-          <img
-            class="idd5200-pane-img"
-            src={mercerPortrait.src}
-            alt="Major Cal Mercer neutral-lit 1:1 cutout in Right Pane IDC 5205"
-          />
-        ) : (
-          <div class="vault-placeholder vault-placeholder-portrait">
-            <span class="vault-placeholder-title">MAJ. CAL MERCER</span>
-            <span class="vault-placeholder-meta">IDC 5205 · VP_MERCER</span>
-          </div>
-        )}
-        <div class="idd5200-dimmer is-dimmed" id="idd5200-dimmer-right"></div>
-        <span class="idd5200-pane-tag">IDC 5205 · MERCER (RIGHT · backdropFlip: true)</span>
+    <div class="idd5200-scene-overlay">
+      <img
+        class="idd5200-scene-img"
+        id="idd5200-scene-img"
+        alt="Widescreen IDC 5208 SGC Observation Window finale plate"
+      />
+      <div class="idd5200-horizon-flash" id="idd5200-horizon-flash"></div>
+    </div>
+
+    <div class="idd5200-walk-overlay">
+      <div class="idd5200-walk-card">
+        <div class="idd5200-walk-kicker" id="idd5200-walk-kicker">3D SGC HUB TRAVERSAL</div>
+        <h3 class="idd5200-walk-title" id="idd5200-walk-title">Proceed to Next Station</h3>
+        <p class="idd5200-walk-desc" id="idd5200-walk-desc"></p>
+        <button type="button" class="btn" id="idd5200-btn-arrive">
+          Arrive at Destination &rarr;
+        </button>
       </div>
     </div>
   </div>
 
-  <div class="idd5200-subtitle-bar">
+  <div class="idd5200-panel idd5200-subtitle-bar" id="idd5200-panel">
+    <button type="button" class="idd5200-start-banner" id="idd5200-start-banner">
+      Start Voiced EP00 Prologue ({lineCount} Studio Lines · Enable Audio)
+    </button>
+
     <div class="idd5200-speaker-header">
-      <span id="idd5200-speaker-label">DR. JANET FRAISER · VP_FRAISER</span>
-      <span id="idd5200-gaze-status">IDC 5206: ACTIVE | IDC 5207: DIMMED</span>
+      <span id="idd5200-speaker-name">
+        {initialLine?.speakerName} [{initialLine?.voiceProfile}]
+      </span>
+      <div class="idd5200-line-badges">
+        <span class="idd5200-pill" id="idd5200-line-counter">
+          Line 1/{entryNode?.lines.length ?? 1}
+        </span>
+        <span class="idd5200-pill" id="idd5200-pacing-badge">
+          {initialLine?.pacingMode || "standard_banter"}
+        </span>
+        <span class="idd5200-pill idd5200-pill-warn is-hidden" id="idd5200-effect-badge">
+          sgc_intercom
+        </span>
+      </div>
     </div>
 
-    <div class="idd5200-line-text" id="idd5200-line-text">
-      "All four two-week physicals are stamped green, Major. Shut that exam door before you step out of my clinic."
+    <div class="idd5200-line-text" id="idd5200-line-text">{initialLine?.text}</div>
+    <div class="idd5200-tone-note" id="idd5200-tone-note">
+      Tone: {initialLine?.toneInstruction}
     </div>
 
     <div class="idd5200-telemetry-strip" id="idd5200-telemetry">
       <span class="plain-only" id="idd5200-telemetry-plain">
-        SEQUENTIAL PLAYBACK (IDC 5203): Multi-line beats step line-by-line before choices unlock. Notice Mercer's Infirmary backdrop is flipped (180-degree eyeline) while his SGC patch stays un-mirrored.
+        Click Start above to hear General Hammond over the Cheyenne Mountain PA intercom, then step through all 6 SGC stations.
       </span>
       <span class="tech-only" id="idd5200-telemetry-tech">
-        IDC 5204 TELEMETRY: Sequential lines[0..n-1] via playSoundUI/stopSound | backdropFlip: true on backdrop layer only | Inquiry Hub emits 0 World State Flags.
+        IDC 5203 SEQUENTIAL STEPPING: Web Audio stereo + live sgc_intercom filter (240 Hz HPF -> 4200 Hz LPF -> 35 ms echo -> 1.55x gain).
       </span>
     </div>
 
@@ -103,208 +135,1160 @@ const mercerPortrait = resolveVaultAsset("portrait_mercer");
   </div>
 </div>
 
+<div class="idd5200-cinema-overlay" id="idd5200-cinema-overlay" aria-hidden="true">
+  <video
+    class="idd5200-cinema-video"
+    id="idd5200-cold-open-video"
+    controls
+    playsinline
+  ></video>
+  <div class="idd5200-cinema-flash" id="idd5200-cinema-flash"></div>
+  <div class="idd5200-cinema-controls" id="idd5200-cinema-controls">
+    <button type="button" class="idd5200-btn" id="idd5200-btn-replay-video">Replay Intro</button>
+    <button type="button" class="idd5200-btn" id="idd5200-btn-close-video">
+      Exit Cinema &amp; Restart [Esc]
+    </button>
+  </div>
+</div>
+
+<audio class="is-hidden" id="idd5200-fallback-audio"></audio>
+<script type="application/json" id="sg2-ep00-bundle" set:html={safeBundleJson} />
+
 <script is:inline>
-  (function() {
-    document.addEventListener('DOMContentLoaded', function() {
+  (function () {
+    document.addEventListener('DOMContentLoaded', function () {
+      var bundleScript = document.getElementById('sg2-ep00-bundle');
+      if (!bundleScript) return;
+      var bundle = null;
+      try {
+        bundle = JSON.parse(bundleScript.textContent || '{}');
+      } catch (err) {
+        return;
+      }
+
+      var stageEl = document.getElementById('idd5200-stage');
+      var beatSelect = document.getElementById('idd5200-beat-select');
+      var btnReplay = document.getElementById('idd5200-btn-replay');
+      var btnAutoAdvance = document.getElementById('idd5200-btn-autoadvance');
+      var btnMute = document.getElementById('idd5200-btn-mute');
+      var volumeSlider = document.getElementById('idd5200-volume-slider');
+      var volumeLabelEl = document.getElementById('idd5200-volume-label');
+      var btnTestAudio = document.getElementById('idd5200-btn-test-audio');
+      var btnAutoSkip = document.getElementById('idd5200-btn-autoskip');
+      var btnRestart = document.getElementById('idd5200-btn-restart');
+      var audioStatusEl = document.getElementById('idd5200-audio-status');
+      var nodeInspectorEl = document.getElementById('idd5200-node-inspector');
+
       var paneLeft = document.getElementById('idd5200-pane-left');
-      var paneRight = document.getElementById('idd5200-pane-right');
+      var leftBackdrop = document.getElementById('idd5200-left-backdrop');
+      var leftPortrait = document.getElementById('idd5200-left-portrait');
       var dimmerLeft = document.getElementById('idd5200-dimmer-left');
+      var leftTag = document.getElementById('idd5200-left-tag');
+
+      var paneRight = document.getElementById('idd5200-pane-right');
+      var rightBackdrop = document.getElementById('idd5200-right-backdrop');
+      var rightPortrait = document.getElementById('idd5200-right-portrait');
       var dimmerRight = document.getElementById('idd5200-dimmer-right');
-      var nodeIdEl = document.getElementById('idd5200-node-id');
-      var speakerLabel = document.getElementById('idd5200-speaker-label');
-      var gazeStatus = document.getElementById('idd5200-gaze-status');
+      var rightTag = document.getElementById('idd5200-right-tag');
+
+      var sceneImg = document.getElementById('idd5200-scene-img');
+      var horizonFlash = document.getElementById('idd5200-horizon-flash');
+      var walkKicker = document.getElementById('idd5200-walk-kicker');
+      var walkTitle = document.getElementById('idd5200-walk-title');
+      var walkDesc = document.getElementById('idd5200-walk-desc');
+      var btnArrive = document.getElementById('idd5200-btn-arrive');
+
+      var panelEl = document.getElementById('idd5200-panel');
+      var startBanner = document.getElementById('idd5200-start-banner');
+      var speakerNameEl = document.getElementById('idd5200-speaker-name');
+      var lineCounterEl = document.getElementById('idd5200-line-counter');
+      var pacingBadgeEl = document.getElementById('idd5200-pacing-badge');
+      var effectBadgeEl = document.getElementById('idd5200-effect-badge');
       var lineTextEl = document.getElementById('idd5200-line-text');
-      var telemetryPlain = document.getElementById('idd5200-telemetry-plain');
-      var telemetryTech = document.getElementById('idd5200-telemetry-tech');
+      var toneNoteEl = document.getElementById('idd5200-tone-note');
+      var telemetryPlainEl = document.getElementById('idd5200-telemetry-plain');
+      var telemetryTechEl = document.getElementById('idd5200-telemetry-tech');
       var choicesEl = document.getElementById('idd5200-choices');
-      var swapGazeBtn = document.getElementById('idd5200-swap-gaze-btn');
-      var resetBtn = document.getElementById('idd5200-reset-btn');
 
-      var currentSpeakerSide = 'left';
+      var cinemaOverlay = document.getElementById('idd5200-cinema-overlay');
+      var cinemaFlash = document.getElementById('idd5200-cinema-flash');
+      var coldOpenVideo = document.getElementById('idd5200-cold-open-video');
+      var btnReplayVideo = document.getElementById('idd5200-btn-replay-video');
+      var btnCloseVideo = document.getElementById('idd5200-btn-close-video');
+      var fallbackAudio = document.getElementById('idd5200-fallback-audio');
 
-      var states = {
-        intro_1: {
-          side: 'left',
-          nodeLabel: 'NODE: EP00_INFIRMARY_FRAISER (LINE 1/2)',
-          speaker: 'DR. JANET FRAISER · VP_FRAISER',
-          line: '"All four two-week physicals are stamped green, Major. Shut that exam door before you step out of my clinic."',
-          plain: 'SEQUENTIAL STEPPING: Line 1 of 2 plays first; click Continue (IDC 5210) to advance before player choices appear.',
-          tech: 'IDC 5203 ACTIVE: ep00_l030 (vp_fraiser). Clicking Continue cuts playSoundUI via stopSound and advances to lines[1].',
-          choices: [
-            { lane: '[Continue]', text: 'Advance to line 2/2 (ep00_l031)', target: 'intro_2' }
-          ]
-        },
-        intro_2: {
-          side: 'left',
-          nodeLabel: 'NODE: EP00_INFIRMARY_FRAISER (LINE 2/2)',
-          speaker: 'DR. JANET FRAISER · VP_FRAISER',
-          line: '"General Hammond let you hand-pick an unorthodox roster. As Chief Medical Officer, I want straight answers on three files."',
-          plain: 'SCENE TRANSITION: Fraiser opens the 3-file Roster Clearance Inquiry Hub or lets Mercer defend his squad directly.',
-          tech: 'IDC 5203 ACTIVE: ep00_l031 -> choices[0] opens ep00_infirmary_hub (same zoneId: stays inside 2D IDD 5200).',
-          choices: [
-            { lane: '[Defend Roster]', text: 'Enter Mercer 3-lane Roster Defense (ep00_infirmary_defense)', target: 'defense' },
-            { lane: '[Inquiry Hub]', text: 'Inquiry Hub: Roster Clearance Files (Penalty-free lore & psych check)', target: 'hub' }
-          ]
-        },
-        hub: {
-          side: 'left',
-          nodeLabel: 'NODE: EP00_INFIRMARY_HUB (INQUIRY_HUB)',
-          speaker: 'DR. JANET FRAISER · VP_FRAISER',
-          line: '"Which SG-2 file should we pull first, Major, or are you ready to defend your selections?"',
-          plain: 'INQUIRY HUB (ZERO FLAGS): Explore all three teammates or skip ahead to Roster Defense anytime without penalty.',
-          tech: 'KIND: inquiry_hub (0 flags mutated). Looping edges return cleanly without replaying intro banter.',
-          choices: [
-            { lane: '[File 1: Hale]', text: 'Inspect Capt. Simon Hale\'s sensory thresholds', target: 'file_hale' },
-            { lane: '[File 2: Boone]', text: 'Inspect MCPO Mac Boone\'s bereavement and triggers', target: 'file_boone' },
-            { lane: '[File 3: Sterling]', text: 'Inspect Dr. Julian Sterling\'s field readiness', target: 'file_sterling' },
-            { lane: '[Proceed]', text: 'Defend SG-2\'s roster directly', target: 'defense' }
-          ]
-        },
-        file_hale: {
-          side: 'left',
-          nodeLabel: 'NODE: EP00_INFIRMARY_TOPIC_HALE',
-          speaker: 'DR. JANET FRAISER · VP_FRAISER',
-          line: '"Simon\'s symmetry compulsion makes him brilliant in a quiet lab, yet heavy crossfire spikes his sensory overload fast. Keep tasks tidy and give crisp verbal orders."',
-          plain: 'CLINICAL BRIEF: Explains Hale\'s symmetry OCD and sensory-overload arc before Episode 1 field pressure.',
-          tech: 'LOOP EDGE -> ep00_infirmary_hub. Zero World State Flags emitted in ep00 Prologue.',
-          choices: [
-            { lane: '[Back to Hub]', text: 'Return to Roster Clearance Files', target: 'hub' },
-            { lane: '[Defend Roster]', text: 'Skip ahead to Mercer 3-lane Roster Defense', target: 'defense' }
-          ]
-        },
-        file_boone: {
-          side: 'left',
-          nodeLabel: 'NODE: EP00_INFIRMARY_TOPIC_BOONE',
-          speaker: 'DR. JANET FRAISER · VP_FRAISER',
-          line: '"Mac has not slept a full night since his daughter passed, and tight holding pens trip his combat hyper-vigilance. Watch him when civilians are boxed in."',
-          plain: 'CLINICAL BRIEF: Establishes Mac Boone\'s bereavement insomnia and trauma triggers cleanly.',
-          tech: 'LOOP EDGE -> ep00_infirmary_hub. Establishes Season-wide trauma framing without spoilers.',
-          choices: [
-            { lane: '[Back to Hub]', text: 'Return to Roster Clearance Files', target: 'hub' },
-            { lane: '[Defend Roster]', text: 'Skip ahead to Mercer 3-lane Roster Defense', target: 'defense' }
-          ]
-        },
-        file_sterling: {
-          side: 'left',
-          nodeLabel: 'NODE: EP00_INFIRMARY_TOPIC_STERLING',
-          speaker: 'DR. JANET FRAISER · VP_FRAISER',
-          line: '"Jules passed his physical on grit and coffee, Major, not muscle mass. Keep your linguist behind cover if shooting starts."',
-          plain: 'CLINICAL BRIEF: Highlights Sterling\'s civilian academic conditioning before Abydos deployment.',
-          tech: 'LOOP EDGE -> ep00_infirmary_hub. Reinforces canonical 4-person Earth roster illusion.',
-          choices: [
-            { lane: '[Back to Hub]', text: 'Return to Roster Clearance Files', target: 'hub' },
-            { lane: '[Defend Roster]', text: 'Skip ahead to Mercer 3-lane Roster Defense', target: 'defense' }
-          ]
-        },
-        defense: {
-          side: 'right',
-          nodeLabel: 'NODE: EP00_INFIRMARY_DEFENSE (PLAYER_LANES)',
-          speaker: 'MAJ. CAL MERCER · VP_MERCER (RIGHT PANE ACTIVE)',
-          line: '"Every file on your desk has sharp edges, Janet. You still stamped them green. Why push back now?"',
-          plain: '3-LANE ROLEPLAY: Mercer takes the floor (Right Pane lights up, Left Pane dims). Each choice draws a distinct voiced Fraiser reaction.',
-          tech: 'PLAYER_LANES (ADR-0011): backdropId=backdrop_portrait_sgc_infirmary_a, backdropFlip=true. Zero silent choice convergence.',
-          choices: [
-            { lane: '[Sardonic]', text: '"Relax, Doc. Nobody ever accused the Air Force of building squads out of choirboys."', target: 'react_sardonic' },
-            { lane: '[Diplomatic]', text: '"I picked brains and grit over brass checklists. I will watch every redline you flagged."', target: 'react_diplomatic' },
-            { lane: '[Pragmatic]', text: '"Give me their exact clinical thresholds, and I will keep all three inside safe limits."', target: 'react_pragmatic' },
-            { lane: '[Inquiry Hub]', text: 'Re-open Roster Clearance Files', target: 'hub' }
-          ]
-        },
-        react_sardonic: {
-          side: 'left',
-          nodeLabel: 'NODE: EP00_INFIRMARY_REACT_SARDONIC',
-          speaker: 'DR. JANET FRAISER · VP_FRAISER',
-          line: '"Spare me the pilot bravado, Major. Bring all three back walking upright, or I will ground you myself."',
-          plain: 'VOICED REACTION (SARDONIC): Fraiser shuts down Mercer\'s swagger. Next edge crosses zoneId -> closes 2D dialog for 3D walk to Briefing Room.',
-          tech: 'ZONE BOUNDARY HANDOFF: nextNode.zoneId (zone_sgc_briefing) !== currentNode.zoneId -> closeDialog 0 + set 3D HUD waypoint.',
-          choices: [
-            { lane: '[Zone Walk ->]', text: 'Walk to Level 27 Briefing Room (or Replay Scene)', target: 'intro_1' }
-          ]
-        },
-        react_diplomatic: {
-          side: 'left',
-          nodeLabel: 'NODE: EP00_INFIRMARY_REACT_DIPLOMATIC',
-          speaker: 'DR. JANET FRAISER · VP_FRAISER',
-          line: '"Fair enough, Cal. Just remember my clinic fixes almost everything except an empty Gate Room ramp. Watch them."',
-          plain: 'VOICED REACTION (DIPLOMATIC): Fraiser softens into candid mutual trust before SG-2 heads upstairs.',
-          tech: 'ZONE BOUNDARY HANDOFF: nextNode.zoneId (zone_sgc_briefing) !== currentNode.zoneId -> closeDialog 0 + set 3D HUD waypoint.',
-          choices: [
-            { lane: '[Zone Walk ->]', text: 'Walk to Level 27 Briefing Room (or Replay Scene)', target: 'intro_1' }
-          ]
-        },
-        react_pragmatic: {
-          side: 'left',
-          nodeLabel: 'NODE: EP00_INFIRMARY_REACT_PRAGMATIC',
-          speaker: 'DR. JANET FRAISER · VP_FRAISER',
-          line: '"Clinical thresholds are logged in your packet. Stick to them, Major, because those three will follow your lead."',
-          plain: 'VOICED REACTION (PRAGMATIC): Crisp command-medical alignment before the 8-Leader Briefing Room seminar.',
-          tech: 'ZONE BOUNDARY HANDOFF: nextNode.zoneId (zone_sgc_briefing) !== currentNode.zoneId -> closeDialog 0 + set 3D HUD waypoint.',
-          choices: [
-            { lane: '[Zone Walk ->]', text: 'Walk to Level 27 Briefing Room (or Replay Scene)', target: 'intro_1' }
-          ]
-        }
+      var ZONE_LABELS = {
+        zone_sgc_elevator: 'Level 28 Elevator Landing',
+        zone_sgc_armory: 'SGC Armory (East Wing)',
+        zone_sgc_controlroom: 'SGC Control Room',
+        zone_sgc_malpbay: 'MALP Maintenance Bay',
+        zone_sgc_infirmary: 'SGC Infirmary (West Wing)',
+        zone_sgc_briefing: 'Level 27 Briefing Room',
       };
 
-      function applyGaze(side) {
-        currentSpeakerSide = side;
-        var leftActive = side === 'left';
-        if (paneLeft) paneLeft.classList.toggle('is-active-speaker', leftActive);
-        if (paneRight) paneRight.classList.toggle('is-active-speaker', !leftActive);
-        if (dimmerLeft) dimmerLeft.classList.toggle('is-dimmed', !leftActive);
-        if (dimmerRight) dimmerRight.classList.toggle('is-dimmed', leftActive);
-        if (gazeStatus) {
-          gazeStatus.textContent = leftActive
-            ? 'IDC 5206: ACTIVE | IDC 5207: DIMMED'
-            : 'IDC 5206: DIMMED | IDC 5207: ACTIVE';
+      var audioCtx = null;
+      var masterGain = null;
+      var currentSource = null;
+      var bufferCache = new Map();
+
+      var state = {
+        started: false,
+        currentNodeId: null,
+        lineIndex: 0,
+        activeZoneId: null,
+        leftSlot: null,
+        rightSlot: null,
+        autoAdvance: true,
+        muted: false,
+        volume: 1.0,
+        autoSkipWalks: false,
+        visitedHubs: new Set(),
+        visitedChoices: new Set(),
+        pendingWalkNodeId: null,
+        advanceTimer: null,
+        progressTimer: null,
+        flashTimer: null,
+        cinemaTimer: null,
+        controlsHideTimer: null,
+        awaitingContinue: false,
+        awaitingFinaleContinue: false,
+        playSeq: 0,
+        inFinale: false,
+        cinemaVisible: false,
+      };
+
+      function setAudioStatus(text, isWarn) {
+        if (!audioStatusEl) return;
+        audioStatusEl.textContent = text;
+        audioStatusEl.className = isWarn ? 'idd5200-pill idd5200-pill-warn' : 'idd5200-pill';
+      }
+
+      function hideStartBanner() {
+        if (startBanner) {
+          startBanner.classList.add('is-hidden');
         }
       }
 
-      function renderState(key) {
-        var st = states[key] || states.intro_1;
-        applyGaze(st.side);
-        if (nodeIdEl) nodeIdEl.textContent = st.nodeLabel;
-        if (speakerLabel) speakerLabel.textContent = st.speaker;
-        if (lineTextEl) lineTextEl.textContent = st.line;
-        if (telemetryPlain) telemetryPlain.textContent = st.plain;
-        if (telemetryTech) telemetryTech.textContent = st.tech;
+      function showStartBanner() {
+        if (startBanner && !state.started && !state.inFinale) {
+          startBanner.classList.remove('is-hidden');
+        }
+      }
 
-        if (choicesEl) {
-          choicesEl.innerHTML = '';
-          st.choices.forEach(function(ch) {
-            var btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'idd5200-choice-btn';
+      function pauseExternalMedia(keepColdOpen) {
+        document.querySelectorAll('audio, video').forEach(function (mediaEl) {
+          if (mediaEl === fallbackAudio) return;
+          if (keepColdOpen && mediaEl === coldOpenVideo) return;
+          if (typeof mediaEl.pause === 'function' && !mediaEl.paused) {
+            mediaEl.pause();
+          }
+        });
+      }
 
-            var laneSpan = document.createElement('span');
-            laneSpan.className = 'idd5200-choice-lane';
-            laneSpan.textContent = ch.lane;
+      function ensureAudioContext() {
+        var AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!audioCtx) {
+          audioCtx = new AudioCtx();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = state.muted ? 0 : state.volume;
+          masterGain.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === 'suspended' && typeof audioCtx.resume === 'function') {
+          audioCtx.resume().catch(function () {});
+        }
+        return audioCtx;
+      }
 
-            var textSpan = document.createElement('span');
-            textSpan.textContent = ch.text;
+      function clearTimers() {
+        if (state.advanceTimer !== null) {
+          clearTimeout(state.advanceTimer);
+          state.advanceTimer = null;
+        }
+        if (state.progressTimer !== null) {
+          clearInterval(state.progressTimer);
+          state.progressTimer = null;
+        }
+      }
 
-            btn.appendChild(laneSpan);
-            btn.appendChild(textSpan);
-            btn.addEventListener('click', function() {
-              renderState(ch.target);
-            });
-            choicesEl.appendChild(btn);
+      function clearFinaleTimers() {
+        if (state.flashTimer !== null) {
+          clearTimeout(state.flashTimer);
+          state.flashTimer = null;
+        }
+        if (state.cinemaTimer !== null) {
+          clearTimeout(state.cinemaTimer);
+          state.cinemaTimer = null;
+        }
+        if (state.controlsHideTimer !== null) {
+          clearTimeout(state.controlsHideTimer);
+          state.controlsHideTimer = null;
+        }
+      }
+
+      function stopAudio() {
+        state.playSeq += 1;
+        clearTimers();
+        if (currentSource) {
+          try {
+            currentSource.onended = null;
+            currentSource.stop(0);
+          } catch (e) {}
+          try {
+            currentSource.disconnect();
+          } catch (e) {}
+          currentSource = null;
+        }
+        if (fallbackAudio) {
+          fallbackAudio.onended = null;
+          fallbackAudio.onerror = null;
+          fallbackAudio.ontimeupdate = null;
+          fallbackAudio.onplaying = null;
+          fallbackAudio.pause();
+        }
+      }
+
+      function isWidescreenBackdrop(bgId) {
+        return Boolean(bgId && (bgId.startsWith('backdrop_scene_') || bgId.startsWith('backdrop_wide_')));
+      }
+
+      function resolveAssetUrl(key) {
+        if (!key || !bundle || !bundle.vaultUrls) return '';
+        return bundle.vaultUrls[key] || '';
+      }
+
+      function applyPane(paneEl, bgEl, portEl, dimmerEl, tagEl, slot, isActiveSpeaker, idcLabel) {
+        if (!slot) {
+          paneEl.classList.add('is-empty');
+          paneEl.classList.remove('is-active-speaker', 'is-dimmed');
+          if (dimmerEl) dimmerEl.classList.remove('is-dimmed');
+          bgEl.removeAttribute('src');
+          portEl.removeAttribute('src');
+          tagEl.textContent = '';
+          return;
+        }
+
+        paneEl.classList.remove('is-empty');
+        paneEl.classList.toggle('is-active-speaker', isActiveSpeaker);
+        paneEl.classList.toggle('is-dimmed', !isActiveSpeaker);
+        if (dimmerEl) dimmerEl.classList.toggle('is-dimmed', !isActiveSpeaker);
+
+        var bgUrl = resolveAssetUrl(slot.backdropId);
+        if (bgUrl) {
+          bgEl.src = bgUrl;
+          bgEl.classList.remove('is-hidden');
+        } else {
+          bgEl.removeAttribute('src');
+          bgEl.classList.add('is-hidden');
+        }
+        bgEl.classList.toggle('is-flipped', Boolean(slot.backdropFlip));
+
+        var portUrl = resolveAssetUrl(slot.portraitId);
+        if (portUrl) {
+          portEl.src = portUrl;
+          portEl.classList.remove('is-hidden');
+        } else {
+          portEl.removeAttribute('src');
+          portEl.classList.add('is-hidden');
+        }
+        tagEl.textContent = idcLabel + ' · ' + (slot.label || slot.portraitId);
+      }
+
+      function updateStageForLine(node, line) {
+        var effBg = line.backdropId || node.backdropId || '';
+        var effFlip =
+          line.backdropFlip !== undefined
+            ? Boolean(line.backdropFlip)
+            : line.backdropId && line.backdropId !== node.backdropId
+              ? false
+              : Boolean(node.backdropFlip);
+
+        if (isWidescreenBackdrop(effBg)) {
+          stageEl.classList.add('is-scene-mode');
+          stageEl.classList.remove('is-walk-mode');
+          sceneImg.classList.remove('is-zooming');
+          horizonFlash.classList.remove('is-swelling');
+          sceneImg.src = resolveAssetUrl(effBg);
+          return;
+        }
+
+        stageEl.classList.remove('is-scene-mode', 'is-walk-mode');
+        sceneImg.classList.remove('is-zooming');
+        horizonFlash.classList.remove('is-swelling');
+
+        var gaze = (bundle.gazeMap && bundle.gazeMap[node.portraitId]) || 'left';
+        var preferredSide = gaze === 'right' ? 'left' : 'right';
+        var activeSide = preferredSide;
+
+        if (state.leftSlot && state.leftSlot.portraitId === node.portraitId) {
+          activeSide = 'left';
+        } else if (state.rightSlot && state.rightSlot.portraitId === node.portraitId) {
+          activeSide = 'right';
+        } else if (preferredSide === 'left' && !state.leftSlot) {
+          activeSide = 'left';
+        } else if (preferredSide === 'right' && !state.rightSlot) {
+          activeSide = 'right';
+        } else if (preferredSide === 'right' && !state.leftSlot) {
+          activeSide = 'left';
+        } else if (preferredSide === 'left' && !state.rightSlot) {
+          activeSide = 'right';
+        }
+
+        var vp = bundle.manifest.voiceProfiles[node.speaker];
+        var shortLabel = (vp && vp.characterName) || line.speakerName || node.portraitId;
+        var newSlot = {
+          portraitId: node.portraitId,
+          backdropId: effBg,
+          backdropFlip: effFlip,
+          label: shortLabel,
+        };
+
+        if (activeSide === 'left') {
+          state.leftSlot = newSlot;
+        } else {
+          state.rightSlot = newSlot;
+        }
+
+        applyPane(
+          paneLeft,
+          leftBackdrop,
+          leftPortrait,
+          dimmerLeft,
+          leftTag,
+          state.leftSlot,
+          activeSide === 'left',
+          'IDC 5201'
+        );
+        applyPane(
+          paneRight,
+          rightBackdrop,
+          rightPortrait,
+          dimmerRight,
+          rightTag,
+          state.rightSlot,
+          activeSide === 'right',
+          'IDC 5205'
+        );
+      }
+
+      function updateTelemetry(node, line) {
+        if (!telemetryPlainEl || !telemetryTechEl) return;
+        var zoneLabel = ZONE_LABELS[node.zoneId] || node.zoneId;
+        var isLast = state.lineIndex >= (node.lines || []).length - 1;
+
+        if (node.kind === 'terminal' || node.isTerminal) {
+          telemetryPlainEl.textContent =
+            'OBSERVATION WINDOW COLD-OPEN: Click Continue (or press Space) to watch the Stargate wormhole bloom into the Season 1 Opening Credits.';
+          telemetryTechEl.textContent =
+            'TERMINAL COMMIT (' + node.id + '): IDC 5208 scale(7.5) wormhole zoom + whiteout -> /vault-media/video/intro_s01_sterling.mp4 (0 Season flags in ep00).';
+          return;
+        }
+
+        if (node.kind === 'inquiry_hub') {
+          telemetryPlainEl.textContent =
+            'PENALTY-FREE INQUIRY HUB (' + zoneLabel + '): Explore every file or seminar topic at your own pace; visited topics mark [Reviewed] on quiet return.';
+          telemetryTechEl.textContent =
+            'KIND: inquiry_hub (' + node.id + ') | 0 World State Flags mutated | Returning edges suppress audio replay.';
+          return;
+        }
+
+        if (node.kind === 'player_lanes') {
+          telemetryPlainEl.textContent =
+            '3-LANE ROLEPLAY (' + zoneLabel + '): Mercer speaks from the Right Pane. Sardonic, Diplomatic, and Pragmatic choices each earn a distinct voiced reply.';
+          telemetryTechEl.textContent =
+            'KIND: player_lanes (' + node.id + ') | backdropFlip: ' + Boolean(node.backdropFlip) + ' on backdrop layer only | Zero silent choice convergence.';
+          return;
+        }
+
+        if (!isLast) {
+          telemetryPlainEl.textContent =
+            'SEQUENTIAL STEPPING (' + zoneLabel + '): Line ' + (state.lineIndex + 1) + ' of ' + node.lines.length + '. Auto-Advance steps forward on voice end, or press Space.';
+        } else {
+          telemetryPlainEl.textContent =
+            'STATION: ' + zoneLabel + '. Choose your next move below to continue around Cheyenne Mountain.';
+        }
+
+        var effLabel = line.audioEffect && line.audioEffect !== 'none' ? ' | DSP: ' + line.audioEffect : '';
+        telemetryTechEl.textContent =
+          'IDC 5203 ACTIVE: ' + line.id + ' (' + line.voiceProfile + ')' + effLabel + ' | WAV: ' + (bundle.lineDurations[line.id] || 0).toFixed(2) + 's.';
+      }
+
+      function renderChoices(node) {
+        choicesEl.innerHTML = '';
+        var isLast = state.lineIndex >= node.lines.length - 1;
+        state.awaitingContinue = !isLast;
+        state.awaitingFinaleContinue = false;
+
+        if (!isLast) {
+          var contBtn = document.createElement('button');
+          contBtn.type = 'button';
+          contBtn.className = 'idd5200-choice-btn';
+          var contTag = document.createElement('span');
+          contTag.className = 'idd5200-choice-lane';
+          contTag.textContent = 'SPACE';
+          var contText = document.createElement('span');
+          contText.textContent = 'Continue';
+          contBtn.appendChild(contTag);
+          contBtn.appendChild(contText);
+          contBtn.addEventListener('click', function () {
+            if (!state.started) {
+              state.started = true;
+              hideStartBanner();
+            }
+            advanceLine();
+          });
+          choicesEl.appendChild(contBtn);
+          return;
+        }
+
+        if (node.kind === 'terminal' || node.isTerminal) {
+          var finBtn = document.createElement('button');
+          finBtn.type = 'button';
+          finBtn.className = 'idd5200-choice-btn';
+          var isColdOpen = bundle.manifest.commitTrigger === 'prologue_cold_open';
+          state.awaitingFinaleContinue = isColdOpen;
+          var finTag = document.createElement('span');
+          finTag.className = 'idd5200-choice-lane';
+          finTag.textContent = isColdOpen ? 'COLD OPEN' : 'END';
+          var finText = document.createElement('span');
+          finText.textContent = isColdOpen
+            ? 'Continue to Stargate Event Horizon Cold-Open ->'
+            : 'Restart Prologue';
+          finBtn.appendChild(finTag);
+          finBtn.appendChild(finText);
+          finBtn.addEventListener('click', function () {
+            if (!state.started) {
+              state.started = true;
+              hideStartBanner();
+            }
+            stopAudio();
+            if (isColdOpen) {
+              launchObservationFinale();
+            } else {
+              openNode(bundle.manifest.dialogueGraph.entryNodeId, { resetZone: true });
+            }
+          });
+          choicesEl.appendChild(finBtn);
+          return;
+        }
+
+        (node.choices || []).forEach(function (choice) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'idd5200-choice-btn';
+
+          if (node.kind === 'inquiry_hub' && state.visitedChoices.has(choice.id)) {
+            var revTag = document.createElement('span');
+            revTag.className = 'idd5200-choice-lane idd5200-choice-reviewed';
+            revTag.textContent = 'Reviewed';
+            btn.appendChild(revTag);
+          }
+
+          if (choice.lane) {
+            var laneTag = document.createElement('span');
+            laneTag.className = 'idd5200-choice-lane';
+            laneTag.textContent = choice.lane;
+            btn.appendChild(laneTag);
+          } else {
+            var stepTag = document.createElement('span');
+            stepTag.className = 'idd5200-choice-lane';
+            stepTag.textContent = 'SELECT';
+            btn.appendChild(stepTag);
+          }
+
+          var labelSpan = document.createElement('span');
+          labelSpan.textContent = choice.label;
+          btn.appendChild(labelSpan);
+
+          btn.addEventListener('click', function () {
+            if (!state.started) {
+              state.started = true;
+              hideStartBanner();
+            }
+            selectChoice(node, choice);
+          });
+          choicesEl.appendChild(btn);
+        });
+      }
+
+      function formatDuration(cur, dur) {
+        var dStr = dur > 0 ? dur.toFixed(1) + 's' : '?s';
+        return 'AUDIO: PLAYING (' + cur.toFixed(1) + 's / ' + dStr + ')';
+      }
+
+      function playWithHtmlAudioFallback(soundUrl, knownDurationSec, isLast, seq) {
+        if (!fallbackAudio) {
+          setAudioStatus('AUDIO: UNAVAILABLE', true);
+          return;
+        }
+        pauseExternalMedia(false);
+        fallbackAudio.muted = state.muted;
+        fallbackAudio.volume = state.volume;
+        fallbackAudio.src = soundUrl;
+
+        fallbackAudio.onplaying = function () {
+          if (seq !== state.playSeq) return;
+          var dur =
+            Number.isFinite(fallbackAudio.duration) && fallbackAudio.duration > 0
+              ? fallbackAudio.duration
+              : knownDurationSec;
+          setAudioStatus(formatDuration(fallbackAudio.currentTime || 0, dur), false);
+        };
+        fallbackAudio.ontimeupdate = function () {
+          if (seq !== state.playSeq || fallbackAudio.paused) return;
+          var dur =
+            Number.isFinite(fallbackAudio.duration) && fallbackAudio.duration > 0
+              ? fallbackAudio.duration
+              : knownDurationSec;
+          setAudioStatus(formatDuration(fallbackAudio.currentTime || 0, dur), false);
+        };
+        fallbackAudio.onended = function () {
+          if (seq !== state.playSeq) return;
+          setAudioStatus('AUDIO: COMPLETE', false);
+          if (!isLast && state.autoAdvance) {
+            state.advanceTimer = setTimeout(function () {
+              if (seq === state.playSeq) advanceLine();
+            }, 300);
+          }
+        };
+        fallbackAudio.onerror = function () {
+          if (seq !== state.playSeq) return;
+          setAudioStatus('AUDIO: UNAVAILABLE', true);
+        };
+
+        var p = fallbackAudio.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(function () {
+            if (seq === state.playSeq) {
+              setAudioStatus('AUDIO: UNAVAILABLE', true);
+            }
           });
         }
       }
 
-      if (swapGazeBtn) {
-        swapGazeBtn.addEventListener('click', function() {
-          applyGaze(currentSpeakerSide === 'left' ? 'right' : 'left');
+      function getDecodedBuffer(ctx, soundUrl) {
+        if (bufferCache.has(soundUrl)) {
+          return Promise.resolve(bufferCache.get(soundUrl));
+        }
+        return fetch(soundUrl)
+          .then(function (res) {
+            if (!res.ok) {
+              throw new Error('HTTP ' + res.status);
+            }
+            return res.arrayBuffer();
+          })
+          .then(function (arrayBuf) {
+            return ctx.decodeAudioData(arrayBuf);
+          })
+          .then(function (decoded) {
+            bufferCache.set(soundUrl, decoded);
+            return decoded;
+          });
+      }
+
+      function playLineAudio(soundUrl, audioEffect, knownDurationSec, isLast) {
+        var seq = ++state.playSeq;
+        pauseExternalMedia(false);
+
+        var ctx = ensureAudioContext();
+        if (!ctx || !masterGain) {
+          playWithHtmlAudioFallback(soundUrl, knownDurationSec, isLast, seq);
+          return;
+        }
+
+        setAudioStatus('AUDIO: LOADING...', false);
+
+        getDecodedBuffer(ctx, soundUrl)
+          .then(function (decodedBuffer) {
+            if (seq !== state.playSeq) return;
+            if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+              return ctx.resume().then(function () {
+                return decodedBuffer;
+              });
+            }
+            return decodedBuffer;
+          })
+          .then(function (decodedBuffer) {
+            if (!decodedBuffer || seq !== state.playSeq) return;
+
+            var source = ctx.createBufferSource();
+            source.buffer = decodedBuffer;
+            currentSource = source;
+
+            masterGain.gain.value = state.muted ? 0 : state.volume;
+
+            var outputNode = source;
+            if (audioEffect === 'sgc_intercom') {
+              var highpass = ctx.createBiquadFilter();
+              highpass.type = 'highpass';
+              highpass.frequency.value = 240;
+              highpass.Q.value = 0.707;
+
+              var lowpass = ctx.createBiquadFilter();
+              lowpass.type = 'lowpass';
+              lowpass.frequency.value = 4200;
+              lowpass.Q.value = 0.707;
+
+              var dryGain = ctx.createGain();
+              dryGain.gain.value = 0.8;
+
+              var delay = ctx.createDelay(0.2);
+              delay.delayTime.value = 0.035;
+
+              var wetGain = ctx.createGain();
+              wetGain.gain.value = 0.22;
+
+              var makeupGain = ctx.createGain();
+              makeupGain.gain.value = 1.55;
+
+              source.connect(highpass);
+              highpass.connect(lowpass);
+              lowpass.connect(dryGain);
+              dryGain.connect(makeupGain);
+              lowpass.connect(delay);
+              delay.connect(wetGain);
+              wetGain.connect(makeupGain);
+              outputNode = makeupGain;
+            }
+
+            var merger = ctx.createChannelMerger(2);
+            if (decodedBuffer.numberOfChannels <= 1) {
+              outputNode.connect(merger, 0, 0);
+              outputNode.connect(merger, 0, 1);
+            } else {
+              outputNode.connect(merger, 0, 0);
+              outputNode.connect(merger, 1, 1);
+            }
+            merger.connect(masterGain);
+
+            var durationSec = decodedBuffer.duration > 0 ? decodedBuffer.duration : knownDurationSec;
+            var startTime = ctx.currentTime;
+
+            setAudioStatus(formatDuration(0, durationSec), false);
+
+            state.progressTimer = setInterval(function () {
+              if (seq !== state.playSeq) return;
+              var elapsed = Math.max(0, Math.min(durationSec || 999, ctx.currentTime - startTime));
+              setAudioStatus(formatDuration(elapsed, durationSec), false);
+            }, 100);
+
+            source.onended = function () {
+              if (seq !== state.playSeq) return;
+              clearTimers();
+              currentSource = null;
+              setAudioStatus('AUDIO: COMPLETE', false);
+              if (!isLast && state.autoAdvance) {
+                state.advanceTimer = setTimeout(function () {
+                  if (seq === state.playSeq) {
+                    advanceLine();
+                  }
+                }, 300);
+              }
+            };
+
+            source.start(0);
+          })
+          .catch(function () {
+            if (seq !== state.playSeq) return;
+            playWithHtmlAudioFallback(soundUrl, knownDurationSec, isLast, seq);
+          });
+      }
+
+      function renderCurrentLine(suppressAudio) {
+        clearTimers();
+        var node = bundle.manifest.dialogueGraph.nodes[state.currentNodeId];
+        if (!node) return;
+
+        var lines = node.lines || [];
+        if (state.lineIndex < 0) state.lineIndex = 0;
+        if (state.lineIndex >= lines.length) state.lineIndex = lines.length - 1;
+
+        var line = lines[state.lineIndex];
+        updateStageForLine(node, line);
+
+        speakerNameEl.textContent = line.speakerName + ' [' + line.voiceProfile + ']';
+        lineCounterEl.textContent = 'Line ' + (state.lineIndex + 1) + '/' + lines.length;
+        pacingBadgeEl.textContent = line.pacingMode || 'standard_banter';
+
+        if (line.audioEffect && line.audioEffect !== 'none') {
+          effectBadgeEl.classList.remove('is-hidden');
+          effectBadgeEl.textContent = line.audioEffect;
+        } else {
+          effectBadgeEl.classList.add('is-hidden');
+        }
+
+        lineTextEl.textContent = line.text;
+        toneNoteEl.textContent = 'Tone: ' + line.toneInstruction;
+        if (nodeInspectorEl) {
+          nodeInspectorEl.textContent = node.zoneId + ' · ' + node.id + ' (' + node.kind + ')';
+        }
+        if (beatSelect) {
+          beatSelect.value = node.id;
+        }
+
+        updateTelemetry(node, line);
+        renderChoices(node);
+
+        var soundUrl = bundle.soundFiles ? bundle.soundFiles[line.id] : null;
+        var knownDur = bundle.lineDurations ? bundle.lineDurations[line.id] || 0 : 0;
+        var isLast = state.lineIndex >= lines.length - 1;
+        stopAudio();
+
+        if (!state.started) {
+          showStartBanner();
+          setAudioStatus('AUDIO: CLICK TO START', false);
+          return;
+        }
+
+        if (suppressAudio) {
+          setAudioStatus('AUDIO: QUIET HUB RETURN', false);
+          return;
+        }
+
+        if (!soundUrl) {
+          setAudioStatus('AUDIO: UNAVAILABLE', true);
+          return;
+        }
+
+        if (state.muted) {
+          setAudioStatus('AUDIO: MUTED', true);
+          return;
+        }
+
+        playLineAudio(soundUrl, line.audioEffect || 'none', knownDur, isLast);
+      }
+
+      function advanceLine() {
+        var node = bundle.manifest.dialogueGraph.nodes[state.currentNodeId];
+        if (!node) return;
+        stopAudio();
+        if (state.lineIndex < node.lines.length - 1) {
+          state.lineIndex += 1;
+          renderCurrentLine(false);
+        } else {
+          renderCurrentLine(true);
+        }
+      }
+
+      function openNode(nodeId, opts) {
+        opts = opts || {};
+        var node = bundle.manifest.dialogueGraph.nodes[nodeId];
+        if (!node) return;
+
+        clearFinaleTimers();
+        state.inFinale = false;
+        state.cinemaVisible = false;
+        panelEl.classList.remove('is-fading-out');
+        sceneImg.classList.remove('is-zooming');
+        horizonFlash.classList.remove('is-swelling');
+        cinemaOverlay.classList.remove('is-active', 'controls-visible');
+        cinemaOverlay.setAttribute('aria-hidden', 'true');
+        cinemaFlash.classList.remove('is-dissolved');
+
+        stopAudio();
+        if (coldOpenVideo) coldOpenVideo.pause();
+        stageEl.classList.remove('is-walk-mode');
+
+        if (opts.resetZone || node.zoneId !== state.activeZoneId) {
+          state.activeZoneId = node.zoneId;
+          state.leftSlot = null;
+          state.rightSlot = null;
+          var def = bundle.defaultListenerBackdrops
+            ? bundle.defaultListenerBackdrops[node.zoneId]
+            : null;
+          if (def && def.portraitId && def.portraitId !== node.portraitId) {
+            var defGaze = (bundle.gazeMap && bundle.gazeMap[def.portraitId]) || 'left';
+            var defVp = Object.values(bundle.manifest.voiceProfiles).find(function (v) {
+              return v.unitId === bundle.manifest.protagonistUnitId;
+            });
+            var defSlot = {
+              portraitId: def.portraitId,
+              backdropId: def.backdropId,
+              backdropFlip: def.backdropFlip,
+              label: (defVp && defVp.characterName) || 'Major Callum "Cal" Mercer',
+            };
+            if (defGaze === 'right') {
+              state.leftSlot = defSlot;
+            } else {
+              state.rightSlot = defSlot;
+            }
+          }
+        }
+
+        state.currentNodeId = nodeId;
+        var isQuietHubReturn = node.kind === 'inquiry_hub' && state.visitedHubs.has(nodeId);
+        if (node.kind === 'inquiry_hub') {
+          state.visitedHubs.add(nodeId);
+        }
+
+        if (isQuietHubReturn) {
+          state.lineIndex = Math.max(0, (node.lines || []).length - 1);
+          renderCurrentLine(true);
+        } else {
+          state.lineIndex = 0;
+          renderCurrentLine(false);
+        }
+      }
+
+      function selectChoice(currentNode, choice) {
+        if (currentNode.kind === 'inquiry_hub') {
+          state.visitedChoices.add(choice.id);
+        }
+        var nextNode = bundle.manifest.dialogueGraph.nodes[choice.nextNodeId];
+        if (!nextNode) return;
+
+        if (nextNode.zoneId !== currentNode.zoneId && !state.autoSkipWalks) {
+          stopAudio();
+          state.awaitingContinue = false;
+          state.awaitingFinaleContinue = false;
+          state.pendingWalkNodeId = nextNode.id;
+
+          var fromLabel = ZONE_LABELS[currentNode.zoneId] || currentNode.zoneId;
+          var toLabel = ZONE_LABELS[nextNode.zoneId] || nextNode.zoneId;
+          var isGateRoomWalk =
+            currentNode.zoneId === 'zone_sgc_controlroom' &&
+            nextNode.zoneId === 'zone_sgc_malpbay';
+
+          walkKicker.textContent = isGateRoomWalk
+            ? '3D GATE ROOM FLOOR TRAVERSAL'
+            : '3D SGC HUB TRAVERSAL';
+          walkTitle.textContent = fromLabel + ' -> ' + toLabel;
+          walkDesc.textContent = isGateRoomWalk
+            ? 'Descend from the Control Room and cross the 3D Stargate Gate Room floor beneath the iris and embarkation ramp toward the MALP Maintenance Bay.'
+            : 'Closing 2D Portrait Dialogue to walk through the 3D Cheyenne Mountain SGC corridor to ' +
+              toLabel +
+              '.';
+
+          stageEl.classList.remove('is-scene-mode');
+          stageEl.classList.add('is-walk-mode');
+          choicesEl.innerHTML = '';
+          return;
+        }
+
+        openNode(nextNode.id);
+      }
+
+      function showCinemaControlsTemporarily() {
+        cinemaOverlay.classList.add('controls-visible');
+        if (state.controlsHideTimer !== null) {
+          clearTimeout(state.controlsHideTimer);
+        }
+        state.controlsHideTimer = setTimeout(function () {
+          cinemaOverlay.classList.remove('controls-visible');
+          state.controlsHideTimer = null;
+        }, 2500);
+      }
+
+      function launchObservationFinale() {
+        if (state.inFinale) return;
+        clearFinaleTimers();
+        stopAudio();
+        pauseExternalMedia(true);
+
+        state.inFinale = true;
+        state.cinemaVisible = false;
+        state.awaitingContinue = false;
+        state.awaitingFinaleContinue = false;
+        hideStartBanner();
+
+        var videoUrl =
+          (bundle.vaultUrls && bundle.vaultUrls['intro_s01_sterling']) ||
+          '/vault-media/video/intro_s01_sterling.mp4';
+
+        coldOpenVideo.muted = state.muted;
+        coldOpenVideo.volume = state.volume;
+        if (coldOpenVideo.getAttribute('src') !== videoUrl) {
+          coldOpenVideo.src = videoUrl;
+        }
+        coldOpenVideo.currentTime = 0;
+
+        panelEl.classList.add('is-fading-out');
+        sceneImg.classList.remove('is-zooming');
+        horizonFlash.classList.remove('is-swelling');
+        void sceneImg.offsetWidth;
+        sceneImg.classList.add('is-zooming');
+
+        state.flashTimer = setTimeout(function () {
+          state.flashTimer = null;
+          horizonFlash.classList.add('is-swelling');
+        }, 1100);
+
+        state.cinemaTimer = setTimeout(function () {
+          state.cinemaTimer = null;
+          state.cinemaVisible = true;
+          cinemaFlash.classList.remove('is-dissolved');
+          cinemaOverlay.classList.add('is-active');
+          cinemaOverlay.setAttribute('aria-hidden', 'false');
+          showCinemaControlsTemporarily();
+
+          if (cinemaOverlay.requestFullscreen) {
+            cinemaOverlay.requestFullscreen().catch(function () {});
+          }
+
+          coldOpenVideo.muted = state.muted;
+          coldOpenVideo.volume = state.volume;
+          coldOpenVideo.currentTime = 0;
+          coldOpenVideo.play().catch(function () {});
+
+          requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+              cinemaFlash.classList.add('is-dissolved');
+            });
+          });
+        }, 1750);
+      }
+
+      function exitColdOpenCinema() {
+        clearFinaleTimers();
+        if (!state.inFinale && !state.cinemaVisible) return;
+        state.inFinale = false;
+        state.cinemaVisible = false;
+
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(function () {});
+        }
+
+        coldOpenVideo.pause();
+        coldOpenVideo.removeAttribute('src');
+        coldOpenVideo.load();
+
+        cinemaOverlay.classList.remove('is-active', 'controls-visible');
+        cinemaOverlay.setAttribute('aria-hidden', 'true');
+        cinemaFlash.classList.remove('is-dissolved');
+        panelEl.classList.remove('is-fading-out');
+        sceneImg.classList.remove('is-zooming');
+        horizonFlash.classList.remove('is-swelling');
+
+        state.visitedHubs.clear();
+        state.visitedChoices.clear();
+        state.pendingWalkNodeId = null;
+        openNode(bundle.manifest.dialogueGraph.entryNodeId, { resetZone: true });
+      }
+
+      function playTestAudioChime() {
+        var ctx = ensureAudioContext();
+        if (!ctx || !masterGain) {
+          setAudioStatus('AUDIO: NO WEBAUDIO', true);
+          return;
+        }
+        pauseExternalMedia(false);
+        ctx
+          .resume()
+          .then(function () {
+            var now = ctx.currentTime;
+            var chimeGain = ctx.createGain();
+            var merger = ctx.createChannelMerger(2);
+            var peak = Math.max(0.05, state.volume) * 0.22;
+
+            chimeGain.gain.setValueAtTime(0.0001, now);
+            chimeGain.gain.exponentialRampToValueAtTime(peak, now + 0.02);
+            chimeGain.gain.setValueAtTime(peak, now + 0.14);
+            chimeGain.gain.exponentialRampToValueAtTime(peak * 0.9, now + 0.16);
+            chimeGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+
+            var osc = ctx.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(440, now);
+            osc.frequency.setValueAtTime(660, now + 0.16);
+
+            osc.connect(chimeGain);
+            chimeGain.connect(merger, 0, 0);
+            chimeGain.connect(merger, 0, 1);
+            merger.connect(ctx.destination);
+
+            osc.start(now);
+            osc.stop(now + 0.44);
+            setAudioStatus('AUDIO: TEST CHIME (2CH)', false);
+          })
+          .catch(function () {
+            setAudioStatus('AUDIO: TEST ERROR', true);
+          });
+      }
+
+      if (startBanner) {
+        startBanner.addEventListener('click', function () {
+          state.started = true;
+          hideStartBanner();
+          ensureAudioContext();
+          renderCurrentLine(false);
         });
       }
 
-      if (resetBtn) {
-        resetBtn.addEventListener('click', function() {
-          renderState('intro_1');
+      if (btnArrive) {
+        btnArrive.addEventListener('click', function () {
+          if (state.pendingWalkNodeId) {
+            var targetId = state.pendingWalkNodeId;
+            state.pendingWalkNodeId = null;
+            openNode(targetId);
+          }
         });
       }
 
-      renderState('intro_1');
+      if (btnReplay) {
+        btnReplay.addEventListener('click', function () {
+          state.started = true;
+          hideStartBanner();
+          ensureAudioContext();
+          renderCurrentLine(false);
+        });
+      }
+
+      if (btnAutoAdvance) {
+        btnAutoAdvance.addEventListener('click', function () {
+          state.autoAdvance = !state.autoAdvance;
+          btnAutoAdvance.textContent = 'Auto-Advance: ' + (state.autoAdvance ? 'ON' : 'OFF');
+          btnAutoAdvance.classList.toggle('active', state.autoAdvance);
+          btnAutoAdvance.setAttribute('aria-pressed', state.autoAdvance ? 'true' : 'false');
+        });
+      }
+
+      if (btnMute) {
+        btnMute.addEventListener('click', function () {
+          state.muted = !state.muted;
+          btnMute.textContent = 'Mute: ' + (state.muted ? 'ON' : 'OFF');
+          btnMute.classList.toggle('active', state.muted);
+          btnMute.setAttribute('aria-pressed', state.muted ? 'true' : 'false');
+          if (masterGain) {
+            masterGain.gain.value = state.muted ? 0 : state.volume;
+          }
+          if (coldOpenVideo) {
+            coldOpenVideo.muted = state.muted;
+          }
+          if (state.muted) {
+            stopAudio();
+            setAudioStatus('AUDIO: MUTED', true);
+          } else if (state.started) {
+            renderCurrentLine(false);
+          }
+        });
+      }
+
+      if (volumeSlider) {
+        volumeSlider.addEventListener('input', function () {
+          var pct = Math.max(0, Math.min(100, Number(volumeSlider.value) || 0));
+          state.volume = pct / 100;
+          if (volumeLabelEl) volumeLabelEl.textContent = pct + '%';
+          if (masterGain) {
+            masterGain.gain.value = state.muted ? 0 : state.volume;
+          }
+          if (fallbackAudio) fallbackAudio.volume = state.volume;
+          if (coldOpenVideo) coldOpenVideo.volume = state.volume;
+        });
+      }
+
+      if (btnTestAudio) {
+        btnTestAudio.addEventListener('click', function () {
+          playTestAudioChime();
+        });
+      }
+
+      if (btnAutoSkip) {
+        btnAutoSkip.addEventListener('click', function () {
+          state.autoSkipWalks = !state.autoSkipWalks;
+          btnAutoSkip.textContent = 'Auto-Skip Walks: ' + (state.autoSkipWalks ? 'ON' : 'OFF');
+          btnAutoSkip.classList.toggle('active', state.autoSkipWalks);
+          btnAutoSkip.setAttribute('aria-pressed', state.autoSkipWalks ? 'true' : 'false');
+        });
+      }
+
+      if (btnRestart) {
+        btnRestart.addEventListener('click', function () {
+          state.started = true;
+          hideStartBanner();
+          ensureAudioContext();
+          state.visitedHubs.clear();
+          state.visitedChoices.clear();
+          state.pendingWalkNodeId = null;
+          openNode(bundle.manifest.dialogueGraph.entryNodeId, { resetZone: true });
+        });
+      }
+
+      if (beatSelect) {
+        beatSelect.innerHTML = '';
+        Object.values(bundle.manifest.dialogueGraph.nodes).forEach(function (node) {
+          var opt = document.createElement('option');
+          opt.value = node.id;
+          opt.textContent =
+            node.zoneId.replace('zone_sgc_', '') + ' :: ' + node.id + ' (' + node.kind + ')';
+          beatSelect.appendChild(opt);
+        });
+
+        beatSelect.addEventListener('change', function () {
+          state.started = true;
+          hideStartBanner();
+          ensureAudioContext();
+          state.pendingWalkNodeId = null;
+          openNode(beatSelect.value, { resetZone: true });
+        });
+      }
+
+      if (cinemaOverlay) {
+        cinemaOverlay.addEventListener('mousemove', function () {
+          if (state.cinemaVisible) {
+            showCinemaControlsTemporarily();
+          }
+        });
+      }
+
+      if (btnReplayVideo) {
+        btnReplayVideo.addEventListener('click', function () {
+          coldOpenVideo.muted = state.muted;
+          coldOpenVideo.volume = state.volume;
+          coldOpenVideo.currentTime = 0;
+          coldOpenVideo.play().catch(function () {});
+          showCinemaControlsTemporarily();
+        });
+      }
+
+      if (btnCloseVideo) {
+        btnCloseVideo.addEventListener('click', function () {
+          exitColdOpenCinema();
+        });
+      }
+
+      document.addEventListener('fullscreenchange', function () {
+        if (!document.fullscreenElement && state.cinemaVisible) {
+          exitColdOpenCinema();
+        }
+      });
+
+      window.addEventListener('keydown', function (e) {
+        if (e.code === 'Escape' && (state.inFinale || state.cinemaVisible)) {
+          e.preventDefault();
+          exitColdOpenCinema();
+          return;
+        }
+        if (e.code !== 'Space' || state.cinemaVisible) return;
+        var activeEl = document.activeElement;
+        var tag = (activeEl && activeEl.tagName) || '';
+        if (
+          tag === 'SELECT' ||
+          tag === 'INPUT' ||
+          tag === 'TEXTAREA' ||
+          tag === 'VIDEO' ||
+          tag === 'AUDIO'
+        ) {
+          return;
+        }
+        if (state.awaitingContinue) {
+          e.preventDefault();
+          if (!state.started) {
+            state.started = true;
+            hideStartBanner();
+            ensureAudioContext();
+          }
+          advanceLine();
+        } else if (state.awaitingFinaleContinue && !state.inFinale) {
+          e.preventDefault();
+          if (!state.started) {
+            state.started = true;
+            hideStartBanner();
+          }
+          launchObservationFinale();
+        }
+      });
+
+      openNode(bundle.manifest.dialogueGraph.entryNodeId, { resetZone: true });
     });
   })();
 </script>
