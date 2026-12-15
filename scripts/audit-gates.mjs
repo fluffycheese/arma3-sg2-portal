@@ -60,6 +60,9 @@ const REQUIRED_PORTAL_LOCK_KEYS = [
   'voice_ref_mercer',
   'voice_ref_baken',
   'voice_ref_kasuf',
+  'backdrop_portrait_sgc_briefing_podium',
+  'voice_ep00_l001',
+  'voice_ep00_l062',
 ];
 
 const ACT1_SPOILER_FIREWALL_TOKENS = [
@@ -495,6 +498,67 @@ for (const term of contextTerms) {
       rule: 'Glossary Parity',
       file: 'src/pages/glossary.astro',
       detail: `Missing CONTEXT.md term "${term}" in src/pages/glossary.astro`,
+    });
+  }
+}
+
+const ep00BundlePath = path.join(ROOT_DIR, 'src/data/ep00-dialogue-bundle.json');
+if (!fs.existsSync(ep00BundlePath)) {
+  violations.push({
+    gate: 'Gate 2',
+    rule: 'EP00 Dialogue Bundle Existence',
+    file: 'src/data/ep00-dialogue-bundle.json',
+    detail: 'Missing src/data/ep00-dialogue-bundle.json fallback bundle',
+  });
+} else {
+  try {
+    const bundleData = JSON.parse(fs.readFileSync(ep00BundlePath, 'utf8'));
+    if (bundleData?.manifest && 'assetLock' in bundleData.manifest) {
+      violations.push({
+        gate: 'Gate 2',
+        rule: 'EP00 Bundle Firewall Strip',
+        file: 'src/data/ep00-dialogue-bundle.json',
+        detail: 'manifest.assetLock must be stripped from src/data/ep00-dialogue-bundle.json',
+      });
+    }
+    const bundleNodes = Object.values(bundleData?.manifest?.dialogueGraph?.nodes ?? {});
+    const bundleNodeCount = bundleNodes.length;
+    const bundleLineCount = bundleNodes.reduce(
+      (sum, node) => sum + (Array.isArray(node?.lines) ? node.lines.length : 0),
+      0,
+    );
+    if (bundleNodeCount !== 40 || bundleLineCount !== 58) {
+      violations.push({
+        gate: 'Gate 2',
+        rule: 'EP00 Dialogue Bundle Counts',
+        file: 'src/data/ep00-dialogue-bundle.json',
+        detail: `Expected 40 nodes and 58 voice lines, found ${bundleNodeCount} nodes and ${bundleLineCount} lines`,
+      });
+    }
+    const upstreamEp00Path = path.join(UPSTREAM_STORY_DIR, 'dist/episodes/ep00-manifest.json');
+    if (fs.existsSync(upstreamEp00Path)) {
+      const upstreamEp00 = JSON.parse(fs.readFileSync(upstreamEp00Path, 'utf8'));
+      const upstreamNodes = Object.values(upstreamEp00?.dialogueGraph?.nodes ?? {});
+      const upstreamNodeCount = upstreamNodes.length;
+      const upstreamLineCount = upstreamNodes.reduce(
+        (sum, node) => sum + (Array.isArray(node?.lines) ? node.lines.length : 0),
+        0,
+      );
+      if (bundleNodeCount !== upstreamNodeCount || bundleLineCount !== upstreamLineCount) {
+        violations.push({
+          gate: 'Gate 2',
+          rule: 'Upstream EP00 Manifest Parity',
+          file: 'src/data/ep00-dialogue-bundle.json',
+          detail: `Bundle (${bundleNodeCount} nodes / ${bundleLineCount} lines) differs from ../arma3-sg2-story/dist/episodes/ep00-manifest.json (${upstreamNodeCount} nodes / ${upstreamLineCount} lines)`,
+        });
+      }
+    }
+  } catch (err) {
+    violations.push({
+      gate: 'Gate 2',
+      rule: 'EP00 Dialogue Bundle Parse',
+      file: 'src/data/ep00-dialogue-bundle.json',
+      detail: `Failed to parse src/data/ep00-dialogue-bundle.json: ${err instanceof Error ? err.message : String(err)}`,
     });
   }
 }
