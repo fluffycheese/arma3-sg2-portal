@@ -13,21 +13,78 @@ const IGNORED_DIRS = new Set(['node_modules', '.git', '.astro', 'dist', '.wrangl
 const EM_DASH = '\u2014';
 const EM_DASH_ENTITY = '&' + 'mdash;';
 
-const BINARY_MEDIA_EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.ogg', '.wav', '.mp3']);
-const VALID_PORTAL_KINDS = new Set(['portrait', 'backdrop', 'character_ref']);
+const BINARY_MEDIA_EXTS = new Set([
+  '.png',
+  '.jpg',
+  '.jpeg',
+  '.webp',
+  '.ogg',
+  '.wav',
+  '.mp3',
+  '.mp4',
+  '.webm',
+  '.ogv',
+  '.m4a',
+  '.flac',
+]);
+const VALID_PORTAL_KINDS = new Set([
+  'portrait',
+  'backdrop',
+  'character_ref',
+  'music_track',
+  'voice_audio',
+  'video_clip',
+]);
 const SHA256_RE = /^[a-f0-9]{64}$/;
+const MAX_STATIC_ASSET_BYTES = 24 * 1024 * 1024;
 
 const REQUIRED_PORTAL_LOCK_KEYS = [
-  'backdrop_hero_gate_room',
+  'intro_s01_sterling',
+  'theme_sg2_opening',
+  'backdrop_scene_sgc_gate_hero_sterling',
+  'backdrop_scene_sgc_observation_finale',
+  'backdrop_scene_ep01_abydos_pyramid',
   'backdrop_ep01_abydos_quarry',
-  'backdrop_khnum_shipyard',
+  'backdrop_scene_ep02_forest_mine',
+  'intro_s01_khnum_pharaoh_bust_05',
   'portrait_mercer',
-  'portrait_boone',
-  'portrait_fraiser',
-  'portrait_hale',
-  'portrait_hammond',
   'portrait_sterling',
   'portrait_talia',
+  'portrait_hale',
+  'portrait_boone',
+  'portrait_hammond',
+  'portrait_fraiser',
+  'portrait_baken',
+  'fullbody_mercer_temperate',
+  'fullbody_baken',
+  'voice_ref_mercer',
+  'voice_ref_baken',
+  'voice_ref_kasuf',
+];
+
+const ACT1_SPOILER_FIREWALL_TOKENS = [
+  'intro_s01_talia',
+  'sgc_gate_hero_talia',
+  'vp_khnum_ref',
+  'khnum_shipyard',
+  'ep04_misty_swamp',
+  'ep07_hathor_palace',
+  'ep08_arctic_hatak',
+  'ep10_volcanic_shipyard',
+  'P9X-777',
+  'Obelisk Triad',
+  'Atmospheric Triad',
+  '4-to-2',
+  "4 Ha'tak",
+  'The Touched Return',
+  'Silent Chorus',
+  "Serpent's Scent",
+  'Frozen Backdoor',
+  'Blackout & Covenant',
+  'P3X-797',
+  'P7J-209',
+  'P4M-881',
+  'github.com/fluffycheese/arma3-sg2-story',
 ];
 
 const EPHEMERAL_HANDOFF_TOKENS = [
@@ -512,6 +569,14 @@ if (!fs.existsSync(wranglerPath)) {
   });
 } else {
   const wranglerContent = fs.readFileSync(wranglerPath, 'utf8');
+  if (!/main\s*=\s*"src\/worker\.ts"/.test(wranglerContent)) {
+    violations.push({
+      gate: 'Gate 3',
+      rule: 'Workers Entrypoint Config',
+      file: 'wrangler.toml',
+      detail: 'wrangler.toml must configure main = "src/worker.ts"',
+    });
+  }
   if (!wranglerContent.includes('[assets]') || !/directory\s*=\s*"\.\/dist"/.test(wranglerContent)) {
     violations.push({
       gate: 'Gate 3',
@@ -520,6 +585,139 @@ if (!fs.existsSync(wranglerPath)) {
       detail: 'wrangler.toml must configure [assets] with directory = "./dist"',
     });
   }
+  const [defaultEnvSection, stagingEnvSection = ''] = wranglerContent.split('[env.staging]');
+  for (const [envLabel, sectionText] of [
+    ['default', defaultEnvSection],
+    ['env.staging', stagingEnvSection],
+  ]) {
+    if (
+      !/binding\s*=\s*"MEDIA_VAULT"/.test(sectionText) ||
+      !/bucket_name\s*=\s*"sg2-media-vault"/.test(sectionText)
+    ) {
+      violations.push({
+        gate: 'Gate 3',
+        rule: 'Workers R2 MEDIA_VAULT Binding',
+        file: 'wrangler.toml',
+        detail: `wrangler.toml [${envLabel}] must bind MEDIA_VAULT to sg2-media-vault`,
+      });
+    }
+    if (!/run_worker_first\s*=\s*\[\s*"\/vault-media\/\*"\s*\]/.test(sectionText)) {
+      violations.push({
+        gate: 'Gate 3',
+        rule: 'Workers Media Routing',
+        file: 'wrangler.toml',
+        detail: `wrangler.toml [${envLabel}] must configure run_worker_first = ["/vault-media/*"]`,
+      });
+    }
+  }
+}
+
+const workerPath = path.join(ROOT_DIR, 'src/worker.ts');
+if (!fs.existsSync(workerPath)) {
+  violations.push({
+    gate: 'Gate 3',
+    rule: 'Cloudflare Worker Media Streamer',
+    file: 'src/worker.ts',
+    detail: 'Missing src/worker.ts for /vault-media/* R2 Range streaming',
+  });
+} else {
+  const workerContent = fs.readFileSync(workerPath, 'utf8');
+  for (const reqSnippet of ['/vault-media/', 'MEDIA_VAULT', '206', 'Content-Range', 'noindex']) {
+    if (!workerContent.includes(reqSnippet)) {
+      violations.push({
+        gate: 'Gate 3',
+        rule: 'Cloudflare Worker Media Streamer',
+        file: 'src/worker.ts',
+        detail: `src/worker.ts missing required R2 streaming/header logic ("${reqSnippet}")`,
+      });
+    }
+  }
+}
+
+function checkStaticDirSizeLimit(dirRelPath) {
+  const absDir = path.join(ROOT_DIR, dirRelPath);
+  if (!fs.existsSync(absDir)) return;
+  const stack = [absDir];
+  while (stack.length > 0) {
+    const current = stack.pop();
+    for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
+      const fullPath = path.join(current, entry.name);
+      if (entry.isDirectory()) {
+        stack.push(fullPath);
+      } else if (entry.isFile()) {
+        const size = fs.statSync(fullPath).size;
+        if (size > MAX_STATIC_ASSET_BYTES) {
+          violations.push({
+            gate: 'Gate 3',
+            rule: 'Workers Static Asset Size Limit',
+            file: rel(fullPath),
+            detail: `Static asset is ${size} bytes (exceeds ${MAX_STATIC_ASSET_BYTES} byte 24 MiB ceiling)`,
+          });
+        }
+      }
+    }
+  }
+}
+
+checkStaticDirSizeLimit('public/vault');
+checkStaticDirSizeLimit('dist');
+
+function scanAct1SpoilerFirewall(fileRelPath, content) {
+  const lower = content.toLowerCase();
+  const lines = content.split('\n');
+  for (const token of ACT1_SPOILER_FIREWALL_TOKENS) {
+    if (lower.includes(token.toLowerCase())) {
+      const lineIdx = lines.findIndex((l) => l.toLowerCase().includes(token.toLowerCase()));
+      violations.push({
+        gate: 'Gate 3',
+        rule: 'Act 1 Spoiler Firewall',
+        file: fileRelPath,
+        line: lineIdx >= 0 ? lineIdx + 1 : undefined,
+        detail: `Forbidden spoiler token "${token}" detected`,
+      });
+    }
+  }
+  if (fileRelPath === 'src/pages/episodes.astro') {
+    const episodesSpoilerPatterns = [
+      { re: /\bguest detachment\b/i, label: 'Guest Detachment' },
+      { re: /\bpheromone/i, label: 'pheromone' },
+      { re: /\blimestone palace\b/i, label: 'limestone palace' },
+      { re: /\bmesoamerican\b/i, label: 'Mesoamerican' },
+      { re: /\bshak'l\b/i, label: "Shak'l" },
+      { re: /\bbaken_vendetta\b/i, label: 'baken_vendetta' },
+      { re: /\brebel jaffa\b/i, label: 'Rebel Jaffa' },
+      { re: /\bquarantine outbreak\b/i, label: 'quarantine outbreak' },
+      { re: /\bbeta gate\b/i, label: 'Beta Gate' },
+      { re: /\bbasilisk\b/i, label: 'Basilisk' },
+      { re: /\bvolcanic shipyard\b/i, label: 'volcanic shipyard' },
+    ];
+    lines.forEach((lineText, idx) => {
+      if (/\bhathor\b/i.test(lineText) && !/S01E14/i.test(lineText)) {
+        violations.push({
+          gate: 'Gate 3',
+          rule: 'Act 1 Spoiler Firewall (/episodes/)',
+          file: fileRelPath,
+          line: idx + 1,
+          detail: 'Forbidden Hathor crossover spoiler reference outside S01E14 watch-along entry',
+        });
+      }
+      for (const pat of episodesSpoilerPatterns) {
+        if (pat.re.test(lineText)) {
+          violations.push({
+            gate: 'Gate 3',
+            rule: 'Act 1 Spoiler Firewall (/episodes/)',
+            file: fileRelPath,
+            line: idx + 1,
+            detail: `Forbidden EP03..EP10 spoiler reference "${pat.label}" in /episodes/`,
+          });
+        }
+      }
+    });
+  }
+}
+
+if (fs.existsSync(lockPath)) {
+  scanAct1SpoilerFirewall('portal-asset-lock.json', fs.readFileSync(lockPath, 'utf8'));
 }
 
 // ============================================================================
@@ -531,6 +729,7 @@ const definedClasses = new Set([...globalCss.matchAll(/\.([a-zA-Z0-9_-]+)/g)].ma
 for (const file of walkFiles(path.join(ROOT_DIR, 'src'))) {
   const r = rel(file);
   const content = fs.readFileSync(file, 'utf8');
+  scanAct1SpoilerFirewall(r, content);
 
   if (r.startsWith('src/pages/') && r.endsWith('.astro')) {
     if (!content.includes('plain-only') || !content.includes('tech-only')) {
@@ -541,18 +740,21 @@ for (const file of walkFiles(path.join(ROOT_DIR, 'src'))) {
         detail: 'Page missing .plain-only or .tech-only dual-mode content',
       });
     }
+  }
 
+  if (
+    (r.startsWith('src/pages/') || r.startsWith('src/layouts/') || r.startsWith('src/components/')) &&
+    r.endsWith('.astro')
+  ) {
     if (/<style\b/i.test(content)) {
       violations.push({
         gate: 'Gate 4',
-        rule: 'No Page-Scoped <style> Blocks',
+        rule: 'No Page- or Component-Scoped <style> Blocks',
         file: r,
-        detail: 'Page contains <style> block; place shared primitives in src/styles/global.css only',
+        detail: 'File contains <style> block; place shared primitives in src/styles/global.css only',
       });
     }
-  }
 
-  if ((r.startsWith('src/pages/') || r.startsWith('src/layouts/')) && r.endsWith('.astro')) {
     const lines = content.split('\n');
     lines.forEach((lineText, idx) => {
       const lineNum = idx + 1;

@@ -1,19 +1,44 @@
 name = "sg-2"
+main = "src/worker.ts"
 compatibility_date = "2026-10-22"
 workers_dev = true
 routes = [{ pattern = "sg2.fluffycheese.co.uk", custom_domain = true }]
 
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true
+
 [assets]
 directory = "./dist"
+binding = "ASSETS"
 html_handling = "force-trailing-slash"
 not_found_handling = "none"
+run_worker_first = ["/vault-media/*"]
+
+[[r2_buckets]]
+binding = "MEDIA_VAULT"
+bucket_name = "sg2-media-vault"
 
 [env.staging]
 name = "sg-2-staging"
 workers_dev = true
 routes = [{ pattern = "sg2-staging.fluffycheese.co.uk", custom_domain = true }]
 
+[env.staging.observability]
+enabled = true
+
+[env.staging.observability.traces]
+enabled = true
+
 [env.staging.assets]
 directory = "./dist"
+binding = "ASSETS"
 html_handling = "force-trailing-slash"
 not_found_handling = "none"
+run_worker_first = ["/vault-media/*"]
+
+[[env.staging.r2_buckets]]
+binding = "MEDIA_VAULT"
+bucket_name = "sg2-media-vault"

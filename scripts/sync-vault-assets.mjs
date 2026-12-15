@@ -1,7 +1,8 @@
 /**
  * Pull-Only Zero-Dependency Cloudflare R2 Media Asset Vault Sync (ADR-0008).
- * Hydrates pinned SHA-256 assets from portal-asset-lock.json and read-only upstream
- * Episode Manifests into .sg2-vault/<r2Key> and mirrors them into public/vault/<r2Key>.
+ * Hydrates pinned SHA-256 assets strictly from portal-asset-lock.json into
+ * .sg2-vault/<r2Key> (checking read-only ../arma3-sg2-story/.sg2-vault first)
+ * and mirrors static images (< 24 MiB) into public/vault/<r2Key>.
  */
 
 import { createHash, createHmac } from 'node:crypto';
@@ -13,8 +14,17 @@ export const DEFAULT_VAULT_DIR = '.sg2-vault';
 export const DEFAULT_PUBLIC_VAULT_DIR = path.join('public', 'vault');
 export const DEFAULT_R2_BUCKET = 'sg2-media-vault';
 export const PORTAL_LOCK_FILE = 'portal-asset-lock.json';
+export const MAX_STATIC_MIRROR_BYTES = 24 * 1024 * 1024;
 
-const PORTAL_MEDIA_KINDS = new Set(['portrait', 'backdrop', 'character_ref']);
+const PORTAL_MEDIA_KINDS = new Set([
+  'portrait',
+  'backdrop',
+  'character_ref',
+  'music_track',
+  'voice_audio',
+  'video_clip',
+]);
+const STATIC_MIRROR_KINDS = new Set(['portrait', 'backdrop', 'character_ref']);
 const ACCOUNT_ID_RE = /^[a-z0-9-]+$/i;
 const ENV_KEY_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const SHA256_RE = /^[a-f0-9]{64}$/;
@@ -274,8 +284,8 @@ function validateLockEntry(assetKey, entry, sourceLabel) {
 }
 
 /**
- * Loads portal-asset-lock.json and merges upstream ../arma3-sg2-story/dist/episodes/ep*-manifest.json
- * assetLock entries (portrait, backdrop, character_ref), with upstream taking precedence.
+ * Loads pinned spoiler-safe assetLock entries strictly from portal-asset-lock.json.
+ * Never auto-merges upstream ep*-manifest.json files so Act 1 Firewall locks stay intact.
  */
 export function loadMergedAssetLock(rootDir = process.cwd()) {
   const merged = {};
@@ -288,26 +298,6 @@ export function loadMergedAssetLock(rootDir = process.cwd()) {
       validateLockEntry(assetKey, entry, PORTAL_LOCK_FILE);
       if (PORTAL_MEDIA_KINDS.has(entry.kind)) {
         merged[assetKey] = entry;
-      }
-    }
-  }
-
-  const upstreamEpisodesDir = path.resolve(rootDir, '../arma3-sg2-story/dist/episodes');
-  if (fs.existsSync(upstreamEpisodesDir) && fs.statSync(upstreamEpisodesDir).isDirectory()) {
-    const manifestFiles = fs
-      .readdirSync(upstreamEpisodesDir)
-      .filter((f) => /^ep.*-manifest\.json$/.test(f))
-      .sort();
-
-    for (const fileName of manifestFiles) {
-      const fullPath = path.join(upstreamEpisodesDir, fileName);
-      const manifest = JSON.parse(fs.readFileSync(fullPath, 'utf8'));
-      const assetLock = manifest?.assetLock ?? {};
-      for (const [assetKey, entry] of Object.entries(assetLock)) {
-        if (entry && PORTAL_MEDIA_KINDS.has(entry.kind)) {
-          validateLockEntry(assetKey, entry, `upstream:${fileName}`);
-          merged[assetKey] = entry;
-        }
       }
     }
   }
@@ -328,6 +318,25 @@ function walkFiles(dir, out = []) {
   return out;
 }
 
+function pruneEmptyDirs(dir) {
+  if (!fs.existsSync(dir)) return false;
+  let hasEntries = false;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const fullPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      const childEmpty = pruneEmptyDirs(fullPath);
+      if (childEmpty) {
+        fs.rmdirSync(fullPath);
+      } else {
+        hasEntries = true;
+      }
+    } else {
+      hasEntries = true;
+    }
+  }
+  return !hasEntries;
+}
+
 function pruneStalePublicMirror(publicVaultDir, activePublicPaths) {
   if (!fs.existsSync(publicVaultDir)) return;
   for (const existingFile of walkFiles(publicVaultDir)) {
@@ -336,6 +345,7 @@ function pruneStalePublicMirror(publicVaultDir, activePublicPaths) {
       fs.rmSync(resolved, { force: true });
     }
   }
+  pruneEmptyDirs(publicVaultDir);
 }
 
 export async function syncPortalVaultAssets(options = {}) {
@@ -346,6 +356,7 @@ export async function syncPortalVaultAssets(options = {}) {
   const publicVaultDir = options.publicVaultDir
     ? path.resolve(rootDir, options.publicVaultDir)
     : path.join(rootDir, DEFAULT_PUBLIC_VAULT_DIR);
+  const upstreamStoryVaultDir = path.resolve(rootDir, '../arma3-sg2-story/.sg2-vault');
   const offline = Boolean(options.offline);
   const strict = Boolean(options.strict);
   const fetchImpl = options.fetchImpl ?? fetch;
@@ -363,6 +374,7 @@ export async function syncPortalVaultAssets(options = {}) {
   for (const [assetKey, entry] of assetEntries) {
     const localPath = resolveVaultPath(vaultDir, entry.r2Key);
     const publicPath = resolveVaultPath(publicVaultDir, entry.r2Key);
+    const siblingPath = resolveVaultPath(upstreamStoryVaultDir, entry.r2Key);
 
     let verifiedBuffer = null;
 
@@ -377,6 +389,20 @@ export async function syncPortalVaultAssets(options = {}) {
           `Vault asset "${assetKey}" at "${localPath}" failed SHA-256 integrity check ` +
             `(expected ${entry.sha256}, got ${existingSha}) and cannot refresh in offline/credential-free mode`,
         );
+      }
+    }
+
+    if (
+      !verifiedBuffer &&
+      fs.existsSync(siblingPath) &&
+      fs.statSync(siblingPath).isFile()
+    ) {
+      const siblingBuf = fs.readFileSync(siblingPath);
+      const siblingSha = computeSha256(siblingBuf);
+      if (siblingSha === entry.sha256) {
+        writeFileAtomic(localPath, siblingBuf);
+        verifiedBuffer = siblingBuf;
+        localHits += 1;
       }
     }
 
@@ -413,17 +439,25 @@ export async function syncPortalVaultAssets(options = {}) {
     }
 
     if (verifiedBuffer) {
-      activePublicPaths.add(path.resolve(publicPath));
-      let needsMirror = true;
-      if (fs.existsSync(publicPath) && fs.statSync(publicPath).isFile()) {
-        const currentPublicSha = computeSha256(fs.readFileSync(publicPath));
-        if (currentPublicSha === entry.sha256) {
-          needsMirror = false;
+      if (STATIC_MIRROR_KINDS.has(entry.kind)) {
+        if (verifiedBuffer.length > MAX_STATIC_MIRROR_BYTES) {
+          throw new Error(
+            `Static mirror asset "${assetKey}" (${entry.r2Key}) is ${verifiedBuffer.length} bytes, ` +
+              `exceeding the ${MAX_STATIC_MIRROR_BYTES} byte Workers Static Assets ceiling`,
+          );
         }
-      }
-      if (needsMirror) {
-        writeFileAtomic(publicPath, verifiedBuffer);
-        mirroredToPublic += 1;
+        activePublicPaths.add(path.resolve(publicPath));
+        let needsMirror = true;
+        if (fs.existsSync(publicPath) && fs.statSync(publicPath).isFile()) {
+          const currentPublicSha = computeSha256(fs.readFileSync(publicPath));
+          if (currentPublicSha === entry.sha256) {
+            needsMirror = false;
+          }
+        }
+        if (needsMirror) {
+          writeFileAtomic(publicPath, verifiedBuffer);
+          mirroredToPublic += 1;
+        }
       }
     } else {
       missingOffline.push(assetKey);

@@ -1,9 +1,87 @@
 {
   "assetLock": {
-    "backdrop_hero_gate_room": {
-      "sha256": "60c7fdac51ac9ec52be34f86bcc155ee747cbaf9f3d0b3915b0b9803b33f94c0",
+    "intro_s01_sterling": {
+      "sha256": "e23df340857db813ade9a98017a3aeaa5f1aa662f7ee947e1464c2d35a8cded3",
+      "kind": "video_clip",
+      "r2Key": "video/intro_s01_sterling.mp4",
+      "mimeType": "video/mp4"
+    },
+    "theme_sg2_opening": {
+      "sha256": "553daf33b3817a8f3d62eecd2a04aea0326e1b6deac4c99fc5edf578378866d1",
+      "kind": "music_track",
+      "r2Key": "music/theme_sg2_opening.mp3",
+      "mimeType": "audio/mpeg"
+    },
+    "voice_ref_mercer": {
+      "sha256": "b5817b2e312f185835a7b8c051ae9f98baab363e13a0438d5ba8a0b2db1b3ea8",
+      "kind": "voice_audio",
+      "r2Key": "voice/auditions/vp_mercer_ref.wav",
+      "mimeType": "audio/wav"
+    },
+    "voice_ref_sterling": {
+      "sha256": "50fa84928708878ab4e3cb42406a1f37333849e0e964c8c96ea9aaf3bd9d9d06",
+      "kind": "voice_audio",
+      "r2Key": "voice/auditions/vp_sterling_ref.wav",
+      "mimeType": "audio/wav"
+    },
+    "voice_ref_talia": {
+      "sha256": "3dafdad5e44509aeb29e1980715a567cfa6290a8d59eea96c19059c2c104d629",
+      "kind": "voice_audio",
+      "r2Key": "voice/auditions/vp_talia_ref.wav",
+      "mimeType": "audio/wav"
+    },
+    "voice_ref_hale": {
+      "sha256": "3833b645fbc9c61afb75c69cd17189f8852ae6fa3c76e3aa4c3b1c5763b26573",
+      "kind": "voice_audio",
+      "r2Key": "voice/auditions/vp_hale_ref.wav",
+      "mimeType": "audio/wav"
+    },
+    "voice_ref_boone": {
+      "sha256": "998af88acd89a5b8491189099b35b137e7e4ec7284763c6e1272590601e063cb",
+      "kind": "voice_audio",
+      "r2Key": "voice/auditions/vp_boone_ref.wav",
+      "mimeType": "audio/wav"
+    },
+    "voice_ref_hammond": {
+      "sha256": "acfeb863b16e69b52025c04913eda6b8e3387e8551bedda7704ad7da348f1ee6",
+      "kind": "voice_audio",
+      "r2Key": "voice/auditions/vp_hammond_ref.wav",
+      "mimeType": "audio/wav"
+    },
+    "voice_ref_fraiser": {
+      "sha256": "776fd25a4b004145faee5f38763ba25b8bbf91bd5cb27924c570dab7db400ced",
+      "kind": "voice_audio",
+      "r2Key": "voice/auditions/vp_fraiser_ref.wav",
+      "mimeType": "audio/wav"
+    },
+    "voice_ref_baken": {
+      "sha256": "627faf31f9152bf5bda0985bbdab4fa90e0ea86d18ee312d718ac167f747ad96",
+      "kind": "voice_audio",
+      "r2Key": "voice/auditions/vp_baken_ref.wav",
+      "mimeType": "audio/wav"
+    },
+    "voice_ref_kasuf": {
+      "sha256": "f7731b21a1fb3e80dceda554c3f5b7bbc940094ef797223851fa49dc7495450a",
+      "kind": "voice_audio",
+      "r2Key": "voice/auditions/vp_kasuf_ref.wav",
+      "mimeType": "audio/wav"
+    },
+    "backdrop_scene_sgc_gate_hero_sterling": {
+      "sha256": "1d4fbc42a55e49fc4853e563cef01816164654fe379e6108dd64a993af305807",
       "kind": "backdrop",
-      "r2Key": "backdrops/hero_gate_room.png",
+      "r2Key": "backdrops/scenes/sgc_gate_hero_sterling.png",
+      "mimeType": "image/png"
+    },
+    "backdrop_scene_sgc_observation_finale": {
+      "sha256": "8451c25d9ccb093177ed58415fd3c4b50900fe5f3f174921178b1c84efdad463",
+      "kind": "backdrop",
+      "r2Key": "backdrops/scenes/sgc_observation_finale.png",
+      "mimeType": "image/png"
+    },
+    "backdrop_scene_ep01_abydos_pyramid": {
+      "sha256": "40e7244da73ea09c28201f3b58e501dedf27e385d3d844ecb85dd4b82344c355",
+      "kind": "backdrop",
+      "r2Key": "backdrops/scenes/ep01_abydos_pyramid.png",
       "mimeType": "image/png"
     },
     "backdrop_ep01_abydos_quarry": {
@@ -12,53 +90,281 @@
       "r2Key": "backdrops/ep01_abydos_quarry.png",
       "mimeType": "image/png"
     },
-    "backdrop_khnum_shipyard": {
-      "sha256": "4cc8bad93b51bc9b72d7c1b4a3114b1b01abd2b7e766e6bb4e6e3866eb8db35a",
+    "backdrop_scene_ep02_forest_mine": {
+      "sha256": "370a3878f95ef1ad41333a426e71ee0cd24dfbbf7f964532f0d1f1901a0e70f3",
       "kind": "backdrop",
-      "r2Key": "backdrops/khnum_shipyard.png",
+      "r2Key": "backdrops/scenes/ep02_forest_mine.png",
+      "mimeType": "image/png"
+    },
+    "intro_s01_khnum_pharaoh_bust_05": {
+      "sha256": "cbb77da87929e5fcc37741bd6bb054f941047ea407c2fd28abea1c81d52fadc6",
+      "kind": "backdrop",
+      "r2Key": "backdrops/intro/intro_s01_khnum_pharaoh_bust_05.png",
+      "mimeType": "image/png"
+    },
+    "backdrop_portrait_sgc_briefing_window": {
+      "sha256": "c1ff1c5f48bdd8102db4beb6ee354f4c2e44f8ea7c398e9725c1512737576f87",
+      "kind": "backdrop",
+      "r2Key": "backdrops/portrait/sgc_briefing_window.png",
+      "mimeType": "image/png"
+    },
+    "backdrop_portrait_sgc_controlroom": {
+      "sha256": "621c5e8c00a5c0679a29e5cf578fa2ba559c4f078373dccdcb0abaa92caacfbb",
+      "kind": "backdrop",
+      "r2Key": "backdrops/portrait/sgc_controlroom.png",
+      "mimeType": "image/png"
+    },
+    "backdrop_portrait_sgc_infirmary_a": {
+      "sha256": "4724516027842712041691d0f9bff0f39aba9d456d3e993f89e5ff0536e6c9fc",
+      "kind": "backdrop",
+      "r2Key": "backdrops/portrait/sgc_infirmary_a.png",
+      "mimeType": "image/png"
+    },
+    "backdrop_portrait_sgc_armory_a": {
+      "sha256": "a6287cd050d4f1226677b507edb3944478b8e6daa190087ea2e6499614d32872",
+      "kind": "backdrop",
+      "r2Key": "backdrops/portrait/sgc_armory_a.png",
+      "mimeType": "image/png"
+    },
+    "backdrop_portrait_sgc_malpbay": {
+      "sha256": "5e6f43846f07476a81067cc414e72c178a842454dfaf49bb713ee81e5825ddde",
+      "kind": "backdrop",
+      "r2Key": "backdrops/portrait/sgc_malpbay.png",
+      "mimeType": "image/png"
+    },
+    "backdrop_portrait_abydos_quarry_a": {
+      "sha256": "4b14ec8ab0cf3dff0dab292416c22974cac91e90c681bfa0ffa80d51932c2733",
+      "kind": "backdrop",
+      "r2Key": "backdrops/portrait/abydos_quarry_a.png",
+      "mimeType": "image/png"
+    },
+    "backdrop_portrait_abydos_dunes_pyramid": {
+      "sha256": "12dd3ffa4ffefc06cc510d4b291d78b11dd9b9ea70989e3dc644c31a8551c6b2",
+      "kind": "backdrop",
+      "r2Key": "backdrops/portrait/abydos_dunes_pyramid.png",
+      "mimeType": "image/png"
+    },
+    "backdrop_portrait_temperate_forest_left": {
+      "sha256": "f15f3cf4e162fc564877c7d6f9b78a33110509d71effd5f31412c36d2b9a33c0",
+      "kind": "backdrop",
+      "r2Key": "backdrops/portrait/temperate_forest_left.png",
       "mimeType": "image/png"
     },
     "portrait_mercer": {
-      "sha256": "f799dee39f44b792fd44fe2824108c2cf7754c7a32dd7116339abb96c22bddff",
+      "sha256": "cbb3265c123f105332230d2bf3f84e526a015eb5ebe34517db96f06cba3ec3ca",
       "kind": "portrait",
-      "r2Key": "portraits/portrait_mercer.jpg",
-      "mimeType": "image/jpeg"
+      "r2Key": "portraits/portrait_mercer.png",
+      "mimeType": "image/png"
     },
-    "portrait_boone": {
-      "sha256": "653bccb756135ce9d7d182a2578a803c7dd675f8ef6bb99ed01f1c24b79eb1c8",
+    "portrait_mercer_desert": {
+      "sha256": "4bcc33a3bcbc4e1df2c191b655509e288f0c827c55976846e3f4d5e0767288e3",
       "kind": "portrait",
-      "r2Key": "portraits/portrait_boone.jpg",
-      "mimeType": "image/jpeg"
+      "r2Key": "portraits/portrait_mercer_desert.png",
+      "mimeType": "image/png"
     },
-    "portrait_fraiser": {
-      "sha256": "876158f979a5abc9707c4ae851de98a539f33b81ed9ce48859f28040cf89a648",
+    "portrait_mercer_arctic": {
+      "sha256": "089bc2e39441413bbafb02559f1f5e37fc70f873b608da3785cbe43174285e41",
       "kind": "portrait",
-      "r2Key": "portraits/portrait_fraiser.jpg",
-      "mimeType": "image/jpeg"
-    },
-    "portrait_hale": {
-      "sha256": "238827a36cb8e30c696ac603e70bea39a40a4dc974ec7843dc10462272ae5b5b",
-      "kind": "portrait",
-      "r2Key": "portraits/portrait_hale.jpg",
-      "mimeType": "image/jpeg"
-    },
-    "portrait_hammond": {
-      "sha256": "33089c830a4587695d34e1cdd7687a9aab7646fc7966834d609d99ddfb428983",
-      "kind": "portrait",
-      "r2Key": "portraits/portrait_hammond.jpg",
-      "mimeType": "image/jpeg"
+      "r2Key": "portraits/portrait_mercer_arctic.png",
+      "mimeType": "image/png"
     },
     "portrait_sterling": {
-      "sha256": "d664fff93eb8f4a7c7cfe4224e345a81d7fcad275a876bd06bcaac77876f4f64",
+      "sha256": "703b76920fbe4f8dd4641afc77f9f8d95d033a16704d3f1b6fa7c60cabec8d3d",
       "kind": "portrait",
-      "r2Key": "portraits/portrait_sterling.jpg",
-      "mimeType": "image/jpeg"
+      "r2Key": "portraits/portrait_sterling.png",
+      "mimeType": "image/png"
+    },
+    "portrait_sterling_desert": {
+      "sha256": "f804ea85d2060bbc9a049661a0a31ba14a459fec2bf5967bc0d723269de4ae35",
+      "kind": "portrait",
+      "r2Key": "portraits/portrait_sterling_desert.png",
+      "mimeType": "image/png"
     },
     "portrait_talia": {
-      "sha256": "dc77d9aa7b1553db24dee43c404e29297bd2283a46983ff7bd974aec7d62bf8d",
+      "sha256": "59d4439a6ef8dd4fa5c19d7f38e7bcc32c5ec9c078c6529bd9e413395bb5d53c",
       "kind": "portrait",
-      "r2Key": "portraits/portrait_talia.jpg",
-      "mimeType": "image/jpeg"
+      "r2Key": "portraits/portrait_talia.png",
+      "mimeType": "image/png"
+    },
+    "portrait_talia_abydos": {
+      "sha256": "0d657102fa19547e1364cf961e827e45d9f3b12bcab1a70df122f56244cf994d",
+      "kind": "portrait",
+      "r2Key": "portraits/portrait_talia_abydos.png",
+      "mimeType": "image/png"
+    },
+    "portrait_talia_desert": {
+      "sha256": "ab3da0b857cd7ba25cbbe1055dcef841f742f6e5c8679cf17eadc52a7183556e",
+      "kind": "portrait",
+      "r2Key": "portraits/portrait_talia_desert.png",
+      "mimeType": "image/png"
+    },
+    "portrait_talia_arctic": {
+      "sha256": "4d464204656b993e861461380cc430fd84b37d0d849647547ac1e01e17a68194",
+      "kind": "portrait",
+      "r2Key": "portraits/portrait_talia_arctic.png",
+      "mimeType": "image/png"
+    },
+    "portrait_hale": {
+      "sha256": "fba101f6f1ad63103829068a310f9c2cc0b495a7bdbc3765104810e4ed94c0cd",
+      "kind": "portrait",
+      "r2Key": "portraits/portrait_hale.png",
+      "mimeType": "image/png"
+    },
+    "portrait_hale_desert": {
+      "sha256": "3cfa1a60813588e95f0312d095bbbbbc1046a5c9edef7e164363306c50b23922",
+      "kind": "portrait",
+      "r2Key": "portraits/portrait_hale_desert.png",
+      "mimeType": "image/png"
+    },
+    "portrait_hale_arctic": {
+      "sha256": "a8d5ed8665db4547bae445fdd5b1b7fae235e368b350e2855c2c5ad802eed09a",
+      "kind": "portrait",
+      "r2Key": "portraits/portrait_hale_arctic.png",
+      "mimeType": "image/png"
+    },
+    "portrait_boone": {
+      "sha256": "0b5d6105ee123daecb7b755317dc6014ba9dc2fb8f0457a2226688a8e738eb41",
+      "kind": "portrait",
+      "r2Key": "portraits/portrait_boone.png",
+      "mimeType": "image/png"
+    },
+    "portrait_boone_desert": {
+      "sha256": "b933e06466a551bb7c334946d0416f606861d8586d61b27e5e2ee5817b88d596",
+      "kind": "portrait",
+      "r2Key": "portraits/portrait_boone_desert.png",
+      "mimeType": "image/png"
+    },
+    "portrait_boone_arctic": {
+      "sha256": "756215c2c9a052b5ce585ca10f4c3dd002652c6cf9a032cb011e7906c659dc37",
+      "kind": "portrait",
+      "r2Key": "portraits/portrait_boone_arctic.png",
+      "mimeType": "image/png"
+    },
+    "portrait_hammond": {
+      "sha256": "3e80dff3f7c4b38e9c99ba0ae9d73fd77f8cf1df5be2889f456639ea3807d832",
+      "kind": "portrait",
+      "r2Key": "portraits/portrait_hammond.png",
+      "mimeType": "image/png"
+    },
+    "portrait_fraiser": {
+      "sha256": "9940872190b40409dd210af19a82b6055e652ed2a253176fe371777f1f97b976",
+      "kind": "portrait",
+      "r2Key": "portraits/portrait_fraiser.png",
+      "mimeType": "image/png"
+    },
+    "portrait_baken": {
+      "sha256": "67145c72debc31f2c7d34feebab54b864837ed504702b08de0592eb1cc7b32c0",
+      "kind": "portrait",
+      "r2Key": "portraits/portrait_baken.png",
+      "mimeType": "image/png"
+    },
+    "fullbody_mercer_temperate": {
+      "sha256": "4f25c5992c9460324f430432774ce450c06522c3325e899c7a3470a01cd88787",
+      "kind": "character_ref",
+      "r2Key": "character_refs/fullbody_mercer_temperate.png",
+      "mimeType": "image/png"
+    },
+    "fullbody_mercer_desert": {
+      "sha256": "96b080112ef213c63b0a110c6143583f7d5c19330ddd9554e6bb3811e46769aa",
+      "kind": "character_ref",
+      "r2Key": "character_refs/fullbody_mercer_desert.png",
+      "mimeType": "image/png"
+    },
+    "fullbody_mercer_arctic": {
+      "sha256": "1205727d71672fffca9605bb47b2fb712b12b7b40338415e898c4915f96904c8",
+      "kind": "character_ref",
+      "r2Key": "character_refs/fullbody_mercer_arctic.png",
+      "mimeType": "image/png"
+    },
+    "fullbody_sterling_temperate": {
+      "sha256": "2cd9052e08f679dc6e7930681e767631b51287129feac85569682ea463c7d381",
+      "kind": "character_ref",
+      "r2Key": "character_refs/fullbody_sterling_temperate.png",
+      "mimeType": "image/png"
+    },
+    "fullbody_sterling_desert": {
+      "sha256": "25435ce17fffc424b834034bac6407a7f4240f3fe1574fdc840b606a4431124e",
+      "kind": "character_ref",
+      "r2Key": "character_refs/fullbody_sterling_desert.png",
+      "mimeType": "image/png"
+    },
+    "fullbody_talia_temperate": {
+      "sha256": "191058998c8f0ecc3b35e5a81e718cf4a14a937d14cd8e3dcd038dbee4ba8915",
+      "kind": "character_ref",
+      "r2Key": "character_refs/fullbody_talia_temperate.png",
+      "mimeType": "image/png"
+    },
+    "fullbody_talia_abydos": {
+      "sha256": "8ba31e90b6809f0582d03f47835ea688d0d3373e3c6ff5cdf5f506f209720d24",
+      "kind": "character_ref",
+      "r2Key": "character_refs/fullbody_talia_abydos.png",
+      "mimeType": "image/png"
+    },
+    "fullbody_talia_desert": {
+      "sha256": "3f28a02448f886779ca1c571ce06118cebaa9b82b2e1d9de1979e78c0c74d42d",
+      "kind": "character_ref",
+      "r2Key": "character_refs/fullbody_talia_desert.png",
+      "mimeType": "image/png"
+    },
+    "fullbody_talia_arctic": {
+      "sha256": "f3d3a827d948c4f55487d708ac5e8575f9ca136df86457b7bd4a691042fd4c51",
+      "kind": "character_ref",
+      "r2Key": "character_refs/fullbody_talia_arctic.png",
+      "mimeType": "image/png"
+    },
+    "fullbody_hale_temperate": {
+      "sha256": "df0b7b23a804959f4da980a5f822ed6fd37cd3c4d52adfc233dc1d06d353079a",
+      "kind": "character_ref",
+      "r2Key": "character_refs/fullbody_hale_temperate.png",
+      "mimeType": "image/png"
+    },
+    "fullbody_hale_desert": {
+      "sha256": "7a4a185190873f0883282c8ba24d91b00b8695500411d777e955de05a82dc5dd",
+      "kind": "character_ref",
+      "r2Key": "character_refs/fullbody_hale_desert.png",
+      "mimeType": "image/png"
+    },
+    "fullbody_hale_arctic": {
+      "sha256": "b4e480f52d212b32e6bb2c32e974611e07bc16bacd0710f492d5af6acd6ded7b",
+      "kind": "character_ref",
+      "r2Key": "character_refs/fullbody_hale_arctic.png",
+      "mimeType": "image/png"
+    },
+    "fullbody_boone_temperate": {
+      "sha256": "ea648c4c7530c64e778e85953cb518abc87fae9237eb4bf6486714486656c714",
+      "kind": "character_ref",
+      "r2Key": "character_refs/fullbody_boone_temperate.png",
+      "mimeType": "image/png"
+    },
+    "fullbody_boone_desert": {
+      "sha256": "378dc9ee82b4b1bead906ef50403a4fe0804ab5490da7b6a17d14c103916fbc0",
+      "kind": "character_ref",
+      "r2Key": "character_refs/fullbody_boone_desert.png",
+      "mimeType": "image/png"
+    },
+    "fullbody_boone_arctic": {
+      "sha256": "8eda5be6d35c277b6096945c7cf8e006570049e418c96f62acac9029d548234f",
+      "kind": "character_ref",
+      "r2Key": "character_refs/fullbody_boone_arctic.png",
+      "mimeType": "image/png"
+    },
+    "fullbody_hammond_onbase": {
+      "sha256": "14bc4f4852512f60deec75e59d18d0384d2f958226102aeb8b426ca83870931d",
+      "kind": "character_ref",
+      "r2Key": "character_refs/fullbody_hammond_onbase.png",
+      "mimeType": "image/png"
+    },
+    "fullbody_fraiser_onbase": {
+      "sha256": "05f280a9ea84376aef5e24451caa462d6e7e9ffbf922758aef35032147cd7ba4",
+      "kind": "character_ref",
+      "r2Key": "character_refs/fullbody_fraiser_onbase.png",
+      "mimeType": "image/png"
+    },
+    "fullbody_baken": {
+      "sha256": "b7ee57cf9a92c76f4bf89212e9eaa7f3dc4b36cb64e7b443cf7e07c55db63439",
+      "kind": "character_ref",
+      "r2Key": "character_refs/fullbody_baken.png",
+      "mimeType": "image/png"
     }
   }
 }
