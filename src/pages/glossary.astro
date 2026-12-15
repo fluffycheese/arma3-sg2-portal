@@ -4,7 +4,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 const terms = [
   {
     term: "Season",
-    plain: "An overarching narrative arc spanning the Ep 0 SGC Hub teaser and 10 individually released Episodes, culminating in a branching Season Finale.",
+    plain: "An overarching narrative arc spanning the Ep 0 SGC Hub Prologue and 10 individually released Episodes, culminating in a branching Season Finale.",
     tech: "Persistent campaign umbrella tracking cross-episode state across ep00 and ep01 to ep10, culminating in Episode 10. Avoid: Campaign, expansion, mod pack."
   },
   {
@@ -29,8 +29,8 @@ const terms = [
   },
   {
     term: "SGC Hub",
-    plain: "The walkable Cheyenne Mountain base (Briefing Room, Armory, Infirmary, Gate Room) where every Episode starts and ends.",
-    tech: "Embedded 3D Workshop SGC composition placed off-map per Episode per ADR-0002. Avoid: Main menu, overworld, lobby."
+    plain: "The walkable Cheyenne Mountain base (Briefing Room, Armory, Infirmary, Control Room, MALP Bay, Gate Room) where every Episode starts and ends.",
+    tech: "Embedded 3D Workshop SGC composition placed off-map per Episode per ADR-0002 (populated by fn_sgcAmbientCrew.sqf). Avoid: Main menu, overworld, lobby."
   },
   {
     term: "Gate Transit",
@@ -54,23 +54,28 @@ const terms = [
   },
   {
     term: "Portrait Dialogue",
-    plain: "Fallout 1/2-style 2D character portrait conversations with branching dialogue options and voice-acted responses.",
-    tech: "Custom SQF/HPP 2D dialog overlay rendering static .paa portraits and cached .ogg playback per ADR-0001. Avoid: Cutscene, talking head, radio chat."
+    plain: "Fallout 1/2-style 2D character portrait conversations with branching dialogue options, lore inquiry hubs, and voice-acted responses.",
+    tech: "Custom SQF/HPP 2D Dual-Pane dialog (IDD 5200) rendering neutral-lit 1:1 portraits over flippable backdrops and cached .ogg playback per ADR-0001/ADR-0011. Avoid: Cutscene, talking head, radio chat."
+  },
+  {
+    term: "Field Banter",
+    plain: "Voiced squad commentary and character banter that plays naturally while walking across terrain or fighting without pausing gameplay or opening menus.",
+    tech: "Non-blocking, trigger- or condition-driven voiced squad exchange (ADR-0011) executed overland or in combat without halting player control. Avoid: Walk-and-talk script, ambient bark, radio cutscene."
   },
   {
     term: "Dialogue Graph",
-    plain: "The complete branching conversation script mapping every player reply, specialist interjection, and story consequence.",
-    tech: "Statically typed TypeScript tree compiled into SQF runtime nodes with reachability validation. Avoid: Raw SQF script, conversation file, stringtable."
+    plain: "The complete branching conversation script mapping every player reply, lore inquiry hub, specialist interjection, fallback, and story consequence.",
+    tech: "Statically typed TypeScript tree compiled into SQF runtime nodes with reachability and zero-silent-convergence validation. Avoid: Raw SQF script, conversation file, stringtable."
   },
   {
     term: "Voice Profile",
-    plain: "A character's persistent, likeness-safe vocal identity, accent, and delivery style so every line across a Season sounds cohesive regardless of voice engine or studio overrides.",
-    tech: "Provider-agnostic VoiceProfileSpec (castingTier, cultureVoiceId, acoustic traits, actorPrompt, audioEffect tags) hashed into SHA-256 .ogg cache keys with optional curatedAudioSha256 R2 overrides (ADR-0007, ADR-0008). Avoid: Audio preset, TTS prompt, sound config."
+    plain: "A character's persistent, likeness-safe vocal identity, accent, and delivery cadence so every line across a Season sounds cohesive regardless of voice engine or studio overrides.",
+    tech: "Provider-agnostic VoiceProfileSpec (castingTier, cultureVoiceId, 5-axis acoustic actorPrompt, audioEffect tags) hashed into SHA-256 .ogg cache keys with optional curatedAudioSha256 R2 overrides (ADR-0007, ADR-0008). Avoid: Audio preset, TTS prompt, sound config."
   },
   {
     term: "Specialist Interjection",
     plain: "Bonus dialogue moves unlocked automatically when a specific SG-2 or Guest Detachment squadmate is conscious and standing with you during a conversation.",
-    tech: "Conditional Portrait Dialogue node gated by specialist consciousness and proximity across SG-2 or Guest Detachment units, swapping their portrait in. Avoid: Skill check, stat roll, companion perk."
+    tech: "Conditional Portrait Dialogue node gated by specialist consciousness and proximity across SG-2 or Guest Detachment units, bringing their portrait into the pane. Avoid: Skill check, stat roll, companion perk."
   },
   {
     term: "Incapacitated",
@@ -105,17 +110,17 @@ const terms = [
   {
     term: "Season Dossier",
     plain: "Your persistent campaign ledger carrying choices, tech unlocks, and alliances forward as new Episodes release.",
-    tech: "Cross-episode profileNamespace store populated at Episode Debrief (or outbound Gate Transit for the ep00 Prologue) per ADR-0003. Avoid: Save file, profile state, global DB."
+    tech: "Cross-episode profileNamespace store populated at Episode Debrief (ep01+ off-world missions; ep00 emits 0 flags) per ADR-0003. Avoid: Save file, profile state, global DB."
   },
   {
     term: "Episode Debrief",
-    plain: "The post-mission SGC review after returning from an off-world mission that locks your Episode's choices into the Season (whereas the SGC-only Prologue locks choices when stepping through the outbound wormhole).",
-    tech: "Atomic commit boundary after return Gate Transit flushing transient missionNamespace state into profileNamespace (while the ep00 Prologue commits on outbound Gate Transit). Avoid: Level end screen, mission summary, victory trigger."
+    plain: "The post-mission SGC review after returning from an off-world mission that locks your Episode's choices into the Season (whereas the SGC-only Prologue stays consequence-free prior to Episode 1).",
+    tech: "Atomic commit boundary after return Gate Transit flushing transient missionNamespace state into profileNamespace (ep00 Prologue uses prologue_cold_open with 0 flags). Avoid: Level end screen, mission summary, victory trigger."
   },
   {
     term: "Recap Selector",
     plain: "A 'Previously on SG-2...' interactive summary letting new players or playtesters configure past choices before jumping into later Episodes.",
-    tech: "Pre-briefing SGC terminal dialog initializing or overriding Season Dossier flags for standalone Episode testing. Avoid: Debug menu, save editor, level skip."
+    tech: "Pre-briefing SGC terminal dialog (IDD 5300) initializing or overriding Season Dossier flags from ep02 onward. Avoid: Debug menu, save editor, level skip."
   },
   {
     term: "Episode Manifest",
@@ -149,23 +154,46 @@ const terms = [
   },
   {
     term: "Guest Detachment",
-    plain: "A special mission squad led by an alternate playable hero (such as Talia leading three female SGC specialists in Episode 6) using the exact same dialogue and fallback mechanics.",
+    plain: "A temporary mission squad led by an alternate playable protagonist (capped at one Alternate-POV Episode per Season, such as Talia leading an all-female SGC squad in the Hathor pursuit) using the exact same dialogue and fallback mechanics as SG-2.",
     tech: "Alternate-POV squad capped at 1 Episode per Season using EpisodeManifest.protagonistUnitId and generalized SpecialistId predicates across spatialEntities.units (ADR-0007). Avoid: B-team, cameo squad, temp party."
   },
   {
     term: "Media Asset Vault",
-    plain: "The shared external Cloudflare R2 vault storing portraits, Episode backdrops, and studio audio takes by content hash so Git repositories stay pure text and code.",
-    tech: "External R2 store (sg2-media-vault) pinned by SHA-256 assetLock manifests (portal-asset-lock.json) and hydrated locally via npm run assets:sync with offline build fallback (ADR-0008). Avoid: Repo binaries, asset folder, media dump."
+    plain: "The shared external Cloudflare R2 vault storing portraits, Episode backdrops, studio audio takes, score tracks, and intro video sequences by content hash so Git stays pure text and code.",
+    tech: "External R2 store (sg2-media-vault) pinned by SHA-256 assetLock manifests (portal-asset-lock.json) and delivered via static mirrors + Worker /vault-media/* Range streams (ADR-0008). Avoid: Repo binaries, asset folder, media dump."
+  },
+  {
+    term: "Visual Profile",
+    plain: "A character's persistent likeness-safe appearance, signature silhouette, and 7-kit wardrobe specification across portraits, standing sheets, and mission scenes.",
+    tech: "Composable 3-layer visual specification (Layer 1 Immutable Identity, Layer 2 Armory Kit + Props, Layer 3 Lighting/Framing) in docs/ART-BIBLE.md (ADR-0009). Avoid: Art prompt, character sheet, image preset."
+  },
+  {
+    term: "Culture Visual Guide",
+    plain: "A shared design guide defining uniform cuts, armor, textiles, weapons, and lighting palettes so every SGC and off-world culture looks cohesive across Episodes.",
+    tech: "Reusable visual specification in docs/ART-BIBLE.md governing faction silhouettes, fabrics, insignia, and chiaroscuro lighting rules (ADR-0009). Avoid: Mood board, faction style note, camo list."
+  },
+  {
+    term: "Score Cue",
+    plain: "A musical blueprint defining live orchestral instrumentation, cultural instruments, tempo, key, and pacing for a Season theme, Episode underscore, or combat state.",
+    tech: "Provider-agnostic musical specification in docs/MUSIC-BIBLE.md defining 85/15 orchestration mix, leitmotifs, BPM curve, and loopability (one_shot or loopable) per ADR-0010. Avoid: BGM, song prompt, MP3 loop."
+  },
+  {
+    term: "Culture Music Guide",
+    plain: "A shared musical palette defining acoustic instruments, scales, and rhythmic pulse for Earth command, Abydos, Jaffa, or Goa'uld scenes.",
+    tech: "Reusable musical specification in docs/MUSIC-BIBLE.md locking acoustic instrumentation, harmonic modes, and mix headroom across cultures (ADR-0010). Avoid: Genre tag, soundtrack note, vibe prompt."
   }
 ];
 ---
 
-<BaseLayout title="Domain Glossary · Stargate SG-2">
+<BaseLayout title="Domain Glossary (36 Canonical Terms) · Stargate SG-2">
   <section class="section">
     <span class="eyebrow">Ubiquitous Language · CONTEXT.md Parity</span>
     <h1>Stargate SG-2 Domain Glossary</h1>
-    <p class="lede">
-      All 31 canonical terms shared byte-for-byte across <code>arma3-sg2-story</code>, <code>arma3-sg2-mod</code>, and <code>arma3-sg2-portal</code>. Toggle the top bar to switch between plain story definitions and technical engine contracts.
+    <p class="lede plain-only">
+      All <strong>36 canonical terms</strong> shared across our Writers' Room, Arma 3 Compiler, and this Review Portal so every teammate uses the exact same language. Switch to <strong>Engine &amp; Pipeline</strong> in the top bar for compiler and runtime contracts.
+    </p>
+    <p class="lede tech-only">
+      All <strong>36 canonical terms</strong> synced against <code>CONTEXT.md</code> (<code>arma3-sg2-story</code> upstream parity verified by Gate 2), alongside deprecated <em>Avoid</em> synonyms blocked across docs and Dialogue Graphs.
     </p>
   </section>
 

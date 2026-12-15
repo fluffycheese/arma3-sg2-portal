@@ -7,8 +7,8 @@ interface Props {
 }
 
 const {
-  title = "Stargate SG-2: Arma 3 Episodic Tactical RPG Mod",
-  description = "Project blueprint, character dossiers, Season 1 episode pitches, and technical mod architecture for Stargate SG-2 on Arma 3."
+  title = "Stargate SG-2 · Creative, Gameplay & Technical Progress Portal",
+  description = "Unindexed link-only progress portal, opening credits theatre, character craft dossiers, IDD 5200 dialogue showcase, and technical mod architecture for Stargate SG-2 on Arma 3."
 } = Astro.props;
 
 const pathname = Astro.url.pathname;
@@ -16,6 +16,7 @@ const isActive = (path: string) => pathname === path || pathname === path.replac
 
 const isOverview = isActive("/");
 const isCharacters = pathname.startsWith("/characters");
+const isGameplay = pathname.startsWith("/gameplay");
 const isEpisodes = pathname.startsWith("/episodes");
 const isArchitecture = pathname.startsWith("/architecture");
 const isGlossary = pathname.startsWith("/glossary");
@@ -48,14 +49,14 @@ const isGlossary = pathname.startsWith("/glossary");
   <body>
     <div class="site-topbar">
       <div class="container site-topbar-inner">
-        <span>SGC COMMAND DOSSIER · ARMA 3 EPISODIC TACTICAL RPG MOD · CHEYENNE MOUNTAIN LEVEL 28</span>
+        <span>SGC COMMAND DOSSIER · ARMA 3 EPISODIC TACTICAL RPG MOD · LINK-ONLY PROGRESS PORTAL</span>
         <div class="view-mode-toggle" role="group" aria-label="Audience View Mode">
           <span class="view-mode-label">View:</span>
           <button type="button" class="view-mode-btn" data-mode="plain" aria-pressed="true">
-            Story &amp; Player Pitch
+            Creative &amp; Design
           </button>
           <button type="button" class="view-mode-btn" data-mode="technical" aria-pressed="false">
-            Technical &amp; Mod Architecture
+            Engine &amp; Pipeline
           </button>
         </div>
       </div>
@@ -64,15 +65,16 @@ const isGlossary = pathname.startsWith("/glossary");
     <header class="site-header">
       <div class="container nav-bar">
         <a class="brand" href="/">
-          <span class="brand-eyebrow">ARMA 3 MOD BLUEPRINT · SEASON 1</span>
+          <span class="brand-eyebrow">ARMA 3 MOD PROGRESS · SEASON 1</span>
           <span class="brand-title">Stargate SG-2</span>
         </a>
         <nav class="nav-links" aria-label="Primary navigation">
-          <a href="/" aria-current={isOverview ? "page" : undefined}>Overview</a>
-          <a href="/characters/" aria-current={isCharacters ? "page" : undefined}>SG-2 Characters</a>
-          <a href="/episodes/" aria-current={isEpisodes ? "page" : undefined}>Season 1 &amp; Episodes</a>
-          <a href="/architecture/" aria-current={isArchitecture ? "page" : undefined}>Mod Architecture &amp; ADRs</a>
-          <a href="/glossary/" aria-current={isGlossary ? "page" : undefined}>Domain Glossary</a>
+          <a href="/" aria-current={isOverview ? "page" : undefined}>Progress &amp; Intro</a>
+          <a href="/characters/" aria-current={isCharacters ? "page" : undefined}>Characters &amp; Craft</a>
+          <a href="/gameplay/" aria-current={isGameplay ? "page" : undefined}>Gameplay &amp; RPG</a>
+          <a href="/episodes/" aria-current={isEpisodes ? "page" : undefined}>Episodes &amp; Watch-Along</a>
+          <a href="/architecture/" aria-current={isArchitecture ? "page" : undefined}>Architecture &amp; ADRs</a>
+          <a href="/glossary/" aria-current={isGlossary ? "page" : undefined}>Glossary</a>
         </nav>
       </div>
     </header>
@@ -80,18 +82,18 @@ const isGlossary = pathname.startsWith("/glossary");
     <main class="container">
       <div class="plain-only stakeholder-mode-banner" role="status">
         <span>
-          Viewing in <strong>Story &amp; Player Pitch</strong> mode. Switch to <strong>Technical &amp; Mod Architecture</strong> in the top bar to inspect the TypeScript-to-SQF compiler, provider-agnostic TTS &amp; R2 <strong>Media Asset Vault</strong>, ADRs, and multi-repo agent pipeline.
+          <strong>Creative &amp; Design</strong> view active (trusted-friends progress &amp; feedback portal, Act 1 spoiler-firewalled). Switch to <strong>Engine &amp; Pipeline</strong> in the top bar for TypeScript-to-SQF compiler specs, <code>IDD 5200</code> controls, R2 streaming, and ADRs.
         </span>
         <button type="button" id="switch-to-tech-btn">
-          Switch to Technical &rarr;
+          Engine &amp; Pipeline &rarr;
         </button>
       </div>
       <div class="tech-only stakeholder-mode-banner" role="status">
         <span>
-          Viewing in <strong>Technical &amp; Mod Architecture</strong> mode. Switch back to <strong>Story &amp; Player Pitch</strong> to preview the player-facing premise and character arcs.
+          <strong>Engine &amp; Pipeline</strong> view active. Switch back to <strong>Creative &amp; Design</strong> to inspect the story premise, voice/art direction, gameplay pacing, and watch-along notes.
         </span>
         <button type="button" id="switch-to-plain-btn">
-          Switch to Story Pitch &rarr;
+          Creative &amp; Design &rarr;
         </button>
       </div>
       <slot />
@@ -99,9 +101,9 @@ const isGlossary = pathname.startsWith("/glossary");
 
     <footer class="site-footer">
       <div class="container footer-inner">
-        <span>Stargate SG-2 Episodic Mod · Concept &amp; Architecture Review Portal</span>
-        <span class="plain-only">30-45 Minute Off-World Episodes · Branching Fallout 1/2 Dialogue · Persistent Season Choices</span>
-        <span class="tech-only">Repos: arma3-sg2-story (upstream) · arma3-sg2-mod (TS-&gt;SQF + TTS) · arma3-sg2-portal (Astro / CF Workers + R2 Vault)</span>
+        <span>Stargate SG-2 Episodic Mod · Unindexed Progress &amp; Feedback Portal</span>
+        <span class="plain-only">Act 1 Spoiler-Firewalled · 10-Episode Season 1 · Dual-Pane Portrait Dialogue &amp; Field Banter</span>
+        <span class="tech-only">Ecosystem: arma3-sg2-story (upstream read-only) · arma3-sg2-mod (TS-&gt;SQF) · arma3-sg2-portal (Astro + CF Worker + R2 Vault)</span>
       </div>
     </footer>
 

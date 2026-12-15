@@ -1,422 +1,796 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { resolveVaultAsset } from "../lib/vault";
+import { buildOfflineSvgDataUri, resolveVaultAsset } from "../lib/vault";
 
-const mercerAsset = resolveVaultAsset("portrait_mercer");
-const sterlingAsset = resolveVaultAsset("portrait_sterling");
-const taliaAsset = resolveVaultAsset("portrait_talia");
-const haleAsset = resolveVaultAsset("portrait_hale");
-const booneAsset = resolveVaultAsset("portrait_boone");
-const hammondAsset = resolveVaultAsset("portrait_hammond");
-const fraiserAsset = resolveVaultAsset("portrait_fraiser");
+interface KitOption {
+  id: string;
+  label: string;
+  portraitKey: string;
+  fullbodyKey: string;
+  kitNote: string;
+}
+
+interface DossierConfig {
+  id: string;
+  name: string;
+  callsign: string;
+  badge: string;
+  badgeClass: string;
+  accentClass: string;
+  role: string;
+  backdropKey: string;
+  backdropLabel: string;
+  backdropAlt: string;
+  voiceKey: string;
+  voiceProfileId: string;
+  voiceMeta: string;
+  plainBio: string;
+  techBio: string;
+  calloutTitle: string;
+  calloutClass: string;
+  calloutText: string;
+  kits: KitOption[];
+}
+
+function resolveImg(key: string, label: string, sublabel: string) {
+  const asset = resolveVaultAsset(key);
+  return {
+    src: asset.hydrated ? asset.src : buildOfflineSvgDataUri(label, sublabel),
+    r2Key: asset.r2Key || key,
+    hydrated: asset.hydrated,
+  };
+}
+
+function hydrateDossier(cfg: DossierConfig) {
+  const backdrop = resolveImg(cfg.backdropKey, cfg.backdropLabel, cfg.backdropKey);
+  const voice = resolveVaultAsset(cfg.voiceKey);
+  const kits = cfg.kits.map((kit, idx) => {
+    const p = resolveImg(kit.portraitKey, cfg.name, `${kit.label} 1:1`);
+    const f = resolveImg(kit.fullbodyKey, cfg.name, `${kit.label} 2:3`);
+    return {
+      ...kit,
+      isDefault: idx === 0,
+      portraitSrc: p.src,
+      fullbodySrc: f.src,
+    };
+  });
+  return {
+    ...cfg,
+    backdropSrc: backdrop.src,
+    voiceSrc: voice.src,
+    voiceSha: voice.sha256.slice(0, 12),
+    kits,
+    defaultKit: kits[0],
+  };
+}
+
+const sg2Dossiers = [
+  {
+    id: "mercer",
+    name: 'Major Callum "Cal" Mercer',
+    callsign: "SG2-01 · VP_MERCER · VIS_MERCER",
+    badge: "Team Leader · Playable",
+    badgeClass: "estate",
+    accentClass: "accent-top",
+    role: "USAF Special Tactics / Combat Search & Rescue (CSAR) Commander",
+    backdropKey: "backdrop_portrait_sgc_briefing_window",
+    backdropLabel: "SGC BRIEFING WINDOW",
+    backdropAlt: "SGC Level 27 Briefing Room observation window backdrop",
+    voiceKey: "voice_ref_mercer",
+    voiceProfileId: "vp_mercer",
+    voiceMeta: "GROUP 1 BARITONE · ~195-210 WPM · MID-ATLANTIC / WESTERN US",
+    plainBio:
+      'Backstory ("The Khafji Extraction"): Two years ago, Cal disobeyed a Pentagon abort order to fly back into a hot zone and rescue a local civilian interpreter alongside his squad. Hit with a career-freezing reprimand and shelved in Cheyenne Mountain security, he is hand-picked by General Hammond after Kawalsky\'s death. Like early-season SGC command friction, Cal ribs fussy academics ("In English, Doc!") until Jules sacrifices himself in Episode 1, igniting Cal\'s unbreakable "No Man Left Behind" creed.',
+    techBio:
+      "Voice & Dialogue (vp_mercer / vis_mercer): Three tonal player_lanes (Sardonic, Diplomatic, Pragmatic) drive distinct voiced reactions with zero silent convergence. Visual Profile locks salt-and-pepper temples, left-ear tactical comms headset, HK MP5A3, and solid #3D4A30 Temperate BDU, 3-color DCU Desert, and Arctic parka kits.",
+    calloutTitle: "Season 1 Arc: Pentagon Scrutiny vs. No Man Left Behind",
+    calloutClass: "callout",
+    calloutText:
+      "Washington hardliners monitor Mercer's second-chance command closely, pushing him to seize Alien Artifacts while SG-2 launders covert rescue leads as routine survey priorities.",
+    kits: [
+      {
+        id: "temperate",
+        label: "Temperate",
+        portraitKey: "portrait_mercer",
+        fullbodyKey: "fullbody_mercer_temperate",
+        kitNote: "kit_temperate_green (#3D4A30 solid BDU + HK MP5A3)",
+      },
+      {
+        id: "desert",
+        label: "Desert",
+        portraitKey: "portrait_mercer_desert",
+        fullbodyKey: "fullbody_mercer_desert",
+        kitNote: "kit_desert_recon (1990s 3-color DCU + neck shemagh)",
+      },
+      {
+        id: "arctic",
+        label: "Arctic",
+        portraitKey: "portrait_mercer_arctic",
+        fullbodyKey: "fullbody_mercer_arctic",
+        kitNote: "kit_arctic (white/slate alpine parka, hood back)",
+      },
+    ],
+  },
+  {
+    id: "sterling",
+    name: 'Dr. Julian "Jules" Sterling',
+    callsign: "SG2-04 (ACT 1) · VP_STERLING · VIS_STERLING",
+    badge: "Ep 1 Linguist · Abducted",
+    badgeClass: "urgent",
+    accentClass: "crimson-top",
+    role: "Civilian Smithsonian / Pentagon Near-Eastern Philologist",
+    backdropKey: "backdrop_portrait_sgc_controlroom",
+    backdropLabel: "SGC CONTROL ROOM",
+    backdropAlt: "SGC Level 28 Control Room blast window backdrop",
+    voiceKey: "voice_ref_sterling",
+    voiceProfileId: "vp_sterling",
+    voiceMeta: "GROUP 2 TENOR · ~200-215 WPM · NORTHEAST AMERICAN ACADEMIC",
+    plainBio:
+      "The Episode 1 Twist: Deploying as SG-2's fourth member keeps Hammond's four-person team rule canonical. Wearing brown herringbone tweed beneath a black plate carrier, carrying three gold-capped Waterman fountain pens, and bickering warmly with Simon Hale at Tuesday lunches, Jules performs SG-2's first Abydos translation before shoving Talia clear of First Prime Bak'en in the quarry caves and getting abducted.",
+    techBio:
+      "Voice & Narrative Function (vp_sterling / vis_sterling): Fast, coffee-fueled Northeast American academic tenor (~200-215 WPM, casual contractions, zero museum-narrator stiffness). Featured in ep00 and ep01 (including his playable DHD cipher vignette flag_ep1_sterling_cipher); Wave 3 Arctic kit is omitted following his ep01 abduction.",
+    calloutTitle: "Season 1 Stakes: Crushed Waterman Nib & Cipher Trail",
+    calloutClass: "callout danger",
+    calloutText:
+      "Before stepping through the Abydos Stargate under Bak'en's guard, Sterling drops his crushed fountain pen nib and leaves a player-chosen cipher guiding SG-2's search from Episode 2 onward.",
+    kits: [
+      {
+        id: "temperate",
+        label: "Temperate",
+        portraitKey: "portrait_sterling",
+        fullbodyKey: "fullbody_sterling_temperate",
+        kitNote: "kit_temperate_green (tweed + MOLLE vest + 2 gold pens)",
+      },
+      {
+        id: "desert",
+        label: "Desert",
+        portraitKey: "portrait_sterling_desert",
+        fullbodyKey: "fullbody_sterling_desert",
+        kitNote: "kit_desert_recon (sand-dusted tweed + DCU trousers)",
+      },
+    ],
+  },
+  {
+    id: "talia",
+    name: "Talia of Abydos",
+    callsign: "SG2-04 (SLOT 4) · VP_TALIA · VIS_TALIA",
+    badge: "Abydonian Linguist · Slot 4",
+    badgeClass: "active",
+    accentClass: "brass-top",
+    role: "Xeno-Archaeologist, Translator & Cultural Liaison (Joins Slot 4 in Ep 1)",
+    backdropKey: "backdrop_portrait_abydos_dunes_pyramid",
+    backdropLabel: "ABYDOS DUNES & PYRAMID",
+    backdropAlt: "Abydos desert dunes with the Great Pyramid on the horizon",
+    voiceKey: "voice_ref_talia",
+    voiceProfileId: "vp_talia",
+    voiceMeta: "GROUP 3 ALTO · ~195-210 WPM · NORTH AFRICAN / EGYPTIAN RHYTHMIC",
+    plainBio:
+      "Backstory & Literalist Humor: Chief scribe-apprentice to Daniel Jackson during his year mapping the Abydos Cartouche, orphaned under Ra and treated like a younger sister by Daniel and Sha're. Surviving Bak'en's quarry cave-in when Jules proves the polyglot cipher, she wears Daniel's faded 1994 olive field jacket, speaks formal textbook English, and takes Mercer's 1990s military slang completely literally.",
+    techBio:
+      "Voice & Wardrobe Continuity (vp_talia / vis_talia): Brisk, agile Egyptian-rhythmic alto (~195-210 WPM, uncontracted precision). Joins sg2_talia mid-ep01 (flag_ep1_talia_oath) via Hammond's Teal'c precedent; spans 4 kits from Abydos Arrival robes to Daniel's patched 1994 jacket, Desert DCU, and Arctic parka over her woven brown scarf.",
+    calloutTitle: "Moral Compass: Off-World Solidarity vs. SGC Extraction",
+    calloutClass: "callout",
+    calloutText:
+      "Raised under Ra's rule, Talia fiercely champions leaving Alien Artifacts to protect local communities rather than stripping settlements bare for Earth labs.",
+    kits: [
+      {
+        id: "abydos",
+        label: "Abydos Arrival",
+        portraitKey: "portrait_talia_abydos",
+        fullbodyKey: "fullbody_talia_abydos",
+        kitNote: "ep01 arrival (1994 jacket over Abydonian tunic, no SGC vest)",
+      },
+      {
+        id: "temperate",
+        label: "Temperate",
+        portraitKey: "portrait_talia",
+        fullbodyKey: "fullbody_talia_temperate",
+        kitNote: "kit_temperate_green (patched 1994 jacket + sandstone tablet)",
+      },
+      {
+        id: "desert",
+        label: "Desert",
+        portraitKey: "portrait_talia_desert",
+        fullbodyKey: "fullbody_talia_desert",
+        kitNote: "kit_desert_recon (3-color DCU + woven scarf + Beretta M9)",
+      },
+      {
+        id: "arctic",
+        label: "Arctic",
+        portraitKey: "portrait_talia_arctic",
+        fullbodyKey: "fullbody_talia_arctic",
+        kitNote: "kit_arctic (white/slate alpine parka + woven scarf)",
+      },
+    ],
+  },
+  {
+    id: "hale",
+    name: "Captain Simon Hale",
+    callsign: "SG2-03 · VP_HALE · VIS_HALE",
+    badge: "Combat Engineer · Physics",
+    badgeClass: "estate",
+    accentClass: "accent-top",
+    role: "Applied Naquadah Physicist, DHD Specialist & Field Demolitions",
+    backdropKey: "backdrop_portrait_sgc_malpbay",
+    backdropLabel: "SGC MALP BAY",
+    backdropAlt: "SGC MALP maintenance bay with probe cradle and oscilloscope",
+    voiceKey: "voice_ref_hale",
+    voiceProfileId: "vp_hale",
+    voiceMeta: "GROUP 2 TENOR · ~200-215 WPM · FLAT ANALYTICAL AMERICAN",
+    plainBio:
+      'Neurodivergence & Literalist Alliance: Pulled from an SGC sub-level lab because nobody else diagnoses damaged DHDs faster under fire. Jules was the one teammate who sat through Simon\'s Naquadah lattice lectures at lunch. Autistic-leaning with acute symmetry OCD, Simon aligns C4 in strict bilateral pairs, corrects estimates ("114 seconds"), and backs Talia up whenever Mercer uses idioms.',
+    techBio:
+      "Voice & Interjections (vp_hale / vis_hale): Bright, clipped mid-continent American tenor (~200-215 WPM). Unlocks crystal bypasses, silent Pel'kesh decoupling (flag_ep1_silent_vault), and SGC Research Unlocks; Bio portrait holds his glowing cyan Naquadah tablet while 2:3 standing sheets stow it for a 1997 carry-handle M4A1.",
+    calloutTitle: "Moral Compass: Earth Defense & Lab Telemetry First",
+    calloutClass: "callout",
+    calloutText:
+      "Aware of how badly Earth is outgunned, Hale lobbies to recover Alien Artifacts for Cheyenne Mountain R&D and struggles whenever sensory chaos breaks symmetry.",
+    kits: [
+      {
+        id: "temperate",
+        label: "Temperate",
+        portraitKey: "portrait_hale",
+        fullbodyKey: "fullbody_hale_temperate",
+        kitNote: "kit_temperate_green (4 symmetrical C4 pouches + 1997 M4A1)",
+      },
+      {
+        id: "desert",
+        label: "Desert",
+        portraitKey: "portrait_hale_desert",
+        fullbodyKey: "fullbody_hale_desert",
+        kitNote: "kit_desert_recon (DCU + fingerless gloves + M4A1)",
+      },
+      {
+        id: "arctic",
+        label: "Arctic",
+        portraitKey: "portrait_hale_arctic",
+        fullbodyKey: "fullbody_hale_arctic",
+        kitNote: "kit_arctic (alpine parka + 4 C4 pouches + M4A1)",
+      },
+    ],
+  },
+  {
+    id: "boone",
+    name: 'Master Chief Marcus "Mac" Boone',
+    callsign: "SG2-02 · VP_BOONE · VIS_BOONE",
+    badge: "Heavy Tactical · DEVGRU",
+    badgeClass: "urgent",
+    accentClass: "crimson-top",
+    role: "Retired Tier-One Navy SEAL (DEVGRU), Heavy Weapons & Recon",
+    backdropKey: "backdrop_portrait_sgc_armory_a",
+    backdropLabel: "SGC ARMORY CAGES",
+    backdropAlt: "SGC subterranean Armory steel cages and lockers backdrop",
+    voiceKey: "voice_ref_boone",
+    voiceProfileId: "vp_boone",
+    voiceMeta: "GROUP 1 BARITONE · ~195-210 WPM · WEATHERED AMERICAN NCO",
+    plainBio:
+      "Veteran Backbone & Protective Resolve: A 20-year SEAL recalled after losing his 12-year-old daughter while unreachable on a black-ops mission. Prior to Episode 0, Boone ran live-fire range tests on captured Goa'uld hardware and interviewed Teal'c on Jaffa doctrine. Failing to stop Bak'en from snatching Jules in the quarry cuts deep, driving a quiet paternal bond toward Talia and high-tension PTSD flashpoints.",
+    techBio:
+      "Voice & Interjections (vp_boone / vis_boone): Grounded low-mid coastal American NCO baritone (~195-210 WPM, subtle lived-in texture without exaggerated gravel). Hyper-vigilance drives ambush detection and Yielded State Jaffa interrogations (flag_ep1_jaffa_intel); wears diagonal brass 5.56mm ammo bandolier and M249 SAW.",
+    calloutTitle: "Leadership Check: Anchoring Boone Under Flashback Pressure",
+    calloutClass: "callout danger",
+    calloutText:
+      "Dr. Fraiser privately flags Boone's bereavement insomnia and captive-pen triggers in Episode 0, requiring Mercer to manage squad trust before enclosed hostage crisis points flare.",
+    kits: [
+      {
+        id: "temperate",
+        label: "Temperate",
+        portraitKey: "portrait_boone",
+        fullbodyKey: "fullbody_boone_temperate",
+        kitNote: "kit_temperate_green (brass bandolier + M249 SAW)",
+      },
+      {
+        id: "desert",
+        label: "Desert",
+        portraitKey: "portrait_boone_desert",
+        fullbodyKey: "fullbody_boone_desert",
+        kitNote: "kit_desert_recon (DCU + plate carrier + M249 SAW)",
+      },
+      {
+        id: "arctic",
+        label: "Arctic",
+        portraitKey: "portrait_boone_arctic",
+        fullbodyKey: "fullbody_boone_arctic",
+        kitNote: "kit_arctic (alpine parka + brass bandolier + M249 SAW)",
+      },
+    ],
+  },
+].map(hydrateDossier);
+
+const commandAndAct1Dossiers = [
+  {
+    id: "hammond",
+    name: "Maj. Gen. George S. Hammond",
+    callsign: "SGC-CMD · VP_HAMMOND · VIS_HAMMOND",
+    badge: "SGC Commander · Tier 1",
+    badgeClass: "estate",
+    accentClass: "accent-top",
+    role: "Stargate Command Commanding Officer (Cheyenne Mountain)",
+    backdropKey: "backdrop_portrait_sgc_briefing_window",
+    backdropLabel: "SGC BRIEFING ROOM",
+    backdropAlt: "SGC Level 27 Briefing Room observation window backdrop",
+    voiceKey: "voice_ref_hammond",
+    voiceProfileId: "vp_hammond",
+    voiceMeta: "GROUP 1 BARITONE · ~195-210 WPM · SOFT-SPOKEN EAST TEXAS",
+    plainBio:
+      "Canon SGC commander who hands Cal Mercer the rebuilt SG-2 after Kawalsky's death, authorizes Talia's temporary attachment at Episode 1 Debrief citing the Teal'c precedent, and shields SG-2 from Pentagon oversight so long as missions deliver tangible SGC value.",
+    techBio:
+      "Voice & SGC Hub Role (vp_hammond / vis_hammond): Soft-spoken civilian-warm East Texas desk baritone (zero machismo or booming, studio --profile-pacing tuned). Hosts Briefing Room seminar, private observation window finale (ep00), and Episode Debrief Season Dossier commits.",
+    calloutTitle: "Hammond Plausible Deniability",
+    calloutClass: "callout",
+    calloutText:
+      "Knows Mercer's Khafji CSAR record and quietly grants operational leeway across the Season so long as SG-2 brings home genuine intelligence and keeps Pentagon auditors off base.",
+    kits: [
+      {
+        id: "onbase",
+        label: "On-Base Service Dress",
+        portraitKey: "portrait_hammond",
+        fullbodyKey: "fullbody_hammond_onbase",
+        kitNote: "kit_service_formal (USAF 2-star dark navy Service Dress)",
+      },
+    ],
+  },
+  {
+    id: "fraiser",
+    name: "Dr. Janet Fraiser",
+    callsign: "SGC-MED · VP_FRAISER · VIS_FRAISER",
+    badge: "Chief Medical Officer · Tier 1",
+    badgeClass: "valid",
+    accentClass: "brass-top",
+    role: "SGC Chief Medical Officer & Emergency Trauma Physician",
+    backdropKey: "backdrop_portrait_sgc_infirmary_a",
+    backdropLabel: "SGC INFIRMARY BAY",
+    backdropAlt: "SGC subterranean Infirmary exam bay backdrop",
+    voiceKey: "voice_ref_fraiser",
+    voiceProfileId: "vp_fraiser",
+    voiceMeta: "GROUP 3 ALTO · ~195-210 WPM · DIRECT NORTH AMERICAN CLINICAL",
+    plainBio:
+      "Runs pre-deployment physicals in Episode 0's Infirmary (including her 3-file Roster Clearance review of Hale, Boone, and Sterling), treats Incapacitated operatives between Episodes, and monitors Boone's medical readiness without grounding him unless command check-ins slip.",
+    techBio:
+      "Voice & Infirmary Loop (vp_fraiser / vis_fraiser): Clear grounded alto with warm bedside candor. Anchors ep00_infirmary_hub (3-topic penalty-free inquiry_hub) and restores Incapacitated cast members upon return Gate Transit.",
+    calloutTitle: "Zero Permadeath Medical Continuity",
+    calloutClass: "callout",
+    calloutText:
+      "If a squadmate runs out of field revives and becomes Incapacitated, they survive to recover in Dr. Fraiser's Infirmary while their Specialist Interjections lock out until Debrief.",
+    kits: [
+      {
+        id: "onbase",
+        label: "On-Base Lab Coat",
+        portraitKey: "portrait_fraiser",
+        fullbodyKey: "fullbody_fraiser_onbase",
+        kitNote: "kit_on_base_blue (white lab coat, caduceus, Capt. bars)",
+      },
+    ],
+  },
+  {
+    id: "baken",
+    name: "First Prime Bak'en",
+    callsign: "HOUSE KHNUM · VP_BAKEN · VIS_BAKEN",
+    badge: "Crimson Ram-Guard · Act 1 Nemesis",
+    badgeClass: "urgent",
+    accentClass: "crimson-top",
+    role: "First Prime of House Khnum (Former Chulak Serpent Guard Sub-Commander)",
+    backdropKey: "backdrop_portrait_abydos_quarry_a",
+    backdropLabel: "ABYDOS QUARRY CAVERN",
+    backdropAlt: "Abydos pre-Ra sandstone quarry column corridor backdrop",
+    voiceKey: "voice_ref_baken",
+    voiceProfileId: "vp_baken",
+    voiceMeta: "TIER 2 BARITONE · ~185-200 WPM · COLD-IRON PAN-MEDITERRANEAN",
+    plainBio:
+      'Scar of Two Houses: Framed by a rival on Chulak for the outer gate ridge collapse that let Teal\'c escape during Children of the Gods, Bak\'en had his Serpent mark seared off and was tossed to Lord Khnum. Khnum poured molten First Prime gold over the raw burn scar to forge his Ram-horn brand. Surgical, unhurried, and allergic to gloating, he traps Sterling in Episode 1 and drops his Pel\'kesh command seal.',
+    techBio:
+      "Voice & Visual IFF (vp_baken / vis_baken): Smooth cold-iron bass-baritone with zero Earth contractions and subtle 10-15 degree Right-gazing framing facing Left-gazing SG-2 portraits. Crimson/oxblood Ram-Guard armor distinguishes Khnum's covert retainers from steel-grey Serpent Guards.",
+    calloutTitle: "Teal'c's SGC Dossier Warning",
+    calloutClass: "callout danger",
+    calloutText:
+      "After Episode 1, Teal'c warns Mercer and Boone that Bak'en was Chulak's finest tactician and a soldier of iron word, operating by leverage and decisive exits rather than theatrical traps.",
+    kits: [
+      {
+        id: "ramguard",
+        label: "Crimson Ram-Guard",
+        portraitKey: "portrait_baken",
+        fullbodyKey: "fullbody_baken",
+        kitNote: "crimson enameled scale mail + cloak + Ma'tok plasma lance",
+      },
+    ],
+  },
+].map(hydrateDossier);
+
+const kasufVoice = resolveVaultAsset("voice_ref_kasuf");
+const khnumBust = resolveImg(
+  "intro_s01_khnum_pharaoh_bust_05",
+  "LORD KHNUM",
+  "INTRO_S01_KHNUM_PHARAOH_BUST_05"
+);
 
 const cultureGuides = [
   {
-    id: "culture_sgc_usaf",
+    id: "culture_sgc_usaf / visual_sgc_usaf",
     origin: "Earth (USAF / Navy / SGC Command)",
-    plain: "1990s regional American voices (Mid-Atlantic, Western, Texas command, weathered NCO) with crisp military shorthand (ROE, GDO, DHD, CSAR) and dry understatement under pressure.",
-    tech: "Tier 1 regulars (vp_mercer, vp_hale, vp_boone, vp_hammond) plus Tier 2/3 SGC personnel; concise operational cadence with zero sci-fi theatricality."
+    voiceRule:
+      "1990s regional American voices (~195-215 WPM) with crisp military shorthand (ROE, GDO, DHD, CSAR), casual contractions, and dry understatement.",
+    visualRule:
+      "Solid #3D4A30 Temperate BDUs, 3-color DCU Desert, and white/slate Alpine parkas with charcoal-black Cordura rigs, Left SGC / Right SG-2 patches, and uncovered faces.",
   },
   {
-    id: "culture_sgc_civilian_academic",
+    id: "culture_sgc_civilian_academic / visual_sgc_civilian_academic",
     origin: "Earth (Scholars, Medical & Lab R&D)",
-    plain: "Educated North American or cultured British/New England academic diction: precise vocabulary, complete sentences, and dry exasperation amid military slang.",
-    tech: "Assigned to vp_sterling, vp_fraiser, vp_jackson, and vp_carter; enforces crisp technical articulation across Briefing Room and Lab Dialogue Graphs."
+    voiceRule:
+      "Educated North American diction: fast coffee-fueled Northeast American academic bounce for Sterling (~200-215 WPM) and crisp clinical candor for Fraiser.",
+    visualRule:
+      "Mid-1990s herringbone tweed blazers, gold Waterman pens, wire spectacles, or crisp white medical lab coats layered cleanly under/over SGC utility gear.",
   },
   {
-    id: "culture_abydonian",
-    origin: "Abydos (Canon Culture)",
-    plain: "Warm Egyptian / North African rhythmic English learned from archaeology texts: formal, uncontracted phrasing and literal interpretation of Earth idioms.",
-    tech: "Assigned to vp_talia and Tier 2/3 Abydonians (vp_kasuf); pairs with VOICE-BIBLE.md phonetic cues (Chappa'ai, Sha're, Naquadah)."
+    id: "culture_abydonian / visual_abydonian",
+    origin: "Abydos (Nagada & Quarry Culture)",
+    voiceRule:
+      "Split naturally between Talia's agile formal uncontracted rhythmic alto (~195-210 WPM) and Elder Kasuf's thick Egyptian Arabic second-language English (~160-185 WPM).",
+    visualRule:
+      "Hand-loomed desert linen wraps, warm ochre/sandstone palettes, incised Pre-Ra tablets, plus Daniel Jackson's gifted 1994 olive-drab field jacket for Talia.",
   },
   {
-    id: "culture_jaffa",
-    origin: "Chulak & Goa'uld Vassal Worlds",
-    plain: "Deep, resonant warrior cadence with zero Earth contractions, clipped consonant stops, and martial honorifics (Kree, Shol'va, Tek'ma'te).",
-    tech: "Used for Tier 2/3 Jaffa warriors and Ep 9 Rebel Jaffa Warlord (vp_rebel_warlord); enforces zero casual slang in Yielded State interrogations."
+    id: "culture_jaffa / visual_jaffa",
+    origin: "Chulak & House Khnum Ram-Guard",
+    voiceRule:
+      "Measured, uncontracted warrior cadence (~185-200 WPM) with crisp consonant stops, zero casual Earth slang, and martial honorifics (Kree, Shol'va, Tek'ma'te).",
+    visualRule:
+      "Standard steel-grey Serpent Guards vs. House Khnum's crimson/oxblood enameled Ram-Guard scale mail, Ma'tok plasma lances, and molten gold brow crests.",
   },
   {
-    id: "culture_goauld",
+    id: "culture_goauld / visual_goauld",
     origin: "System Lords & Underlords",
-    plain: "Slow, imperious, theatrical aristocratic arrogance speaking in royal plural and ancient titles with resonant dual-tone Goa'uld voice modulation.",
-    tech: "Assigned to Lord Khnum (vp_khnum) and Hathor (vp_hathor); always paired with audioEffect: 'goauld_symbiote' DSP in TTS and curated .ogg lines."
-  }
+    voiceRule:
+      "Single-voice dry executive precision (~180-195 WPM) with archaic uncontracted syntax; dual-tone goauld_symbiote DSP applies strictly downstream at runtime.",
+    visualRule:
+      "Obsidian-black and antique-gold sculpted armor, patron-beast ram helmets with molten-amber eye slits, and fierce chiaroscuro under-lighting.",
+  },
 ];
 ---
 
-<BaseLayout title="SG-2 Roster & Character Bibles · Stargate SG-2">
+<BaseLayout title="Characters & Craft · Stargate SG-2">
   <section class="section">
-    <span class="eyebrow">Character Bibles · "No Man Left Behind"</span>
-    <h1>The Reformed SG-2 Ensemble</h1>
-    <p class="lede">
-      General Hammond deploys a canonical four-person Earth team on Episode 1, including original linguist <strong>Dr. Julian "Jules" Sterling</strong>. When Jules is abducted mid-mission saving Abydonian scribe <strong>Talia</strong>, she steps into his fourth slot to guide SG-2's Season 1 rescue hunt.
+    <span class="eyebrow">Voice, Visual &amp; Character Bibles · ADR-0007 / ADR-0009</span>
+    <h1>SG-2 Roster, SGC Command &amp; Act 1 Visual/Voice Craft</h1>
+    <p class="lede plain-only">
+      Inspect every active <strong>SG-2</strong> squadmate, Cheyenne Mountain leader, and Act 1 antagonist in our interactive <strong>2-Layer Dialogue &amp; Full-Body Viewer</strong>. Toggle between <code>1:1</code> eye-to-eye cutouts over flippable room backdrops, <code>2:3</code> standing Armory kits, and studio <code>.wav</code> voice auditions.
+    </p>
+    <p class="lede tech-only">
+      Interactive verification of <code>CHARACTER-BIBLE.md</code>, <code>VOICE-BIBLE.md</code> (<code>10/10</code> locked voices, two-register pronunciation, R2 <code>/vault-media/*</code> streaming), and <code>ART-BIBLE.md</code> (<code>ADR-0009</code> neutral-lit <code>1:1</code> cutouts, <code>backdropFlip</code> 180-degree eyeline continuity, and <code>2:3</code> <code>character_ref</code> sheets).
     </p>
   </section>
 
   <section class="section">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">Core 4-Person Expedition Roster + Slot 4 Replacement</span>
+        <h2>The 5 SG-2 Operatives</h2>
+      </div>
+      <span class="badge valid">18 Portraits · 18 Full-Body Sheets</span>
+    </div>
+
     <div class="grid-12">
-      <div class="card portrait-card accent-top col-6">
-        <div class="portrait-header">
-          <div class="portrait-img-wrap">
-            {mercerAsset.hydrated ? (
-              <img
-                class="portrait-img"
-                src={mercerAsset.src}
-                alt="2D CRT portrait of Major Callum Cal Mercer"
-              />
-            ) : (
-              <div class="vault-placeholder vault-placeholder-portrait">
-                <span class="vault-placeholder-title">MAJ. CAL MERCER</span>
-                <span class="vault-placeholder-meta">VAULT OFFLINE · VP_MERCER</span>
+      {sg2Dossiers.map((char) => (
+        <article
+          class={`card dossier-card ${char.accentClass} col-12`}
+          data-sg2-dossier={char.id}
+          data-kits={JSON.stringify(char.kits)}
+        >
+          <div class="dossier-top">
+            <div class="dossier-stage">
+              <div class="dossier-composite-1x1" data-stage-1x1>
+                <img
+                  class="dossier-backdrop-layer"
+                  src={char.backdropSrc}
+                  alt={char.backdropAlt}
+                  data-backdrop-img
+                />
+                <img
+                  class="dossier-cutout-layer"
+                  src={char.defaultKit.portraitSrc}
+                  alt={`${char.name} 1:1 neutral-lit dialogue cutout (${char.defaultKit.label})`}
+                  data-cutout-img
+                />
               </div>
-            )}
-          </div>
-          <div class="portrait-meta">
-            <span class="portrait-status">CALLSIGN: SG2-01 · VP_MERCER</span>
-            <div class="card-header">
-              <h3>Major Callum "Cal" Mercer</h3>
-              <span class="badge estate">Team Leader · Playable</span>
-            </div>
-            <p><strong>Role:</strong> USAF Special Tactics / Combat Search &amp; Rescue (CSAR) Commander</p>
-          </div>
-        </div>
-        <p class="plain-only">
-          <strong>Backstory ("The Khafji Extraction"):</strong> Two years ago, Cal disobeyed a Pentagon abort order to fly back into a hot zone and rescue a local civilian interpreter alongside his squad. Hit with a career-freezing reprimand and shelved in Cheyenne Mountain security, he is hand-picked by General Hammond after Kawalsky's death. Like O'Neill around early Daniel Jackson, Cal has little patience for fussy academics ("In English, Doc!") until Jules sacrifices himself in Episode 1, triggering Cal's unbreakable "No Man Left Behind" creed.
-        </p>
-        <p class="tech-only">
-          <strong>Dialogue Lanes &amp; Voice Profile (<code>vp_mercer</code>):</strong> Every major player prompt branches into three tonal lanes: <em>Sardonic / Deflective</em> (dry 1990s O'Neill wit that baits pompous Goa'uld and exasperates Jules), <em>Principled / Compassionate</em>, and <em>Hard-Nosed Military</em>. Measured dry baritone, Mid-Atlantic/Western American cadence, deadpan inflection.
-        </p>
-        <div class="callout">
-          <div class="callout-title">Season 1 Arc: Orders vs. No Man Left Behind</div>
-          <p>Washington hardliners watch Mercer's second-chance command closely, pushing him to seize <strong>Alien Artifacts</strong> rather than risk SG-2 hunting Jules across Khnum's sector.</p>
-        </div>
-      </div>
 
-      <div class="card portrait-card crimson-top col-6">
-        <div class="portrait-header">
-          <div class="portrait-img-wrap">
-            {sterlingAsset.hydrated ? (
-              <img
-                class="portrait-img"
-                src={sterlingAsset.src}
-                alt="2D CRT portrait of Dr. Julian Jules Sterling"
-              />
-            ) : (
-              <div class="vault-placeholder vault-placeholder-portrait">
-                <span class="vault-placeholder-title">DR. JULES STERLING</span>
-                <span class="vault-placeholder-meta">VAULT OFFLINE · VP_STERLING</span>
+              <div class="dossier-fullbody-2x3 is-hidden" data-stage-2x3>
+                <img
+                  class="dossier-fullbody-img"
+                  src={char.defaultKit.fullbodySrc}
+                  alt={`${char.name} 2:3 full-body standing reference (${char.defaultKit.label})`}
+                  loading="lazy"
+                  data-fullbody-img
+                />
               </div>
-            )}
-          </div>
-          <div class="portrait-meta">
-            <span class="portrait-status">CALLSIGN: SG2-04 (ACT 1) · VP_STERLING</span>
-            <div class="card-header">
-              <h3>Dr. Julian "Jules" Sterling</h3>
-              <span class="badge urgent">Ep 1 Linguist · Abducted</span>
-            </div>
-            <p><strong>Role:</strong> Civilian Smithsonian / Pentagon Philologist &rarr; Season 1 Rescue Target</p>
-          </div>
-        </div>
-        <p class="plain-only">
-          <strong>The Episode 1 Surprise Twist:</strong> Deploying as SG-2's fully fleshed-out fourth member keeps General Hammond's 4-person SG team rule canonical. Wearing tweed under a tactical vest, complaining about desert sand, and bickering endlessly with Mercer, Jules performs the game's very first translation before shoving <strong>Talia</strong> clear of a Goa'uld capture ring in the Abydos caves and getting snatched by <strong>Lord Khnum</strong>.
-        </p>
-        <p class="tech-only">
-          <strong>Narrative Function &amp; Voice Profile (<code>vp_sterling</code>):</strong> Full 2D portrait, <strong>Character Bible</strong>, and Act 1 <strong>Specialist Interjections</strong> across Episode 0 and Episode 1 establish him as a permanent party member before his abduction. Across Episodes 2 to 8, he slips hidden USAF survival codes into Khnum's stone Obelisk logs. Cultured light academic tenor.
-        </p>
-        <div class="callout danger">
-          <div class="callout-title">Season 1 Payoff: Race Against Implantation</div>
-          <p>Accumulated <strong>SGC Research Unlocks</strong>, <strong>Off-World Alliances</strong>, and <strong>World State Flags</strong> from Episodes 0 to 9 decide whether SG-2 rescues Jules alive and un-implanted in Episode 10.</p>
-        </div>
-      </div>
 
-      <div class="card portrait-card brass-top col-6">
-        <div class="portrait-header">
-          <div class="portrait-img-wrap">
-            {taliaAsset.hydrated ? (
-              <img
-                class="portrait-img"
-                src={taliaAsset.src}
-                alt="2D CRT portrait of Talia of Abydos"
-              />
-            ) : (
-              <div class="vault-placeholder vault-placeholder-portrait">
-                <span class="vault-placeholder-title">TALIA OF ABYDOS</span>
-                <span class="vault-placeholder-meta">VAULT OFFLINE · VP_TALIA</span>
-              </div>
-            )}
-          </div>
-          <div class="portrait-meta">
-            <span class="portrait-status">CALLSIGN: SG2-04 (SLOT 4) · VP_TALIA</span>
-            <div class="card-header">
-              <h3>Talia of Abydos</h3>
-              <span class="badge active">Abydonian Linguist · Female</span>
-            </div>
-            <p><strong>Role:</strong> Xeno-Archaeologist, Translator &amp; Cultural Liaison (Joins Slot 4 in Ep 1)</p>
-          </div>
-        </div>
-        <p class="plain-only">
-          <strong>Backstory &amp; Humor:</strong> Chief scribe-apprentice to Daniel Jackson during his year mapping the Abydos Cartouche, and close friend to Sha're. Working alongside Jules in the Abydos quarry caves when Khnum's Jaffa struck, she survives only because Jules threw her clear. Swearing an Abydonian oath to rescue him and track Sha're's fate, she takes his slot on SG-2. Learned English from Daniel's books, speaking scholarly prose while taking Mercer's 1990s military slang completely literally.
-        </p>
-        <p class="tech-only">
-          <strong>Specialist Interjection &amp; Voice Profile (<code>vp_talia</code>):</strong> Joins <code>sg2_talia</code> mid-Episode 1, unlocking ancient/Goa'uld dialect translation, decoding Jules's hidden warning ciphers, and commanding Episode 6's Alternate-POV <strong>Guest Detachment</strong>. Warm, clear alto with North African rhythmic cadence and formal academic precision.
-        </p>
-        <div class="callout">
-          <div class="callout-title">Moral Compass: Liberation &amp; Local Alliances</div>
-          <p>Grew up enslaved under Ra; fiercely opposes stripping local settlements of defensive tech just to appease SGC labs.</p>
-        </div>
-      </div>
+              <div class="dossier-controls">
+                <div class="dossier-tab-row" role="group" aria-label={`${char.name} view controls`}>
+                  <button type="button" class="dossier-tab-btn active" data-tab-1x1>
+                    1:1 Dialogue
+                  </button>
+                  <button type="button" class="dossier-tab-btn" data-tab-2x3>
+                    2:3 Full-Body
+                  </button>
+                  <button type="button" class="dossier-tab-btn" data-flip-btn aria-pressed="false">
+                    Flip Backdrop 180°
+                  </button>
+                </div>
 
-      <div class="card portrait-card accent-top col-6">
-        <div class="portrait-header">
-          <div class="portrait-img-wrap">
-            {haleAsset.hydrated ? (
-              <img
-                class="portrait-img"
-                src={haleAsset.src}
-                alt="2D CRT portrait of Captain Simon Hale"
-              />
-            ) : (
-              <div class="vault-placeholder vault-placeholder-portrait">
-                <span class="vault-placeholder-title">CAPT. SIMON HALE</span>
-                <span class="vault-placeholder-meta">VAULT OFFLINE · VP_HALE</span>
+                <div class="kit-chip-row" role="group" aria-label={`${char.name} Armory kit selector`}>
+                  {char.kits.map((kit) => (
+                    <button
+                      type="button"
+                      class={kit.isDefault ? "kit-chip active" : "kit-chip"}
+                      data-kit-chip={kit.id}
+                    >
+                      {kit.label}
+                    </button>
+                  ))}
+                </div>
               </div>
-            )}
-          </div>
-          <div class="portrait-meta">
-            <span class="portrait-status">CALLSIGN: SG2-03 · VP_HALE</span>
-            <div class="card-header">
-              <h3>Captain Simon Hale</h3>
-              <span class="badge estate">Combat Engineer · Male</span>
             </div>
-            <p><strong>Role:</strong> Applied Naquadah Physicist &amp; Field Demolitions</p>
-          </div>
-        </div>
-        <p class="plain-only">
-          <strong>Neurodivergence, OCD &amp; Comedic Foil:</strong> Pulled from an SGC sub-level lab because no one else can hot-wire field DHDs under fire. Jules was the one colleague who actually listened to Simon's Naquadah lattice lectures at lunch. Autistic-leaning with pattern and symmetry OCD, Simon spots base-8 Goa'uld harmonics others miss, aligns C4 symmetrically under fire, corrects vague estimates ("two minutes" becomes "114 seconds"), and forms a deadpan <em>Literalist Alliance</em> with Talia.
-        </p>
-        <p class="tech-only">
-          <strong>Specialist Interjection &amp; Voice Profile (<code>vp_hale</code>):</strong> Unlocks silent crystal bypasses, DHD fault repairs, Naquadah reactor overrides, and zero-alarm vault entry (preventing <strong>Brute-Force Fallback</strong> alerts). Crisp, slightly rapid tenor, flat analytical cadence, exact numerical enunciation.
-        </p>
-        <div class="callout">
-          <div class="callout-title">Season 1 Arc: Lab Routine vs. Chaos</div>
-          <p>Learns to improvise under live fire; his pattern fixation eventually uncovers Khnum's hidden Episode 10 mothership fueling grid.</p>
-        </div>
-      </div>
 
-      <div class="card portrait-card crimson-top col-12">
-        <div class="portrait-header">
-          <div class="portrait-img-wrap">
-            {booneAsset.hydrated ? (
-              <img
-                class="portrait-img"
-                src={booneAsset.src}
-                alt="2D CRT portrait of Master Chief Marcus Mac Boone"
-              />
-            ) : (
-              <div class="vault-placeholder vault-placeholder-portrait">
-                <span class="vault-placeholder-title">MCPO MAC BOONE</span>
-                <span class="vault-placeholder-meta">VAULT OFFLINE · VP_BOONE</span>
+            <div class="portrait-meta">
+              <span class="portrait-status">{char.callsign}</span>
+              <div class="card-header">
+                <h3>{char.name}</h3>
+                <span class={`badge ${char.badgeClass}`}>{char.badge}</span>
               </div>
-            )}
-          </div>
-          <div class="portrait-meta">
-            <span class="portrait-status">CALLSIGN: SG2-02 · VP_BOONE</span>
-            <div class="card-header">
-              <h3>Master Chief Marcus "Mac" Boone</h3>
-              <span class="badge urgent">Heavy Tactical · PTSD Arc</span>
+              <p><strong>Role:</strong> {char.role}</p>
+              <p class="tech-only">
+                <strong>Active Kit Spec:</strong> <code data-kit-note>{char.defaultKit.kitNote}</code> · <strong>Backdrop:</strong> <code>{char.backdropKey}</code>
+              </p>
+
+              <p class="plain-only">{char.plainBio}</p>
+              <p class="tech-only">{char.techBio}</p>
+
+              <div class="voice-audition-box">
+                <div class="voice-meta-row">
+                  <span>AUDIO AUDITION · {char.voiceProfileId.toUpperCase()}</span>
+                  <span>{char.voiceMeta}</span>
+                </div>
+                <audio
+                  class="voice-audio-el"
+                  controls
+                  preload="none"
+                  src={char.voiceSrc}
+                  data-sg2-audition
+                >
+                  Your browser does not support HTML5 WAV audio playback.
+                </audio>
+                <span class="tech-only">
+                  <code>{char.voiceSrc}</code> · SHA-256 <code>{char.voiceSha || "offline"}</code>
+                </span>
+              </div>
+
+              <div class={char.calloutClass}>
+                <div class="callout-title">{char.calloutTitle}</div>
+                <p>{char.calloutText}</p>
+              </div>
             </div>
-            <p><strong>Role:</strong> Retired Tier-One Navy SEAL (DEVGRU) &amp; Recon Specialist</p>
           </div>
-        </div>
-        <p class="plain-only">
-          <strong>Tragic Loss, PTSD &amp; Failure Guilt:</strong> A 20-year Tier-One SEAL recalled from retirement after losing his 12-year-old daughter to an accident while unreachable on a black-ops deployment. Carries survivor's guilt and combat PTSD (hyper-vigilance, insomnia, and acute triggers around captive holding pens and endangered civilians). Losing Jules while running rear security in Episode 1 deepens his resolve; protecting Talia (near the age his daughter would have reached) anchors his humanity while testing Mercer when flashbacks flare.
-        </p>
-        <p class="tech-only">
-          <strong>Specialist Interjection &amp; Voice Profile (<code>vp_boone</code>):</strong> PTSD hyper-vigilance converts directly into ambush detection, reading NPC tactical tells, intimidating guards, and extracting intel from <strong>Yielded State</strong> prisoners. Gravelly low baritone rasp that tightens during Episode 5 holding-pen confrontations (<code>flag_ep0_fraiser_boone_trust</code>).
-        </p>
-        <div class="callout danger">
-          <div class="callout-title">Leadership Check: Anchoring Mac</div>
-          <p>In Episode 5 hostage scenes (<em>Silent Chorus</em>), Mercer must talk Mac down via <strong>Portrait Dialogue</strong> before slave-stockade flashbacks turn into reckless vengeance.</p>
-        </div>
-      </div>
+        </article>
+      ))}
     </div>
   </section>
 
   <section class="section">
     <div class="section-header">
       <div>
-        <span class="eyebrow">Cheyenne Mountain Cast · Section 6</span>
-        <h2>Recurring SGC Hub Personnel (Briefing &amp; Debriefing Portraits)</h2>
+        <span class="eyebrow">Cheyenne Mountain Command &amp; Act 1 Antagonists</span>
+        <h2>SGC Command, First Prime Bak'en, Kasuf &amp; Lord Khnum</h2>
       </div>
-      <span class="badge estate">SGC Hub Portraits</span>
+      <span class="badge active">Act 1 Spoiler-Firewalled</span>
     </div>
 
     <div class="grid-12">
-      <div class="card accent-top col-4">
-        <div class="portrait-header-compact">
-          <div class="portrait-img-wrap-sm">
-            {hammondAsset.hydrated ? (
-              <img
-                class="portrait-img"
-                src={hammondAsset.src}
-                alt="2D CRT portrait of Major General George S. Hammond"
-              />
-            ) : (
-              <div class="vault-placeholder vault-placeholder-portrait">
-                <span class="vault-placeholder-title">HAMMOND</span>
-                <span class="vault-placeholder-meta">VP_HAMMOND</span>
+      {commandAndAct1Dossiers.map((char) => (
+        <article
+          class={`card dossier-card ${char.accentClass} col-12`}
+          data-sg2-dossier={char.id}
+          data-kits={JSON.stringify(char.kits)}
+        >
+          <div class="dossier-top">
+            <div class="dossier-stage">
+              <div class="dossier-composite-1x1" data-stage-1x1>
+                <img
+                  class="dossier-backdrop-layer"
+                  src={char.backdropSrc}
+                  alt={char.backdropAlt}
+                  data-backdrop-img
+                />
+                <img
+                  class="dossier-cutout-layer"
+                  src={char.defaultKit.portraitSrc}
+                  alt={`${char.name} 1:1 neutral-lit dialogue cutout`}
+                  data-cutout-img
+                />
               </div>
-            )}
-          </div>
-          <div class="portrait-meta">
-            <span class="portrait-status">SGC-CMD · VP_HAMMOND</span>
-            <div class="card-header">
-              <h3>Maj. Gen. George S. Hammond</h3>
-              <span class="badge estate">SGC Commander</span>
+
+              <div class="dossier-fullbody-2x3 is-hidden" data-stage-2x3>
+                <img
+                  class="dossier-fullbody-img"
+                  src={char.defaultKit.fullbodySrc}
+                  alt={`${char.name} 2:3 full-body standing reference`}
+                  loading="lazy"
+                  data-fullbody-img
+                />
+              </div>
+
+              <div class="dossier-controls">
+                <div class="dossier-tab-row" role="group" aria-label={`${char.name} view controls`}>
+                  <button type="button" class="dossier-tab-btn active" data-tab-1x1>
+                    1:1 Dialogue
+                  </button>
+                  <button type="button" class="dossier-tab-btn" data-tab-2x3>
+                    2:3 Full-Body
+                  </button>
+                  <button type="button" class="dossier-tab-btn" data-flip-btn aria-pressed="false">
+                    Flip Backdrop 180°
+                  </button>
+                </div>
+
+                <div class="kit-chip-row" role="group" aria-label={`${char.name} uniform spec`}>
+                  {char.kits.map((kit) => (
+                    <button
+                      type="button"
+                      class={kit.isDefault ? "kit-chip active" : "kit-chip"}
+                      data-kit-chip={kit.id}
+                    >
+                      {kit.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div class="portrait-meta">
+              <span class="portrait-status">{char.callsign}</span>
+              <div class="card-header">
+                <h3>{char.name}</h3>
+                <span class={`badge ${char.badgeClass}`}>{char.badge}</span>
+              </div>
+              <p><strong>Role:</strong> {char.role}</p>
+              <p class="tech-only">
+                <strong>Kit Spec:</strong> <code data-kit-note>{char.defaultKit.kitNote}</code> · <strong>Backdrop:</strong> <code>{char.backdropKey}</code>
+              </p>
+
+              <p class="plain-only">{char.plainBio}</p>
+              <p class="tech-only">{char.techBio}</p>
+
+              <div class="voice-audition-box">
+                <div class="voice-meta-row">
+                  <span>AUDIO AUDITION · {char.voiceProfileId.toUpperCase()}</span>
+                  <span>{char.voiceMeta}</span>
+                </div>
+                <audio
+                  class="voice-audio-el"
+                  controls
+                  preload="none"
+                  src={char.voiceSrc}
+                  data-sg2-audition
+                >
+                  Your browser does not support HTML5 WAV audio playback.
+                </audio>
+                <span class="tech-only">
+                  <code>{char.voiceSrc}</code> · SHA-256 <code>{char.voiceSha || "offline"}</code>
+                </span>
+              </div>
+
+              <div class={char.calloutClass}>
+                <div class="callout-title">{char.calloutTitle}</div>
+                <p>{char.calloutText}</p>
+              </div>
             </div>
           </div>
-        </div>
-        <p class="plain-only">
-          Canon Stargate Command commander who deploys the 4-person Earth SG-2 squad under Cal Mercer, authorizes Talia's temporary field attachment after Jules's abduction, shields SG-2 from Pentagon interference, and delivers post-mission debrief verdicts.
-        </p>
-        <p class="tech-only">
-          <strong>Voice Profile (<code>vp_hammond</code>):</strong> Tier 1 regular (<code>culture_sgc_usaf</code>). Hosts Briefing Room dispatch and <strong>Episode Debrief</strong> commit nodes inside the <strong>SGC Hub</strong>, evaluating staged <strong>World State Flags</strong> before flushing outcomes to the <strong>Season Dossier</strong>.
-        </p>
-      </div>
+        </article>
+      ))}
 
-      <div class="card brass-top col-4">
-        <div class="portrait-header-compact">
-          <div class="portrait-img-wrap-sm">
-            {fraiserAsset.hydrated ? (
-              <img
-                class="portrait-img"
-                src={fraiserAsset.src}
-                alt="2D CRT portrait of Dr. Janet Fraiser"
-              />
-            ) : (
-              <div class="vault-placeholder vault-placeholder-portrait">
-                <span class="vault-placeholder-title">DR. FRAISER</span>
-                <span class="vault-placeholder-meta">VP_FRAISER</span>
-              </div>
-            )}
-          </div>
-          <div class="portrait-meta">
-            <span class="portrait-status">SGC-MED · VP_FRAISER</span>
-            <div class="card-header">
-              <h3>Dr. Janet Fraiser</h3>
-              <span class="badge active">Chief Medical Officer</span>
-            </div>
-          </div>
-        </div>
-        <p class="plain-only">
-          Treats wounded SG-2 specialists in the SGC Infirmary after brutal off-world returns, advises remotely during Episode 3's quarantine crisis, and privately monitors Mac Boone's PTSD readiness without grounding him unless command check-ins slip.
-        </p>
-        <p class="tech-only">
-          <strong>Voice Profile (<code>vp_fraiser</code>):</strong> Tier 1 regular (<code>culture_sgc_civilian_academic</code>). Restores <strong>Incapacitated</strong> specialists between Episodes and unlocks Infirmary <strong>Portrait Dialogue</strong> check-ins tracking <code>flag_ep0_fraiser_boone_trust</code> across the <strong>Season</strong>.
-        </p>
-      </div>
-
-      <div class="card accent-top col-4">
+      <article class="card portrait-card brass-top col-6">
         <div class="portrait-header-compact">
           <div class="portrait-img-wrap-sm">
             <div class="vault-placeholder vault-placeholder-portrait">
-              <span class="vault-placeholder-title">SG-1 CAMEOS</span>
-              <span class="vault-placeholder-meta">VP_JACKSON · VP_CARTER</span>
+              <span class="vault-placeholder-title">ELDER KASUF</span>
+              <span class="vault-placeholder-meta">VP_KASUF · PENDING 2C ART</span>
             </div>
           </div>
           <div class="portrait-meta">
-            <span class="portrait-status">TIER 2 · SGC CONSULTANTS</span>
+            <span class="portrait-status">NAGADA PATRIARCH · VP_KASUF</span>
             <div class="card-header">
-              <h3>Dr. Daniel Jackson &amp; Capt. Samantha Carter</h3>
-              <span class="badge valid">SG-1 Consultants</span>
+              <h3>Elder Kasuf of Nagada</h3>
+              <span class="badge active">Shared Voice Locked</span>
             </div>
+            <p><strong>Role:</strong> Leader of Nagada, Father of Sha're &amp; Skaara, Adoptive Family Guardian to Talia</p>
           </div>
         </div>
+
         <p class="plain-only">
-          Occasional Cheyenne Mountain Briefing Room and Sub-Level Lab cameos connecting Talia's Abydos Cartouche translations and Simon's Naquadah lattice findings back to SG-1's wider campaign against Apophis.
+          Welcomes SG-2 back to Abydos in Episode 1 when House Khnum's raiders kidnap Nagada scribes into the ancient quarry caves. Adopted orphaned Talia alongside his own family, so losing her weeks after Sha're and Skaara's abduction threatens everything he holds dear.
         </p>
         <p class="tech-only">
-          <strong>Voice Profiles (<code>vp_jackson</code>, <code>vp_carter</code>):</strong> Optional <strong>SGC Hub</strong> Tier 2 consultation nodes (<code>culture_sgc_civilian_academic</code>) cross-referencing the <strong>Canon Timeline Ledger</strong> and briefing newly unlocked <strong>SGC Research Unlocks</strong>.
+          <strong>Shared Voice Library Profile (<code>vp_kasuf</code>):</strong> Imported via ElevenLabs Shared Voice Library (<code>culture_abydonian</code>) to deliver thick non-native Egyptian Arabic second-language English cadence (<code>~160-185 WPM</code>, rolled/tapped R sounds, zero British RP drift). Visual portrait <code>vis_kasuf</code> queued for Stage 2c.
         </p>
-      </div>
+
+        <div class="voice-audition-box">
+          <div class="voice-meta-row">
+            <span>AUDIO AUDITION · VP_KASUF</span>
+            <span>SHARED VOICE · ~160-185 WPM · EGYPTIAN ARABIC L2</span>
+          </div>
+          <audio
+            class="voice-audio-el"
+            controls
+            preload="none"
+            src={kasufVoice.src}
+            data-sg2-audition
+          >
+            Your browser does not support HTML5 WAV audio playback.
+          </audio>
+          <span class="tech-only">
+            <code>{kasufVoice.src}</code> · SHA-256 <code>{kasufVoice.sha256.slice(0, 12) || "offline"}</code>
+          </span>
+        </div>
+      </article>
+
+      <article class="card portrait-card crimson-top col-6">
+        <div class="portrait-header">
+          <div class="khnum-bust-frame">
+            <img
+              class="khnum-bust-img"
+              src={khnumBust.src}
+              alt="Naquadah Ram-Pharaoh bust of Goa'uld System Lord Khnum from the opening title sequence"
+              loading="lazy"
+            />
+          </div>
+          <div class="portrait-meta">
+            <span class="portrait-status">HOUSE KHNUM · VIS_KHNUM</span>
+            <div class="card-header">
+              <h3>Lord Khnum</h3>
+              <span class="badge urgent">Post-Ra Goa'uld Shipwright</span>
+            </div>
+            <p><strong>Role:</strong> Lesser System Lord, Master Shipwright &amp; Commander of the Crimson Ram-Guard</p>
+          </div>
+        </div>
+
+        <p class="plain-only">
+          A calculating post-Ra Goa'uld shipwright operating quietly beneath Apophis. Coveting Ra's ancient ciphered archives on Abydos, Khnum dispatches First Prime Bak'en and his crimson-armored <strong>Ram-Guard</strong> rather than Apophis's steel-grey Serpent Guards so his covert ambition stays hidden.
+        </p>
+        <p class="tech-only">
+          <strong>Spoiler-Safe Visual Anchor (<code>intro_s01_khnum_pharaoh_bust_05</code>):</strong> Obsidian-black and antique-gold Ram-Pharaoh iconography paired with <code>visual_goauld</code> chiaroscuro. Audio preview (<code>vp_khnum</code>) and late-Season staging plates remain held behind the Act 1 Spoiler Firewall.
+        </p>
+
+        <div class="callout danger">
+          <div class="callout-title">Act 1 Spoiler Firewall Active</div>
+          <p>Late-Season fleet logistics, target coordinates, and Lord Khnum's voice audition stay redacted until mid-Season release milestones.</p>
+        </div>
+      </article>
     </div>
   </section>
 
   <section class="section">
     <div class="section-header">
       <div>
-        <span class="eyebrow">VOICE-BIBLE.md · ADR-0007 &amp; ADR-0008</span>
-        <h2>Voice Bible, 3-Tier Casting &amp; Guest Detachment</h2>
+        <span class="eyebrow">Culture Visual &amp; Voice Guides · ADR-0007 / ADR-0009</span>
+        <h2>Faction Visual &amp; Acoustic Standards</h2>
       </div>
-      <span class="badge valid">Provider-Agnostic + R2 Hybrid</span>
-    </div>
-
-    <p class="plain-only">
-      Every recurring squadmate, off-world villager, Jaffa warrior, and System Lord follows strict voice-acting direction rules so characters sound cohesive across Episodes without imitating real-world actors, while supporting optional human/studio recordings and a special Episode 6 squad led by Talia.
-    </p>
-    <p class="tech-only">
-      Authoritative rules from <code>docs/VOICE-BIBLE.md</code> (<a href="/architecture/">ADR-0007</a> &amp; <a href="/architecture/">ADR-0008</a>): decouples <code>VoiceProfileSpec</code> from any single TTS vendor via structured acoustic descriptors, 5 reusable <strong>Culture Voice Guides</strong>, <code>audioEffect</code> DSP tags, Alternate-POV <code>protagonistUnitId</code> support, and <code>curatedAudioSha256</code> R2 vault overrides.
-    </p>
-
-    <div class="grid-12">
-      <div class="card accent-top col-4">
-        <div class="card-header">
-          <h3>Three Casting Tiers &amp; Zero Likeness</h3>
-          <span class="badge estate">ADR-0007</span>
-        </div>
-        <p class="plain-only">
-          Voices split into permanent series regulars, returning guest characters, and one-off planetary NPCs. Every casting note describes vocal age, pitch, accent, and pacing purely in acoustic terms, never referencing real-world celebrity names.
-        </p>
-        <p class="tech-only">
-          Enforces <code>castingTier</code> (<code>regular</code>, <code>recurring_guest</code>, <code>one_off_guest</code>) with likeness-safe <code>actorPrompt</code> strings (zero actor names or impersonation phrasing) and unique Tier 1 adapter hints validated by <code>LORE-VALIDATOR</code>.
-        </p>
-      </div>
-
-      <div class="card brass-top col-4">
-        <div class="card-header">
-          <h3>Audio FX &amp; Curated R2 Overrides</h3>
-          <span class="badge active">ADR-0008</span>
-        </div>
-        <p class="plain-only">
-          Lines adapt dynamically to their environment, adding resonant Goa'uld dual-tone vocals for System Lords, radio static for gate-guard comms, or Cheyenne Mountain intercom echo, while letting studio human takes override any synthesized line cleanly.
-        </p>
-        <p class="tech-only">
-          Supports <code>audioEffect</code> (<code>none</code>, <code>goauld_symbiote</code>, <code>radio_comms</code>, <code>sgc_intercom</code>) hashed into <code>computeTtsCacheKey</code>, plus optional <code>curatedAudioSha256</code> overrides pinned in <code>assetLock</code> and transcoded to Arma <code>.ogg</code>.
-        </p>
-      </div>
-
-      <div class="card crimson-top col-4">
-        <div class="card-header">
-          <h3>Alternate-POV Guest Detachment</h3>
-          <span class="badge urgent">Max 1 / Season · Ep 6</span>
-        </div>
-        <p class="plain-only">
-          In Episode 6 (<em>Serpent's Scent</em>, post-<em>Hathor</em>), male SGC personnel are quarantined from Hathor's pheromones, putting <strong>Talia</strong> in command of three female SGC specialists while Mercer, Hale, and Boone hold the Stargate and chime in over tactical radio.
-        </p>
-        <p class="tech-only">
-          <code>EpisodeManifest.protagonistUnitId</code> switches to <code>sg2_talia</code> and generalizes <code>SpecialistId</code> across declared <code>spatialEntities.units</code>, reusing <strong>Specialist Interjections</strong>, <strong>Brute-Force Fallbacks</strong>, and <code>radio_comms</code> banter with zero custom SQF hacks.
-        </p>
-      </div>
+      <span class="badge estate">5 Culture Guides</span>
     </div>
 
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
-            <th>Culture Voice Guide</th>
-            <th>Origin &amp; Cast Scope</th>
-            <th>Dialect, Cadence &amp; Direction Rules</th>
+            <th>Culture Guide IDs</th>
+            <th>Origin &amp; Scope</th>
+            <th>Voice Direction (ADR-0007)</th>
+            <th>Visual &amp; Kit Direction (ADR-0009)</th>
           </tr>
         </thead>
         <tbody>
-          {cultureGuides.map((guide) => (
+          {cultureGuides.map((g) => (
             <tr>
-              <td><code>{guide.id}</code></td>
-              <td>{guide.origin}</td>
-              <td>
-                <span class="plain-only">{guide.plain}</span>
-                <span class="tech-only">{guide.tech}</span>
-              </td>
+              <td><code>{g.id}</code></td>
+              <td>{g.origin}</td>
+              <td>{g.voiceRule}</td>
+              <td>{g.visualRule}</td>
             </tr>
           ))}
         </tbody>
@@ -428,33 +802,135 @@ const cultureGuides = [
     <div class="section-header">
       <div>
         <span class="eyebrow">Gameplay Consequence Rules</span>
-        <h2>Incapacitated Mechanics &amp; SGC Hub Support</h2>
+        <h2>Incapacitated State &amp; Mandatory Brute-Force Fallbacks</h2>
       </div>
       <span class="badge valid">Zero Soft-Locks</span>
     </div>
+
+    <p class="plain-only">
+      Permanent <strong>SG-2</strong> operatives never suffer frustrating sudden permadeath that breaks the Season cast, yet going down in combat still hits hard in both story and mission tactics.
+    </p>
+    <p class="tech-only">
+      <code>LORE-VALIDATOR</code> enforces mandatory <strong>Brute-Force Fallback</strong> coverage on every <strong>Specialist Interjection</strong> gate so downed teammates reshape mission heat without blocking completion.
+    </p>
 
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
-            <th>State</th>
-            <th>Combat &amp; Survival Outcome</th>
+            <th>Squadmate Status</th>
+            <th>Combat &amp; Medical Outcome</th>
             <th>Impact on Portrait Dialogue</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <td><strong>Conscious &amp; Nearby</strong></td>
-            <td>All four active <strong>SG-2</strong> (or Episode 6 <strong>Guest Detachment</strong>) members fight and maneuver as a cohesive Arma 3 fireteam.</td>
-            <td>Unlocks matching <strong>Specialist Interjections</strong>, bringing that squadmate's portrait into the conversation.</td>
+            <td>All four active <strong>SG-2</strong> operatives fight, flank, and suppress under tactical orders.</td>
+            <td>Unlocks matching <strong>Specialist Interjections</strong> (DHD repairs, cipher reads, Jaffa intimidation), bringing that specialist's cutout into the dialogue pane.</td>
           </tr>
           <tr>
-            <td><strong>Incapacitated / Guarding Gate</strong></td>
-            <td>If field revives run out, a downed squadmate survives for medical recovery by Dr. Fraiser at the SGC (no permadeath for permanent cast).</td>
-            <td>Specialist Interjections for that role disappear; SG-2 must take a louder, riskier <strong>Brute-Force Fallback</strong>.</td>
+            <td><strong>Incapacitated</strong></td>
+            <td>When field revives run out, the operative stabilizes for medical recovery by Dr. Fraiser at the <strong>SGC Hub</strong> after return <strong>Gate Transit</strong>.</td>
+            <td>That operative's <strong>Specialist Interjections</strong> lock out for the remainder of the mission, forcing SG-2 onto a louder, riskier <strong>Brute-Force Fallback</strong> (such as C4 breaching that triggers a <strong>Garrison Alert</strong>).</td>
           </tr>
         </tbody>
       </table>
     </div>
   </section>
+
+  <script is:inline>
+    (function() {
+      document.addEventListener('DOMContentLoaded', function() {
+        var audioEls = Array.prototype.slice.call(document.querySelectorAll('[data-sg2-audition]'));
+        audioEls.forEach(function(el) {
+          el.addEventListener('play', function() {
+            audioEls.forEach(function(other) {
+              if (other !== el && !other.paused) {
+                other.pause();
+              }
+            });
+          });
+        });
+
+        var cards = document.querySelectorAll('[data-sg2-dossier]');
+        cards.forEach(function(card) {
+          var kits = [];
+          try {
+            kits = JSON.parse(card.getAttribute('data-kits') || '[]');
+          } catch (e) {
+            kits = [];
+          }
+
+          var stage1x1 = card.querySelector('[data-stage-1x1]');
+          var stage2x3 = card.querySelector('[data-stage-2x3]');
+          var backdropImg = card.querySelector('[data-backdrop-img]');
+          var cutoutImg = card.querySelector('[data-cutout-img]');
+          var fullbodyImg = card.querySelector('[data-fullbody-img]');
+          var kitNoteEl = card.querySelector('[data-kit-note]');
+
+          var tab1x1 = card.querySelector('[data-tab-1x1]');
+          var tab2x3 = card.querySelector('[data-tab-2x3]');
+          var flipBtn = card.querySelector('[data-flip-btn]');
+          var kitChips = card.querySelectorAll('[data-kit-chip]');
+
+          function setMode(mode) {
+            var is1x1 = mode === '1x1';
+            if (stage1x1) stage1x1.classList.toggle('is-hidden', !is1x1);
+            if (stage2x3) stage2x3.classList.toggle('is-hidden', is1x1);
+            if (tab1x1) tab1x1.classList.toggle('active', is1x1);
+            if (tab2x3) tab2x3.classList.toggle('active', !is1x1);
+          }
+
+          if (tab1x1) {
+            tab1x1.addEventListener('click', function() {
+              setMode('1x1');
+            });
+          }
+
+          if (tab2x3) {
+            tab2x3.addEventListener('click', function() {
+              setMode('2x3');
+            });
+          }
+
+          if (flipBtn && backdropImg) {
+            flipBtn.addEventListener('click', function() {
+              setMode('1x1');
+              var flipped = backdropImg.classList.toggle('is-flipped');
+              flipBtn.classList.toggle('active', flipped);
+              flipBtn.setAttribute('aria-pressed', flipped ? 'true' : 'false');
+            });
+          }
+
+          kitChips.forEach(function(chip) {
+            chip.addEventListener('click', function() {
+              var targetId = chip.getAttribute('data-kit-chip');
+              var found = null;
+              for (var i = 0; i < kits.length; i++) {
+                if (kits[i].id === targetId) {
+                  found = kits[i];
+                  break;
+                }
+              }
+              if (!found) return;
+
+              kitChips.forEach(function(c) {
+                c.classList.toggle('active', c === chip);
+              });
+              if (cutoutImg) {
+                cutoutImg.src = found.portraitSrc;
+              }
+              if (fullbodyImg) {
+                fullbodyImg.src = found.fullbodySrc;
+              }
+              if (kitNoteEl) {
+                kitNoteEl.textContent = found.kitNote;
+              }
+            });
+          });
+        });
+      });
+    })();
+  </script>
 </BaseLayout>

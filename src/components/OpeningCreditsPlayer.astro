@@ -1,0 +1,253 @@
+---
+import { resolveVaultAsset } from "../lib/vault";
+
+const videoAsset = resolveVaultAsset("intro_s01_sterling");
+const musicAsset = resolveVaultAsset("theme_sg2_opening");
+const posterAsset = resolveVaultAsset("backdrop_scene_sgc_gate_hero_sterling");
+---
+
+<div class="credits-theatre" id="sg2-credits-theatre">
+  <div class="credits-toolbar">
+    <div class="credits-toolbar-meta">
+      <span class="badge active" id="credits-phase-badge">PHASE: STANDALONE MASTER</span>
+      <span id="credits-timecode">00.00s / 60.02s</span>
+      <span class="tech-only">R2 STREAM: /vault-media/{videoAsset.r2Key}</span>
+    </div>
+    <div class="credits-jump-row">
+      <button type="button" class="credits-btn active" id="credits-overlay-toggle" aria-pressed="true">
+        Credits Overlay: ON
+      </button>
+      <button type="button" class="credits-btn" data-cue-jump="4">0:04 Starring</button>
+      <button type="button" class="credits-btn" data-cue-jump="40">0:40 Guest</button>
+      <button type="button" class="credits-btn" data-cue-jump="56">0:56 Slam</button>
+    </div>
+  </div>
+
+  <div class="credits-stage">
+    <video
+      id="sg2-credits-video"
+      class="credits-video"
+      src={videoAsset.src}
+      poster={posterAsset.hydrated ? posterAsset.src : undefined}
+      controls
+      preload="metadata"
+      playsinline
+    >
+      Your browser does not support HTML5 MP4 video playback.
+    </video>
+
+    <div class="credits-hud-overlay" id="credits-hud-overlay" aria-live="polite">
+      <div class="credits-cue-card" id="credits-cue-starring">
+        <div class="credits-cue-band" id="credits-starring-band">STARRING // SEASON CORE MODPACK</div>
+        <div class="credits-cue-names" id="credits-starring-names">
+          MAJ. CAL MERCER · CAPT. SIMON HALE · MCPO MAC BOONE · DR. JULES STERLING
+        </div>
+        <div class="credits-cue-meta" id="credits-starring-meta">
+          @SG2_Core · CBA_A3 (450814997) · STARGATE ARMA BETA (1100647027)
+        </div>
+      </div>
+
+      <div class="credits-cue-flanks" id="credits-cue-guest">
+        <div class="credits-cue-flank">
+          <div class="credits-cue-band">GUEST STARRING</div>
+          <div class="credits-cue-names">FIRST PRIME BAK'EN · ELDER KASUF</div>
+          <div class="credits-cue-meta">MAJ. GEN. HAMMOND · DR. JANET FRAISER</div>
+        </div>
+        <div class="credits-cue-flank">
+          <div class="credits-cue-band">EPISODE ADD-ON MODPACK</div>
+          <div class="credits-cue-names">GREAT DUNES ABYDOS</div>
+          <div class="credits-cue-meta">WORKSHOP 2649072767 · DISPOSABLE PER-EPISODE PACK</div>
+        </div>
+      </div>
+
+      <div class="credits-cue-title" id="credits-cue-title">
+        <div class="credits-cue-title-main">STARGATE SG-2</div>
+        <div class="credits-cue-title-sub">EPISODE 01: THE CARTOUCHE QUARRY</div>
+      </div>
+    </div>
+
+    <div
+      class={videoAsset.hydrated ? "media-offline-fallback" : "media-offline-fallback is-visible"}
+      id="credits-video-fallback"
+      role="alert"
+    >
+      <span class="vault-placeholder-title">R2 MEDIA STREAM UNAVAILABLE // INTRO_S01_STERLING</span>
+      <span class="vault-placeholder-meta">
+        EXPECTED STREAM: {videoAsset.src} · RUN NPM RUN ASSETS:SYNC OR CHECK MEDIA_VAULT BINDING
+      </span>
+    </div>
+  </div>
+
+  <div class="credits-track-bar">
+    <div class="credits-track-info">
+      <span class="eyebrow">Standalone Opening Theme Master · B-012 / ADR-0010</span>
+      <span class="plain-only">
+        <strong><code>theme_sg2_opening.mp3</code>:</strong> 60.024s · 74 BPM Solo French Horn + Ney/Oud -&gt; 118 BPM Orchestral Theme -&gt; 128 BPM Fortissimo 3-Slam Outro
+      </span>
+      <span class="tech-only">
+        <strong>Master Stream:</strong> <code>{musicAsset.src}</code> · 48 kHz 192 kbps MP3 · SHA-256 <code>{musicAsset.sha256.slice(0, 12)}</code> · R2 Range Ready
+      </span>
+    </div>
+    <audio
+      id="sg2-theme-audio"
+      class="credits-audio-el"
+      controls
+      preload="none"
+      src={musicAsset.src}
+    >
+      Your browser does not support HTML5 audio playback.
+    </audio>
+  </div>
+</div>
+
+<script is:inline>
+  (function() {
+    document.addEventListener('DOMContentLoaded', function() {
+      var video = document.getElementById('sg2-credits-video');
+      var audio = document.getElementById('sg2-theme-audio');
+      var overlay = document.getElementById('credits-hud-overlay');
+      var toggleBtn = document.getElementById('credits-overlay-toggle');
+      var timecodeEl = document.getElementById('credits-timecode');
+      var phaseBadge = document.getElementById('credits-phase-badge');
+      var fallbackEl = document.getElementById('credits-video-fallback');
+
+      var starringCard = document.getElementById('credits-cue-starring');
+      var starringBand = document.getElementById('credits-starring-band');
+      var starringNames = document.getElementById('credits-starring-names');
+      var starringMeta = document.getElementById('credits-starring-meta');
+      var guestFlanks = document.getElementById('credits-cue-guest');
+      var titleCard = document.getElementById('credits-cue-title');
+
+      var overlayEnabled = true;
+
+      var starringBeats = [
+        {
+          start: 2.0,
+          end: 9.5,
+          band: 'STARRING // SG-2 EXPEDITION ROSTER',
+          names: 'MAJ. CAL MERCER · CAPT. SIMON HALE · MCPO MAC BOONE · DR. JULES STERLING',
+          meta: 'VERSION A ACT 1 LINEUP · FOUR-PERSON CANON SGC DEPLOYMENT'
+        },
+        {
+          start: 9.5,
+          end: 18.0,
+          band: 'STARRING // SEASON CORE MODPACK (@SG2_Core)',
+          names: 'CBA_A3 (450814997) · STARGATE ARMA BETA (1100647027)',
+          meta: 'PERSISTENT CORE ASSETS · MILKY WAY STARGATES, DHDS, IRIS & SGC HUB'
+        },
+        {
+          start: 18.0,
+          end: 26.5,
+          band: 'STARRING // SEASON CORE GEAR & IDENTITIES',
+          names: 'TRYK MULTI-PLAY + FIX · US EQUIPMENT · FEMALE BASE & HEADS · RDS CIVILIANS',
+          meta: 'HARD ARMORY SAFETY RULE · PERSISTENT ACROSS ALL EPISODES'
+        },
+        {
+          start: 26.5,
+          end: 35.5,
+          band: 'STARRING // ENGINE & VOICE DIRECTION',
+          names: 'IDD 5200 PORTRAIT DIALOGUE · FIELD BANTER · 10/10 LOCKED VOICES',
+          meta: 'TYPESCRIPT DIALOGUE GRAPH COMPILER -> THIN SPATIAL MAPS'
+        }
+      ];
+
+      function updateCues(t) {
+        if (timecodeEl) {
+          timecodeEl.textContent = t.toFixed(2).padStart(5, '0') + 's / 60.02s';
+        }
+
+        if (phaseBadge) {
+          if (t < 36.75) {
+            phaseBadge.textContent = 'PHASE 1: GATE GLYPHS (0:00 - 0:36)';
+          } else if (t < 53.05) {
+            phaseBadge.textContent = 'PHASE 2: KHNUM BUST & IGNITION (0:36 - 0:53)';
+          } else if (t < 55.85) {
+            phaseBadge.textContent = 'PHASE 3: 6-SHOT BLITZ (0:53 - 0:55)';
+          } else {
+            phaseBadge.textContent = 'PHASE 4: GATE ROOM HERO HOLD (0:55 - 1:00)';
+          }
+        }
+
+        if (!overlayEnabled) {
+          if (starringCard) starringCard.classList.remove('active');
+          if (guestFlanks) guestFlanks.classList.remove('active');
+          if (titleCard) titleCard.classList.remove('active');
+          return;
+        }
+
+        var activeBeat = null;
+        for (var i = 0; i < starringBeats.length; i++) {
+          if (t >= starringBeats[i].start && t < starringBeats[i].end) {
+            activeBeat = starringBeats[i];
+            break;
+          }
+        }
+
+        if (starringCard) {
+          if (activeBeat) {
+            if (starringBand) starringBand.textContent = activeBeat.band;
+            if (starringNames) starringNames.textContent = activeBeat.names;
+            if (starringMeta) starringMeta.textContent = activeBeat.meta;
+            starringCard.classList.add('active');
+          } else {
+            starringCard.classList.remove('active');
+          }
+        }
+
+        // Window 2: 37.50s - 51.00s (strictly clears before 51.25s solar-disc ignition)
+        if (guestFlanks) {
+          guestFlanks.classList.toggle('active', t >= 37.5 && t < 51.0);
+        }
+
+        // Window 3: 55.85s - 59.60s (lower embarkation ramp title slam)
+        if (titleCard) {
+          titleCard.classList.toggle('active', t >= 55.85 && t <= 59.6);
+        }
+      }
+
+      if (toggleBtn && overlay) {
+        toggleBtn.addEventListener('click', function() {
+          overlayEnabled = !overlayEnabled;
+          overlay.classList.toggle('is-hidden', !overlayEnabled);
+          toggleBtn.classList.toggle('active', overlayEnabled);
+          toggleBtn.setAttribute('aria-pressed', overlayEnabled ? 'true' : 'false');
+          toggleBtn.textContent = overlayEnabled ? 'Credits Overlay: ON' : 'Clean Textless Master';
+          if (video) updateCues(video.currentTime || 0);
+        });
+      }
+
+      if (video) {
+        video.addEventListener('timeupdate', function() {
+          updateCues(video.currentTime || 0);
+        });
+        video.addEventListener('play', function() {
+          if (fallbackEl) fallbackEl.classList.remove('is-visible');
+          if (audio && !audio.paused) audio.pause();
+        });
+        video.addEventListener('error', function() {
+          if (fallbackEl) fallbackEl.classList.add('is-visible');
+        });
+        updateCues(0);
+      }
+
+      if (audio && video) {
+        audio.addEventListener('play', function() {
+          if (!video.paused) video.pause();
+        });
+      }
+
+      document.querySelectorAll('[data-cue-jump]').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          if (!video) return;
+          var targetSec = Number(btn.getAttribute('data-cue-jump') || '0');
+          video.currentTime = targetSec;
+          updateCues(targetSec);
+          var playPromise = video.play();
+          if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(function() {});
+          }
+        });
+      });
+    });
+  })();
+</script>
