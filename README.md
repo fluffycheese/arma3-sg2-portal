@@ -1,9 +1,9 @@
-# Stargate SG-2 Showcase & Review Portal (`arma3-sg2-portal`)
+# Stargate SG-2 Progress & Feedback Portal (`arma3-sg2-portal`)
 
-Static Astro + Cloudflare Workers Static Assets showcase and early-review portal for the **Stargate SG-2** episodic tactical RPG campaign mod on **Arma 3**, themed in the **SGC Tactical Bunker & Event Horizon** aesthetic ([`STYLE_GUIDE.md`](STYLE_GUIDE.md)).
+Astro + Cloudflare Workers (`src/worker.ts` + Static Assets) creative, gameplay, and technical progress portal for the **Stargate SG-2** episodic tactical RPG campaign mod on **Arma 3**, themed in the **SGC Tactical Bunker & Event Horizon** aesthetic ([`STYLE_GUIDE.md`](STYLE_GUIDE.md)).
 
-- **Live Review Portal:** `https://sg2.fluffycheese.co.uk` (staging: `https://sg2-staging.fluffycheese.co.uk`, deployed via Cloudflare Workers + Static Assets in [`wrangler.toml`](wrangler.toml) using `--profile personal`, with unindexed link-only access enforced via `X-Robots-Tag: noindex` and `Disallow: /`)
-- **Dual-Mode Switcher:** Every page switches live between **Story & Player Pitch** (`.plain-only`) and **Technical & Mod Architecture** (`.tech-only`).
+- **Unindexed Link-Only Feedback Portal:** `https://sg2.fluffycheese.co.uk` (staging: `https://sg2-staging.fluffycheese.co.uk`, deployed via Cloudflare Workers + R2 `MEDIA_VAULT` in [`wrangler.toml`](wrangler.toml) using `--profile personal`, guarded by `X-Robots-Tag: noindex` and `Disallow: /` under the **Act 1 Spoiler Firewall**).
+- **Dual-Mode Switcher:** Every page switches live between **Creative & Design** (`.plain-only`) and **Engine & Pipeline** (`.tech-only`).
 
 ---
 
@@ -11,29 +11,30 @@ Static Astro + Cloudflare Workers Static Assets showcase and early-review portal
 
 | Repository | Sibling Path | Role |
 | :--- | :--- | :--- |
-| **`arma3-sg2-story`** | `../arma3-sg2-story` | Upstream Writers' Room (read-only): `CONTEXT.md`, ADRs, `CHARACTER-BIBLE.md`, `VOICE-BIBLE.md`, `SEASON-1-BIBLE.md`, Dialogue Graphs, and `epXX-manifest.json` exports. |
-| **`arma3-sg2-mod`** | `../arma3-sg2-mod` | Technical Arma 3 Compiler (read-only): compiles Episode Manifests to disposable `.sqf`/`.hpp` scripts and SHA-256 cached TTS `.ogg` lines against Thin Spatial Maps (`mission.sqm`), and owns the Approved Mod Catalog. |
-| **`arma3-sg2-portal`** | `../arma3-sg2-portal` | This Astro showcase site: mirrors `CONTEXT.md` and `docs/adr/` byte-for-byte with dual-mode views, zero committed binary media via the R2 **Media Asset Vault** (`portal-asset-lock.json` -> `npm run assets:sync` -> gitignored `public/vault/`), and an interactive 2D **Portrait Dialogue** demo. |
+| **`arma3-sg2-story`** | `../arma3-sg2-story` | Upstream Writers' Room (read-only): `CONTEXT.md`, ADRs, `CHARACTER-BIBLE.md`, `VOICE-BIBLE.md`, `ART-BIBLE.md`, `MUSIC-BIBLE.md`, `SEASON-1-BIBLE.md`, Dialogue Graphs, and `epXX-manifest.json` exports. |
+| **`arma3-sg2-mod`** | `../arma3-sg2-mod` | Technical Arma 3 Compiler (read-only): compiles Episode Manifests into disposable `.sqf`/`.hpp` scripts (including Dual-Pane `IDD 5200` UI) and SHA-256 cached TTS `.ogg` lines against Thin Spatial Maps (`mission.sqm`), and owns the Approved Mod Catalog. |
+| **`arma3-sg2-portal`** | `../arma3-sg2-portal` | This Astro + Worker showcase site: mirrors `CONTEXT.md` (`36` terms) and `docs/adr/` (`0001..0011`) byte-for-byte with dual-mode views, `61` spoiler-safe **Media Asset Vault** entries (static images `< 24 MiB` in gitignored `public/vault/`, plus Worker `/vault-media/*` HTTP `206 Range` streaming for `video_clip`, `music_track`, and `voice_audio`), and interactive `IDD 5200` **Portrait Dialogue** demos. |
 
 ---
 
-## Portal Routes
+## Portal Routes (`6` Pages)
 
-- `/` ([`src/pages/index.astro`](src/pages/index.astro)): SGC Gate Room hero showcase, interactive Fallout 1/2-style 2D **Portrait Dialogue** simulator, KPI summary, and three-repository architecture overview.
-- `/characters/` ([`src/pages/characters.astro`](src/pages/characters.astro)): Visual character dossiers with custom CRT portraits for **Cal Mercer**, **Jules Sterling**, **Talia of Abydos**, **Simon Hale**, and **Mac Boone**, plus **Incapacitated** / **Brute-Force Fallback** rules, recurring **SGC Hub** personnel (with **Hammond** & **Fraiser** portraits), and **Voice Bible** 3-tier casting & **Culture Voice Guides**.
-- `/episodes/` ([`src/pages/episodes.astro`](src/pages/episodes.astro)): Lord Khnum's P9X-777 volcanic shipyard & **4-to-2 Ha'tak Mothership** Season 1 Finale tie-in, Episode 0 Teaser Prologue + 10-Episode Season 1 slate (`ep01` to `ep10`), Episode 1 ("The Cartouche Quarry") walkthrough, and **Approved Mod Catalog** (`Scouted -> Verified`) / **Season Core Modpack** vs. **Episode Add-On Modpack** split.
-- `/architecture/` ([`src/pages/architecture.astro`](src/pages/architecture.astro)): Core ADRs (`ADR-0001` to `ADR-0008`) and cross-repository sub-agent guardrails.
-- `/glossary/` ([`src/pages/glossary.astro`](src/pages/glossary.astro)): All 31 canonical domain terms synced with `CONTEXT.md`.
+- `/` ([`src/pages/index.astro`](src/pages/index.astro)): SGC Gate Room hero showcase, `16:9` Opening Credits player (`intro_s01_sterling.mp4`) with toggleable `B-012` HTML/CSS credits overlay, KPI summary, and three-repository architecture overview.
+- `/characters/` ([`src/pages/characters.astro`](src/pages/characters.astro)): Visual character dossiers with 2-layer neutral-lit `1:1` transparent cutouts over flippable zone backdrops (`backdropFlip`), `2:3` standing sheets + Armory wardrobe kit chips, `.wav` voice auditions, **Voice/Art Bible** rules, and **SG-2** / **SGC Hub** / Act 1 antagonist profiles.
+- `/gameplay/` ([`src/pages/gameplay.astro`](src/pages/gameplay.astro)): Interactive Gaze-Aware Dual-Pane `IDD 5200` `<ConversationEmbed />` (`IDC 5201` + `5205`, `5206/5207` dimmers, `5210..5215` choices), non-blocking **Field Banter**, **Engagement Posture**, **Incapacitated** / **Brute-Force Fallback** mechanics, and the `ep00` Prologue route walkthrough.
+- `/episodes/` ([`src/pages/episodes.astro`](src/pages/episodes.astro)): Spoiler-guarded Act 1 trailhead (`ep00` Prologue, `ep01` "The Cartouche Quarry", `ep02` trailhead), vague Season covert arc + aggregate 3-crossover canon continuity tease (with Act 2/3 `EP03..EP10` spoilers held inside `../arma3-sg2-story/docs/SEASON-1-BIBLE.md`), and **Approved Mod Catalog** (`Scouted -> Verified`) / **Season Core Modpack** vs. **Episode Add-On Modpack** split.
+- `/architecture/` ([`src/pages/architecture.astro`](src/pages/architecture.astro)): All `11` ADRs (`ADR-0001` to `ADR-0011`), hybrid R2 Worker media delivery, and cross-repository sub-agent guardrails.
+- `/glossary/` ([`src/pages/glossary.astro`](src/pages/glossary.astro)): All `36` canonical domain terms synced byte-for-byte with `CONTEXT.md`.
 
 ---
 
 ## Key Documents
 
-- [`STYLE_GUIDE.md`](STYLE_GUIDE.md): SGC Tactical Bunker & Event Horizon visual specification (colors, `Rajdhani`/`Jost`/`JetBrains Mono` typography, `border-radius: 0`, and R2 Media Asset Vault media).
-- [`CONTEXT.md`](CONTEXT.md): Canonical 31-term ubiquitous language glossary (byte-for-byte parity with `../arma3-sg2-story/CONTEXT.md`).
-- [`AGENTS.md`](AGENTS.md): Core repository rules, 4-stage sub-agent pipeline, and deployment discipline (`CLAUDE.md` and `GEMINI.md` symlink here).
-- [`HANDOFF.md`](HANDOFF.md): Permanent operational runbook summarizing the three-repository ecosystem and core `/grill-with-docs` decisions.
-- [`portal-asset-lock.json`](portal-asset-lock.json): SHA-256 lockfile pinning the 10 portal showcase assets in the Cloudflare R2 **Media Asset Vault** (`sg2-media-vault`).
+- [`STYLE_GUIDE.md`](STYLE_GUIDE.md): SGC Tactical Bunker & Event Horizon visual specification (`Creative & Design` vs. `Engine & Pipeline`, `Rajdhani`/`Jost`/`JetBrains Mono` typography, `border-radius: 0`, `B-012` credits overlay, 2-layer portraits, `IDD 5200` `<ConversationEmbed />`, and hybrid R2 **Media Asset Vault** tiers).
+- [`CONTEXT.md`](CONTEXT.md): Canonical `36`-term ubiquitous language glossary (byte-for-byte parity with `../arma3-sg2-story/CONTEXT.md`).
+- [`AGENTS.md`](AGENTS.md): Core repository rules, Act 1 Spoiler Firewall, 4-stage sub-agent pipeline, and deployment discipline (`CLAUDE.md` and `GEMINI.md` symlink here).
+- [`HANDOFF.md`](HANDOFF.md): Permanent operational runbook summarizing the three-repository ecosystem, `ADR-0001..0011`, Act 1 Spoiler Firewall, and Cloudflare Worker + R2 deployment.
+- [`portal-asset-lock.json`](portal-asset-lock.json): SHA-256 lockfile pinning the `61` spoiler-safe portal assets in `sg2-media-vault`.
 - [`example.env`](example.env): Pull-only R2 environment template (`CLOUDFLARE_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `SG2_R2_BUCKET=sg2-media-vault`).
 - [`docs/agents/RESEARCHER.md`](docs/agents/RESEARCHER.md), [`docs/agents/DOCUMENTER.md`](docs/agents/DOCUMENTER.md), [`docs/agents/GENERATOR.md`](docs/agents/GENERATOR.md), [`docs/agents/VALIDATOR.md`](docs/agents/VALIDATOR.md): Bounded stage guides (`<= 140` lines, `<= 10,240` bytes).
 - Architectural Decision Records ([`docs/adr/`](docs/adr/)):
@@ -45,6 +46,9 @@ Static Astro + Cloudflare Workers Static Assets showcase and early-review portal
   - [`0006-approved-mod-catalog-and-episode-addon-modpacks.md`](docs/adr/0006-approved-mod-catalog-and-episode-addon-modpacks.md)
   - [`0007-provider-agnostic-voice-design-and-alternate-pov-manifest.md`](docs/adr/0007-provider-agnostic-voice-design-and-alternate-pov-manifest.md)
   - [`0008-external-media-asset-vault-and-hybrid-voice-overrides.md`](docs/adr/0008-external-media-asset-vault-and-hybrid-voice-overrides.md)
+  - [`0009-provider-agnostic-visual-direction-and-art-bible.md`](docs/adr/0009-provider-agnostic-visual-direction-and-art-bible.md)
+  - [`0010-provider-agnostic-musical-direction-and-music-bible.md`](docs/adr/0010-provider-agnostic-musical-direction-and-music-bible.md)
+  - [`0011-field-banter-and-episodic-poi-pacing.md`](docs/adr/0011-field-banter-and-episodic-poi-pacing.md)
 
 ---
 
@@ -54,9 +58,9 @@ Static Astro + Cloudflare Workers Static Assets showcase and early-review portal
 # Install dependencies on a clean clone
 npm install
 
-# Hydrate locked Media Asset Vault images from R2 (optional offline fallback if .env absent)
+# Hydrate locked static Media Asset Vault images (< 24 MiB) from R2 (optional offline fallback if .env absent)
 npm run assets:sync
-# Or fail if any locked R2 asset is unavailable locally
+# Or fail if any locked static R2 asset is unavailable locally
 npm run assets:sync:strict
 
 # Run local Astro dev server
@@ -65,7 +69,7 @@ npm run dev
 # Run deterministic static gates (Gates 1-4) and production build
 npm run audit:gates && npm run build
 
-# Deploy staging or production (Cloudflare Workers + Static Assets via wrangler.toml, --profile personal)
+# Deploy staging or production (Cloudflare Worker + Static Assets + R2 MEDIA_VAULT via wrangler.toml, --profile personal)
 npm run deploy:staging
 npm run deploy
 ```
