@@ -73,3 +73,13 @@ npm run audit:gates && npm run build
 npm run deploy:staging
 npm run deploy
 ```
+
+---
+
+## License & Legal Notice
+
+Copyright (c) 2026 Fluffy Cheese. This repository uses a dual license (see [`LICENSE`](LICENSE) for exact directory scopes):
+
+- **Portal Application Code (`src/`, `scripts/`, config):** [`MIT`](LICENSE-MIT)
+- **Creative Content, Mirrored Docs & Media:** [`CC BY-NC-SA 4.0`](LICENSE-CC-BY-NC-SA-4.0)
+- **Unofficial Fan Project, Trademark, Dependency & Font Notices:** [`NOTICE`](NOTICE)

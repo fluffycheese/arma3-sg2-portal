@@ -1,0 +1,37 @@
+Stargate SG-2 Progress & Feedback Portal (arma3-sg2-portal) - Licensing
+
+Copyright (c) 2026 Fluffy Cheese
+
+This repository uses a dual-license structure so that web application code
+can be reused freely while creative Stargate fan-project content remains
+non-commercial and attributed.
+
+1. Portal Application Code - MIT License
+   All Astro site source, Cloudflare Worker, components, stylesheets, static
+   headers/config, and build/sync/gate scripts in:
+     - src/
+     - scripts/
+     - public/_headers
+     - public/robots.txt
+     - astro.config.mjs
+     - wrangler.toml
+   are licensed under the MIT License.
+   See: LICENSE-MIT
+
+2. Creative Content, Mirrored Docs & Media - CC BY-NC-SA 4.0
+   All narrative copy, character and episode dossier copy, mirrored glossary
+   and Architectural Decision Records (ADRs), design documents, and linked
+   Media Asset Vault assets in or referenced by:
+     - CONTEXT.md
+     - docs/adr/
+     - STYLE_GUIDE.md
+     - HANDOFF.md
+     - portal-asset-lock.json and associated .sg2-vault/ / R2 media assets
+   are licensed under the Creative Commons Attribution-NonCommercial-ShareAlike
+   4.0 International Public License (CC BY-NC-SA 4.0).
+   See: LICENSE-CC-BY-NC-SA-4.0
+
+3. Third-Party IP, Open-Source Dependencies & Fonts
+   This is an unofficial, non-commercial fan project. For trademark, franchise,
+   Bohemia Interactive, open-source dependency, font, and media notices, see:
+   NOTICE

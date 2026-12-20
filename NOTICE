@@ -1,0 +1,55 @@
+NOTICE
+Stargate SG-2 Progress & Feedback Portal (arma3-sg2-portal)
+Copyright (c) 2026 Fluffy Cheese
+
+==============================================================================
+1. Unofficial Stargate Fan Project Disclaimer
+==============================================================================
+Stargate SG-2 is an unofficial, non-commercial fan project created out of
+appreciation for the Stargate universe.
+
+"Stargate", "Stargate SG-1", and all related names, symbols, characters,
+species, locations, and trademarks are the property of Metro-Goldwyn-Mayer
+Studios Inc. / Amazon MGM Studios. This project is not affiliated with,
+endorsed by, sponsored by, or approved by MGM, Amazon, or any rightsholder.
+
+Nothing in LICENSE, LICENSE-MIT, or LICENSE-CC-BY-NC-SA-4.0 grants any rights
+to trademarks, copyrights, or other intellectual property owned by third
+parties.
+
+==============================================================================
+2. Bohemia Interactive / Arma 3 Notice
+==============================================================================
+This portal showcases an episodic campaign mod built for Arma 3 under
+Bohemia Interactive's modding terms. "Arma", "Arma 3", and "Bohemia
+Interactive" are trademarks of Bohemia Interactive a.s. This project is not
+affiliated with, endorsed by, or supported by Bohemia Interactive a.s.
+
+==============================================================================
+3. Third-Party Open-Source Software & Fonts
+==============================================================================
+This site uses the following third-party open-source packages and webfonts:
+
+- Astro (https://astro.build) - MIT License
+- Cloudflare Wrangler (devDependency, build/deployment) - MIT / Apache-2.0
+- Google Fonts loaded via stylesheet:
+  - Cinzel - SIL Open Font License 1.1
+  - JetBrains Mono - SIL Open Font License 1.1
+  - Jost - SIL Open Font License 1.1
+  - Rajdhani - SIL Open Font License 1.1
+
+==============================================================================
+4. Third-Party Arma 3 Workshop Mods Notice
+==============================================================================
+External Steam Workshop mods referenced or showcased on this portal remain the
+property of their respective authors under their own licenses and are not
+redistributed by this site.
+
+==============================================================================
+5. Media Asset Vault Notice
+==============================================================================
+Spoiler-guarded preview images, voice auditions, dialogue clips, music, and
+video assets streamed via Cloudflare R2 / .sg2-vault/ are excluded from Git
+(ADR-0008). These assets are intended solely for non-commercial fan-project
+presentation and remain subject to any applicable provider terms of service,
+attribution requirements, and distribution policies.
