@@ -1,10 +1,25 @@
 import lockFile from "../portal-asset-lock.json";
+import presetBundle from "./data/workshop-presets.json";
 
 interface LockEntry {
   sha256: string;
   kind: string;
   r2Key: string;
   mimeType: string;
+}
+
+interface PresetEntry {
+  filename: string;
+  episodeId: string;
+  channel: string;
+  channelLabel: string;
+  presetName: string;
+  coreDisplayName: string;
+  corePublishedId: string;
+  modCount: number;
+  seasonCoreDepCount: number;
+  episodeAddonCount: number;
+  html: string;
 }
 
 interface WorkerR2Range {
@@ -36,6 +51,7 @@ export interface Env {
 }
 
 const VAULT_MEDIA_PREFIX = "/vault-media/";
+const PRESETS_PREFIX = "/presets/";
 
 const SECURITY_HEADERS: Record<string, string> = {
   "X-Robots-Tag": "noindex, nofollow, noarchive, nosnippet, noimageindex, notranslate",
@@ -50,6 +66,14 @@ const rawAssetLock = (lockFile as { assetLock?: Record<string, LockEntry> })?.as
 for (const entry of Object.values(rawAssetLock)) {
   if (entry && typeof entry.r2Key === "string" && typeof entry.mimeType === "string") {
     ALLOWLIST.set(entry.r2Key, entry);
+  }
+}
+
+const PRESET_ALLOWLIST = new Map<string, PresetEntry>();
+const rawPresets = (presetBundle as { presets?: Record<string, PresetEntry> })?.presets ?? {};
+for (const entry of Object.values(rawPresets)) {
+  if (entry && typeof entry.filename === "string" && typeof entry.html === "string") {
+    PRESET_ALLOWLIST.set(entry.filename, entry);
   }
 }
 
@@ -97,9 +121,61 @@ function parseByteRange(rangeHeader: string, totalSize: number): { start: number
   return { start, end };
 }
 
+function handlePresetRequest(request: Request, url: URL): Response {
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return new Response("Method Not Allowed", {
+      status: 405,
+      headers: {
+        ...SECURITY_HEADERS,
+        Allow: "GET, HEAD",
+      },
+    });
+  }
+
+  let filename = "";
+  try {
+    filename = decodeURIComponent(url.pathname.slice(PRESETS_PREFIX.length));
+  } catch {
+    return new Response("Bad Request", {
+      status: 400,
+      headers: SECURITY_HEADERS,
+    });
+  }
+
+  if (!/^[A-Za-z0-9_.-]+\.html$/.test(filename) || filename.includes("..")) {
+    return new Response("Not Found", {
+      status: 404,
+      headers: SECURITY_HEADERS,
+    });
+  }
+
+  const preset = PRESET_ALLOWLIST.get(filename);
+  if (!preset) {
+    return new Response("Not Found", {
+      status: 404,
+      headers: SECURITY_HEADERS,
+    });
+  }
+
+  const byteLength = new TextEncoder().encode(preset.html).byteLength;
+  return new Response(request.method === "HEAD" ? null : preset.html, {
+    status: 200,
+    headers: {
+      ...SECURITY_HEADERS,
+      "Content-Type": "text/html; charset=utf-8",
+      "Content-Disposition": `attachment; filename="${preset.filename}"`,
+      "Content-Length": String(byteLength),
+      "Cache-Control": "no-cache",
+    },
+  });
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+    if (url.pathname.startsWith(PRESETS_PREFIX)) {
+      return handlePresetRequest(request, url);
+    }
     if (!url.pathname.startsWith(VAULT_MEDIA_PREFIX)) {
       return env.ASSETS.fetch(request);
     }

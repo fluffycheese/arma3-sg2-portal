@@ -3,6 +3,7 @@ import path from "node:path";
 import { defineConfig } from "astro/config";
 
 const VAULT_MEDIA_PREFIX = "/vault-media/";
+const PRESETS_PREFIX = "/presets/";
 
 const SECURITY_HEADERS = {
   "X-Robots-Tag": "noindex, nofollow, noarchive, nosnippet, noimageindex, notranslate",
@@ -189,14 +190,95 @@ function createVaultMediaMiddleware() {
   };
 }
 
+function loadPresetsAllowlist(rootDir) {
+  const presetsPath = path.join(rootDir, "src/data/workshop-presets.json");
+  const byFilename = new Map();
+  if (!fs.existsSync(presetsPath)) return byFilename;
+  const parsed = JSON.parse(fs.readFileSync(presetsPath, "utf8"));
+  for (const entry of Object.values(parsed?.presets ?? {})) {
+    if (entry && typeof entry.filename === "string" && typeof entry.html === "string") {
+      byFilename.set(entry.filename, entry);
+    }
+  }
+  return byFilename;
+}
+
+function createPresetsMiddleware() {
+  const rootDir = process.cwd();
+  return (req, res, next) => {
+    const rawUrl = req.url ?? "";
+    let pathname = "";
+    try {
+      pathname = new URL(rawUrl, "http://localhost").pathname;
+    } catch {
+      res.writeHead(400, SECURITY_HEADERS);
+      res.end("Bad Request");
+      return;
+    }
+
+    if (!pathname.startsWith(PRESETS_PREFIX)) {
+      next();
+      return;
+    }
+
+    if (req.method !== "GET" && req.method !== "HEAD") {
+      res.writeHead(405, {
+        ...SECURITY_HEADERS,
+        Allow: "GET, HEAD",
+      });
+      res.end("Method Not Allowed");
+      return;
+    }
+
+    let filename = "";
+    try {
+      filename = decodeURIComponent(pathname.slice(PRESETS_PREFIX.length));
+    } catch {
+      res.writeHead(400, SECURITY_HEADERS);
+      res.end("Malformed path encoding");
+      return;
+    }
+
+    if (!/^[A-Za-z0-9_.-]+\.html$/.test(filename) || filename.includes("..")) {
+      res.writeHead(404, SECURITY_HEADERS);
+      res.end("Not Found");
+      return;
+    }
+
+    const allowlist = loadPresetsAllowlist(rootDir);
+    const preset = allowlist.get(filename);
+    if (!preset) {
+      res.writeHead(404, SECURITY_HEADERS);
+      res.end("Not Found");
+      return;
+    }
+
+    const bodyBuf = Buffer.from(preset.html, "utf8");
+    res.writeHead(200, {
+      ...SECURITY_HEADERS,
+      "Content-Type": "text/html; charset=utf-8",
+      "Content-Disposition": `attachment; filename="${preset.filename}"`,
+      "Content-Length": String(bodyBuf.byteLength),
+      "Cache-Control": "no-cache",
+    });
+    if (req.method === "HEAD") {
+      res.end();
+      return;
+    }
+    res.end(bodyBuf);
+  };
+}
+
 function sg2VaultMediaPlugin() {
   return {
     name: "sg2-vault-media-dev-stream",
     configureServer(server) {
       server.middlewares.use(createVaultMediaMiddleware());
+      server.middlewares.use(createPresetsMiddleware());
     },
     configurePreviewServer(server) {
       server.middlewares.use(createVaultMediaMiddleware());
+      server.middlewares.use(createPresetsMiddleware());
     },
   };
 }

@@ -6,9 +6,11 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { buildWorkshopPresetsBundle } from './sync-presets.mjs';
 
 const ROOT_DIR = process.cwd();
 const UPSTREAM_STORY_DIR = path.resolve(ROOT_DIR, '../arma3-sg2-story');
+const UPSTREAM_MOD_DIR = path.resolve(ROOT_DIR, '../arma3-sg2-mod');
 const IGNORED_DIRS = new Set(['node_modules', '.git', '.astro', 'dist', '.wrangler', '.sg2-vault']);
 const EM_DASH = '\u2014';
 const EM_DASH_ENTITY = '&' + 'mdash;';
@@ -563,6 +565,82 @@ if (!fs.existsSync(ep00BundlePath)) {
   }
 }
 
+const presetsBundlePath = path.join(ROOT_DIR, 'src/data/workshop-presets.json');
+if (!fs.existsSync(presetsBundlePath)) {
+  violations.push({
+    gate: 'Gate 2',
+    rule: 'Workshop Presets Bundle Existence',
+    file: 'src/data/workshop-presets.json',
+    detail: 'Missing src/data/workshop-presets.json (run npm run presets:sync)',
+  });
+} else {
+  try {
+    const actualPresets = JSON.parse(fs.readFileSync(presetsBundlePath, 'utf8'));
+    const presetsMap = actualPresets?.presets;
+    if (!presetsMap || typeof presetsMap !== 'object' || !presetsMap['SG2_Ep00_Playtest.html']) {
+      violations.push({
+        gate: 'Gate 2',
+        rule: 'Workshop Presets Playtest Entry',
+        file: 'src/data/workshop-presets.json',
+        detail: 'src/data/workshop-presets.json must contain SG2_Ep00_Playtest.html',
+      });
+    } else {
+      for (const [presetKey, presetEntry] of Object.entries(presetsMap)) {
+        if (typeof presetEntry?.html !== 'string' || !presetEntry.html.includes('data-type="ModContainer"')) {
+          violations.push({
+            gate: 'Gate 2',
+            rule: 'Workshop Presets ModContainer Markup',
+            file: 'src/data/workshop-presets.json',
+            detail: `Preset "${presetKey}" missing Bohemia data-type="ModContainer" markup`,
+          });
+        }
+      }
+
+      const upstreamChannelsPath = path.join(UPSTREAM_MOD_DIR, 'docs/workshop-channels.json');
+      const upstreamCatalogPath = path.join(UPSTREAM_MOD_DIR, 'docs/mod-catalog.json');
+      if (fs.existsSync(upstreamChannelsPath) && fs.existsSync(upstreamCatalogPath)) {
+        const expectedPresets = buildWorkshopPresetsBundle({
+          rootDir: ROOT_DIR,
+          modRepoDir: UPSTREAM_MOD_DIR,
+        });
+        if (JSON.stringify(actualPresets) !== JSON.stringify(expectedPresets)) {
+          violations.push({
+            gate: 'Gate 2',
+            rule: 'Upstream Workshop Presets Parity',
+            file: 'src/data/workshop-presets.json',
+            detail:
+              'src/data/workshop-presets.json is out of sync with ../arma3-sg2-mod/docs/workshop-channels.json and mod-catalog.json (run npm run presets:sync)',
+          });
+        }
+      }
+
+      const upstreamPlaytestHtmlPath = path.join(
+        UPSTREAM_MOD_DIR,
+        'build/workshop/playtest/SG2_Ep00_Playtest.html',
+      );
+      if (fs.existsSync(upstreamPlaytestHtmlPath)) {
+        const upstreamHtml = fs.readFileSync(upstreamPlaytestHtmlPath, 'utf8');
+        if (presetsMap['SG2_Ep00_Playtest.html'].html !== upstreamHtml) {
+          violations.push({
+            gate: 'Gate 2',
+            rule: 'Upstream Playtest Preset Byte-for-Byte Parity',
+            file: 'src/data/workshop-presets.json',
+            detail:
+              'presets["SG2_Ep00_Playtest.html"].html differs byte-for-byte from ../arma3-sg2-mod/build/workshop/playtest/SG2_Ep00_Playtest.html',
+          });
+        }
+      }
+    }
+  } catch (err) {
+    violations.push({
+      gate: 'Gate 2',
+      rule: 'Workshop Presets Bundle Parse',
+      file: 'src/data/workshop-presets.json',
+      detail: `Failed to parse src/data/workshop-presets.json: ${err instanceof Error ? err.message : String(err)}`,
+    });
+  }
+}
+
 // ============================================================================
 // Gate 3: Anti-Indexing, Security Headers & Workers Static Assets Config
 // ============================================================================
@@ -665,12 +743,17 @@ if (!fs.existsSync(wranglerPath)) {
         detail: `wrangler.toml [${envLabel}] must bind MEDIA_VAULT to sg2-media-vault`,
       });
     }
-    if (!/run_worker_first\s*=\s*\[\s*"\/vault-media\/\*"\s*\]/.test(sectionText)) {
+    const rwfMatch = sectionText.match(/run_worker_first\s*=\s*\[([^\]]*)\]/);
+    if (
+      !rwfMatch ||
+      !rwfMatch[1].includes('"/vault-media/*"') ||
+      !rwfMatch[1].includes('"/presets/*"')
+    ) {
       violations.push({
         gate: 'Gate 3',
         rule: 'Workers Media Routing',
         file: 'wrangler.toml',
-        detail: `wrangler.toml [${envLabel}] must configure run_worker_first = ["/vault-media/*"]`,
+        detail: `wrangler.toml [${envLabel}] must configure run_worker_first = ["/vault-media/*", "/presets/*"]`,
       });
     }
   }
@@ -686,7 +769,16 @@ if (!fs.existsSync(workerPath)) {
   });
 } else {
   const workerContent = fs.readFileSync(workerPath, 'utf8');
-  for (const reqSnippet of ['/vault-media/', 'MEDIA_VAULT', '206', 'Content-Range', 'noindex']) {
+  for (const reqSnippet of [
+    '/vault-media/',
+    '/presets/',
+    'MEDIA_VAULT',
+    '206',
+    'Content-Range',
+    'Content-Disposition',
+    'attachment',
+    'noindex',
+  ]) {
     if (!workerContent.includes(reqSnippet)) {
       violations.push({
         gate: 'Gate 3',

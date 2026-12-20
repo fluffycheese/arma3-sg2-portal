@@ -22,7 +22,7 @@ Astro + Cloudflare Workers (`src/worker.ts` + Static Assets) creative, gameplay,
 - `/` ([`src/pages/index.astro`](src/pages/index.astro)): SGC Gate Room hero showcase, `16:9` Opening Credits player (`intro_s01_sterling.mp4`) with toggleable `B-012` HTML/CSS credits overlay, KPI summary, and three-repository architecture overview.
 - `/characters/` ([`src/pages/characters.astro`](src/pages/characters.astro)): Visual character dossiers with 2-layer neutral-lit `1:1` transparent cutouts over flippable zone backdrops (`backdropFlip`), `2:3` standing sheets + Armory wardrobe kit chips, `.wav` voice auditions, **Voice/Art Bible** rules, and **SG-2** / **SGC Hub** / Act 1 antagonist profiles.
 - `/gameplay/` ([`src/pages/gameplay.astro`](src/pages/gameplay.astro)): Live embedded, fully voice-acted **`EP00: Prologue - The Second Chance`** Gaze-Aware Dual-Pane `IDD 5200` `<ConversationEmbed />` simulator (`40` nodes, `58` studio lines, Web Audio stereo + real-time `sgc_intercom` filter chain, cross-zone 3D SGC Hub walk cards, and `IDC 5208` Event Horizon zoom into `intro_s01_sterling.mp4`), non-blocking **Field Banter**, **Engagement Posture**, **Incapacitated** / **Brute-Force Fallback** mechanics, and the `ep00` Prologue route walkthrough.
-- `/episodes/` ([`src/pages/episodes.astro`](src/pages/episodes.astro)): Spoiler-guarded Act 1 trailhead (`ep00` Prologue, `ep01` "The Cartouche Quarry", `ep02` trailhead), vague Season covert arc + aggregate 3-crossover canon continuity tease (with Act 2/3 `EP03..EP10` spoilers held inside `../arma3-sg2-story/docs/SEASON-1-BIBLE.md`), and **Approved Mod Catalog** (`Scouted -> Verified`) / **Season Core Modpack** vs. **Episode Add-On Modpack** split.
+- `/episodes/` ([`src/pages/episodes.astro`](src/pages/episodes.astro)): Spoiler-guarded Act 1 trailhead (`ep00` Prologue, `ep01` "The Cartouche Quarry", `ep02` trailhead), vague Season covert arc + aggregate 3-crossover canon continuity tease (with Act 2/3 `EP03..EP10` spoilers held inside `../arma3-sg2-story/docs/SEASON-1-BIBLE.md`), **Approved Mod Catalog** (`Scouted -> Verified`) / **Season Core Modpack** vs. **Episode Add-On Modpack** split, and clean-room Arma 3 Launcher `.html` preset downloads (`/presets/SG2_Ep00_Playtest.html`, and future `SG2_Ep00_Public.html` / `ep01+`) generated from read-only `../arma3-sg2-mod`.
 - `/architecture/` ([`src/pages/architecture.astro`](src/pages/architecture.astro)): All `11` ADRs (`ADR-0001` to `ADR-0011`), hybrid R2 Worker media delivery, and cross-repository sub-agent guardrails.
 - `/glossary/` ([`src/pages/glossary.astro`](src/pages/glossary.astro)): All `36` canonical domain terms synced byte-for-byte with `CONTEXT.md`.
 
@@ -62,6 +62,9 @@ npm install
 npm run assets:sync
 # Or fail if any locked static R2 asset is unavailable locally
 npm run assets:sync:strict
+
+# Sync clean-room Arma 3 Launcher .html presets from read-only ../arma3-sg2-mod into src/data/workshop-presets.json
+npm run presets:sync
 
 # Run local Astro dev server
 npm run dev

@@ -1,6 +1,33 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { buildOfflineSvgDataUri, resolveVaultAsset } from "../lib/vault";
+import workshopPresetsJson from "../data/workshop-presets.json";
+
+interface WorkshopPreset {
+  filename: string;
+  episodeId: string;
+  channel: string;
+  channelLabel: string;
+  presetName: string;
+  coreDisplayName: string;
+  corePublishedId: string;
+  modCount: number;
+  seasonCoreDepCount: number;
+  episodeAddonCount: number;
+  html: string;
+}
+
+const workshopPresets = Object.values(
+  (workshopPresetsJson as { presets?: Record<string, WorkshopPreset> })?.presets ?? {}
+);
+const publicPreset =
+  workshopPresets.find((preset) => preset.channel === "public" && preset.episodeId === "ep00") ??
+  null;
+const playtestPreset =
+  workshopPresets.find((preset) => preset.channel === "playtest" && preset.episodeId === "ep00") ??
+  null;
+const primaryEp00Preset = publicPreset ?? playtestPreset;
+const secondaryEp00Preset = publicPreset && playtestPreset ? playtestPreset : null;
 
 function resolveBanner(key: string, label: string, sublabel: string) {
   const asset = resolveVaultAsset(key);
@@ -337,6 +364,36 @@ const watchAlongCheckpoints = [
         </p>
       </div>
     </div>
+
+    {primaryEp00Preset && (
+      <div class="callout">
+        <div class="callout-title">Clean-Room Arma 3 Launcher Preset (.html) · EP00</div>
+        <p class="plain-only">
+          Download the clean-room <code>.html</code> preset and drag-and-drop it onto <strong>Arma 3 Launcher</strong> (or use <strong>Presets -&gt; Import</strong>) to load <strong>{primaryEp00Preset.coreDisplayName}</strong> and all <strong>{primaryEp00Preset.seasonCoreDepCount}</strong> verified <strong>Season Core Modpack</strong> mods cleanly without conflicting mods such as ACE3.
+        </p>
+        <p class="tech-only">
+          Served via Worker route <code>/presets/{primaryEp00Preset.filename}</code> (<code>Content-Disposition: attachment</code>, Bohemia <code>data-type="ModContainer"</code> XML/HTML) pinning <code>PublishedFileId={primaryEp00Preset.corePublishedId}</code> (<code>{primaryEp00Preset.channel}</code> channel) across <code>{primaryEp00Preset.modCount}</code> total mods (<code>1</code> core + <code>{primaryEp00Preset.seasonCoreDepCount}</code> verified <code>season_core</code> entries from read-only <code>../arma3-sg2-mod/docs/workshop-channels.json</code> and <code>mod-catalog.json</code>).
+        </p>
+        <div class="btn-row">
+          <a
+            class="btn"
+            href={`/presets/${primaryEp00Preset.filename}`}
+            download={primaryEp00Preset.filename}
+          >
+            Download Arma 3 Launcher Preset (.html)
+          </a>
+          {secondaryEp00Preset && (
+            <a
+              class="btn outline"
+              href={`/presets/${secondaryEp00Preset.filename}`}
+              download={secondaryEp00Preset.filename}
+            >
+              Download Playtest Preset (.html)
+            </a>
+          )}
+        </div>
+      </div>
+    )}
   </section>
 
   <section class="section">

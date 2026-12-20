@@ -8,11 +8,12 @@
     "dev": "astro dev",
     "assets:sync": "node scripts/sync-vault-assets.mjs",
     "assets:sync:strict": "node scripts/sync-vault-assets.mjs --strict",
-    "build": "node scripts/sync-vault-assets.mjs && astro build",
+    "presets:sync": "node scripts/sync-presets.mjs",
+    "build": "node scripts/sync-presets.mjs && node scripts/sync-vault-assets.mjs && astro build",
     "preview": "astro preview",
     "audit:gates": "node scripts/audit-gates.mjs",
-    "deploy:staging": "npm run assets:sync:strict && npm run audit:gates && astro build && wrangler deploy --env staging --profile personal",
-    "deploy": "npm run assets:sync:strict && npm run audit:gates && astro build && wrangler deploy --profile personal"
+    "deploy:staging": "npm run presets:sync && npm run assets:sync:strict && npm run audit:gates && astro build && wrangler deploy --env staging --profile personal",
+    "deploy": "npm run presets:sync && npm run assets:sync:strict && npm run audit:gates && astro build && wrangler deploy --profile personal"
   },
   "dependencies": {
     "astro": "^4.16.19"
